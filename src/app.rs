@@ -1,0 +1,72 @@
+use leptos::prelude::*;
+use leptos_meta::{MetaTags, Title, provide_meta_context};
+use leptos_router::StaticSegment;
+use leptos_router::components::{Route, Router, Routes};
+
+use crate::icons::BofeIcon;
+use crate::pages::HomePage;
+
+pub fn shell(options: LeptosOptions) -> impl IntoView {
+    use leptos_meta::HashedStylesheet;
+
+    view! {
+        <!DOCTYPE html>
+        <html lang="en">
+            <head>
+                <meta charset="utf-8" />
+                <meta
+                    name="viewport"
+                    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit: cover"
+                />
+                <AutoReload options=options.clone() />
+                <HydrationScripts options=options.clone() />
+                <MetaTags />
+                <HashedStylesheet id="leptos" options=options />
+            </head>
+            <body>
+                <App />
+            </body>
+        </html>
+    }
+}
+
+#[component]
+pub fn App() -> impl IntoView {
+    // Provides context that manages stylesheets, titles, meta tags, etc.
+    provide_meta_context();
+
+    let app_loaded = RwSignal::new(false);
+    let hide_splash = Memo::new(move |_| app_loaded.get());
+
+    Effect::new(move |_| {
+        app_loaded.set(true);
+    });
+
+    view! {
+        // sets the document title
+        <Title formatter=|page_title: String| {
+            format!(
+                "{}Bofe{}",
+                if !page_title.is_empty() { format!("{page_title} | ") } else { String::new() },
+                if cfg!(debug_assertions) { " (dev)" } else { "" },
+            )
+        } />
+
+        // content for this welcome page
+        <Router>
+            <main class="m-safe">
+                <Routes fallback=|| "Page not found.".into_view()>
+                    <Route path=StaticSegment("") view=HomePage />
+                </Routes>
+            </main>
+        </Router>
+
+        <div id="splash" class="splash" class:splash-hidden=hide_splash>
+            <figure>
+                <div class="splash-pulse"></div>
+
+                <BofeIcon />
+            </figure>
+        </div>
+    }
+}

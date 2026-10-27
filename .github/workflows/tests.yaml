@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+    workflow_call:
+
+env:
+    CARGO_TERM_COLOR: always
+
+jobs:
+    unit_tests:
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: taiki-e/install-action@nextest
+            - uses: ./.github/actions/setup-dioxus
+            - name: Run all unit tests
+              run: cargo nextest run --all-features --no-tests pass
+
+    end2end_tests:
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-leptos
+            - uses: ./.github/actions/setup-node
+            - name: Setup Playwright
+              run: npx playwright install chromium firefox webkit --with-deps
+            - name: Run all end2end tests
+              run: npm run end2end

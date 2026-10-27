@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@source "./src/**/*.{rs,html,css}";
+
+@import "tailwindcss-safe-area";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+    name: "dark";
+    default: true;
+    prefersdark: true;
+    color-scheme: dark;
+
+    --color-base-100: #09090b;
+    --color-primary: #1997a2;
+    --radius-field: 0.5rem;
+}
+
+@plugin "daisyui/theme" {
+    name: "light";
+    default: false;
+    prefersdark: false;
+    color-scheme: light;
+
+    --color-primary: #1997a2;
+    --radius-field: 0.5rem;
+}
+
+@source inline("alert-{error,info,success,warning}");
+
+@utility breadcrumbs {
+    @apply overflow-hidden;
+}
+
+@utility breadcrumbs-item {
+    @apply min-w-1;
+
+    &:not(:last-child) {
+        @apply shrink max-sm:w-11.5;
+    }
+
+    &:last-child {
+        @apply sm:shrink-0 max-sm:shrink;
+    }
+
+    &:last-child > a {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    > a {
+        @apply block truncate;
+    }
+}
+
+@utility btn {
+    @apply uppercase;
+}
+
+@utility btn-submit {
+    @apply btn btn-block btn-primary;
+}
+
+@utility dropdown {
+    @apply p-0;
+}
+
+@utility dropdown-content {
+    @apply bg-base-200 rounded-box shadow w-max z-1 border-solid border border-accent;
+
+    ul {
+        @apply ms-0 ps-0 before:content-none;
+    }
+}
+
+@utility dropdown-trigger {
+    @apply cursor-pointer flex items-center gap-2 px-1 h-8.25;
+}
+
+@utility file-nodes-grid {
+    @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 mt-6;
+}
+
+@utility file-nodes-grid-empty {
+    @apply text-center my-6;
+}
+
+@utility file-node-item {
+    @apply relative aspect-square;
+
+    svg > * {
+        filter: drop-shadow(0px 0px 1px rgb(0, 0, 0.2));
+    }
+}
+
+@utility file-node-item-btn {
+    @apply btn flex-col gap-2 p-2 h-full w-full normal-case tooltip;
+}
+
+@utility file-node-item-icon {
+    @apply size-[90%] text-gray-400 hover:text-gray-200;
+}
+
+@utility file-node-item-thumbnail {
+    @apply rounded-lg m-auto min-h-0;
+}
+
+@utility file-viewer-embed {
+    @apply m-auto h-[calc(100vh-2rem)] w-full;
+}
+
+@utility file-viewer-media {
+    @apply m-auto max-h-[calc(100vh-2rem)];
+}
+
+@utility form {
+    @apply max-w-160 mx-auto w-full;
+}
+
+@utility form-actions {
+    @apply py-3 w-full;
+}
+
+@utility form-error {
+    @apply py-3 has-[div:empty]:hidden;
+}
+
+@utility h1 {
+    @apply text-2xl font-bold mb-6;
+}
+
+@utility h2 {
+    @apply text-xl font-bold mb-5;
+}
+
+@utility input {
+    @apply w-full;
+
+    @variant focus {
+        outline: none;
+    }
+
+    @variant focus-within {
+        outline: none;
+    }
+}
+
+@utility main {
+    @apply mx-auto max-w-[calc(100%-24px)] p-3 w-300;
+}
+
+@utility modal-box {
+    @apply bg-[#23232b];
+}
+
+@utility modal-close {
+    @apply btn btn-sm btn-circle btn-ghost absolute right-2 top-2;
+}
+
+@utility navbar {
+    @apply bg-base-300 shadow-md shadow-base-100 px-3 gap-3 z-10;
+}
+
+@utility select {
+    @apply w-full;
+
+    @variant focus {
+        outline: none;
+    }
+}
+
+/* Splash */
+@utility splash {
+    @apply flex items-center justify-center fixed inset-0 z-1000 bg-black;
+
+    transition:
+        visibility 0s 0.3s,
+        background-color 0.3s;
+
+    figure {
+        @apply block h-32 w-32 relative;
+    }
+
+    svg {
+        @apply block h-auto w-full;
+    }
+
+    .splash-pulse {
+        @apply bottom-3.5 left-3.5 m-auto h-25 w-25 rounded-md animate-[splash-pulse_1.5s_infinite];
+    }
+
+    svg,
+    .splash-pulse {
+        @apply absolute;
+
+        transition:
+            visibility 0s 0.3s,
+            opacity 0.3s;
+    }
+
+    &.splash-hidden {
+        @apply bg-[#0000] invisible pointer-events-none;
+
+        svg,
+        .splash-pulse {
+            @apply invisible opacity-0;
+        }
+    }
+}
+
+@keyframes splash-pulse {
+    0% {
+        background-color: #333;
+        box-shadow: 0 0 0 0px #333;
+    }
+
+    100% {
+        background-color: #3333;
+        box-shadow: 0 0 0 64px #3333;
+    }
+}
+
+@utility textarea {
+    @apply w-full;
+
+    @variant focus {
+        outline: none;
+    }
+}
+
+@utility validator-hint {
+    @apply mt-0 empty:hidden;
+}
+
+@utility wrapper {
+    @apply inset-0;
+}

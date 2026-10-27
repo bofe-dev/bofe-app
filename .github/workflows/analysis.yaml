@@ -1,0 +1,33 @@
+name: Analysis
+
+on:
+    workflow_call:
+
+env:
+    CARGO_TERM_COLOR: always
+
+jobs:
+    check_rust:
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-leptos
+            - uses: LesnyRumcajs/leptosfmt-action@main
+              with:
+                  leptosfmtVersion: 0.1.33
+            - name: Check with cargo-clippy
+              run: |
+                  cargo clippy --no-default-features --features hydrate -- -D warnings
+                  cargo clippy --no-default-features --features ssr -- -D warnings
+            - name: Check with cargo-fmt
+              run: cargo fmt --all --check
+            - name: Check with leptosfmt
+              run: leptosfmt --check ./
+
+    check_css:
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-node
+            - name: Check CSS
+              run: npm run build:css
