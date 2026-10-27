@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 #[component]
-pub fn BofeIcon() -> impl IntoView {
+pub fn BofeIcon(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <svg
             width="512"
@@ -12,6 +12,7 @@ pub fn BofeIcon() -> impl IntoView {
             xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
             xmlns="http://www.w3.org/2000/svg"
             xmlns:svg="http://www.w3.org/2000/svg"
+            class=class
         >
             <sodipodi:namedview id="namedview1" pagecolor="#ffffff" bordercolor="#999999" borderopacity="1" />
             <defs id="defs1">

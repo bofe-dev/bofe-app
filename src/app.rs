@@ -3,6 +3,7 @@ use leptos_meta::{MetaTags, Title, provide_meta_context};
 use leptos_router::StaticSegment;
 use leptos_router::components::{Route, Router, Routes};
 
+use crate::hooks::provide_loader_context;
 use crate::icons::BofeIcon;
 use crate::pages::HomePage;
 
@@ -34,6 +35,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 pub fn App() -> impl IntoView {
     // Provides context that manages stylesheets, titles, meta tags, etc.
     provide_meta_context();
+    provide_loader_context();
 
     let app_loaded = RwSignal::new(false);
     let hide_splash = Memo::new(move |_| app_loaded.get());
