@@ -1,9 +1,12 @@
 pub mod app;
 
+mod components;
+mod enums;
 mod hooks;
 mod icons;
 mod layouts;
 mod pages;
+mod utils;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]

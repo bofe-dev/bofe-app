@@ -3,6 +3,7 @@ use leptos_meta::{MetaTags, Title, provide_meta_context};
 use leptos_router::StaticSegment;
 use leptos_router::components::{Route, Router, Routes};
 
+use crate::components::ToastProvider;
 use crate::hooks::provide_loader_context;
 use crate::icons::BofeIcon;
 use crate::pages::HomePage;
@@ -54,14 +55,15 @@ pub fn App() -> impl IntoView {
             )
         } />
 
-        // content for this welcome page
-        <Router>
-            <main class="m-safe">
-                <Routes fallback=|| "Page not found.".into_view()>
-                    <Route path=StaticSegment("") view=HomePage />
-                </Routes>
-            </main>
-        </Router>
+        <ToastProvider>
+            <Router>
+                <main class="m-safe">
+                    <Routes fallback=|| "Page not found.".into_view()>
+                        <Route path=StaticSegment("") view=HomePage />
+                    </Routes>
+                </main>
+            </Router>
+        </ToastProvider>
 
         <div id="splash" class="splash" class:splash-hidden=hide_splash>
             <figure>

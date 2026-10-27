@@ -1,5 +1,7 @@
 use leptos::prelude::*;
 
+pub mod lucide;
+
 #[component]
 pub fn BofeIcon(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
