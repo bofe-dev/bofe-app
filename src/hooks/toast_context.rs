@@ -6,7 +6,7 @@ use crate::enums::AlertType;
 pub struct ToastContext(pub RwSignal<Vec<(usize, AlertType, String)>>);
 
 impl ToastContext {
-    fn push(&mut self, toast_type: AlertType, content: String) {
+    fn push(&self, toast_type: AlertType, content: String) {
         let id = self
             .0
             .read_untracked()
@@ -18,19 +18,19 @@ impl ToastContext {
         self.0.write().push((id, toast_type, content));
     }
 
-    pub fn error(&mut self, content: impl Into<String>) {
+    pub fn error(&self, content: impl Into<String>) {
         self.push(AlertType::Error, content.into());
     }
 
-    pub fn info(&mut self, content: impl Into<String>) {
+    pub fn info(&self, content: impl Into<String>) {
         self.push(AlertType::Info, content.into());
     }
 
-    pub fn success(&mut self, content: impl Into<String>) {
+    pub fn success(&self, content: impl Into<String>) {
         self.push(AlertType::Success, content.into());
     }
 
-    pub fn warning(&mut self, content: impl Into<String>) {
+    pub fn warning(&self, content: impl Into<String>) {
         self.push(AlertType::Warning, content.into());
     }
 }

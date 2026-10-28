@@ -51,7 +51,6 @@ where
     Action::new(move |input: &I| {
         let loader_unit = loader.start();
         let future = action_fn(input);
-        let loader = loader.clone();
 
         async move {
             let output = future.await;

@@ -1,4 +1,5 @@
-use std::pin::Pin;
+use std::marker::PhantomData;
+use std::sync::Arc;
 
 use leptos::either::Either;
 use leptos::ev::SubmitEvent;
@@ -7,41 +8,47 @@ use leptos::prelude::*;
 use crate::hooks::{FormContext, FormContextField, use_action_with_loader};
 use crate::icons::lucide;
 
-type AsyncCallback<P> = Callback<P, Pin<Box<dyn Future<Output = ()> + Send>>>;
-
 #[component]
-pub fn FormProvider<P>(#[prop(into)] on_action: AsyncCallback<P>, children: Children) -> impl IntoView
+pub fn FormProvider<F, P, Fut>(
+    #[prop(optional)] _marker: PhantomData<(P, Fut)>,
+    on_action: F,
+    children: Children,
+) -> impl IntoView
 where
-    P: FromFormData + 'static,
+    F: Fn(FormContext, P) -> Fut + Send + Sync + 'static,
+    P: FromFormData + Send + Sync + 'static,
+    Fut: Future<Output = ()> + Send + 'static,
 {
     let form_context = FormContext::new();
 
     let action = use_action_with_loader({
+        let on_action = Arc::new(on_action);
+
         move |event: &SubmitEvent| {
             form_context.clear_errors();
 
             let form_data = form_data_from_event(event).expect("Could not get form data");
 
-            async move {
-                for (field, FormContextField { required, .. }) in form_context.fields() {
-                    if required {
-                        let value = form_data.get(&field).as_string();
+            for (field, FormContextField { required, .. }) in form_context.fields() {
+                if required {
+                    let value = form_data.get(&field).as_string();
 
-                        if value.is_none() || value == Some("".to_owned()) {
-                            form_context.set_field_error(&field, "Can't be blank");
-                        }
+                    if value.is_none() || value == Some("".to_owned()) {
+                        form_context.set_field_error(&field, "Can't be blank");
                     }
                 }
+            }
 
+            let on_action = on_action.clone();
+
+            async move {
                 if form_context.has_errors() {
                     form_context.set_error("Failed to submit form");
+                } else {
+                    let params = P::from_form_data(&form_data).expect("Could not parse form data");
 
-                    return;
+                    on_action(form_context, params).await;
                 }
-
-                let params = P::from_form_data(&form_data).expect("Could not parse form data");
-
-                on_action.run(params).await;
             }
         }
     });
