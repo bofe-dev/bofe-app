@@ -1,17 +1,6 @@
-use std::collections::HashSet;
-
 use leptos::prelude::*;
 
 use crate::enums::AlertType;
-
-#[derive(Clone)]
-pub struct LoaderContext(RwSignal<HashSet<usize>>);
-
-impl LoaderContext {
-    pub fn is_active(&self) -> bool {
-        self.0.with(|units| !units.is_empty())
-    }
-}
 
 #[derive(Clone)]
 pub struct ToastContext(pub RwSignal<Vec<(usize, AlertType, String)>>);
@@ -46,14 +35,6 @@ impl ToastContext {
     }
 }
 
-pub fn provide_loader_context() {
-    provide_context(LoaderContext(RwSignal::new(HashSet::new())));
-}
-
-pub fn use_loader() -> LoaderContext {
-    use_context::<LoaderContext>().expect("Loader context not provided")
-}
-
-pub fn use_toast() -> ToastContext {
+pub fn use_toast_context() -> ToastContext {
     use_context::<ToastContext>().expect("Toast context not provided")
 }

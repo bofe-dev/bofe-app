@@ -2,12 +2,12 @@ use leptos::either::Either;
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-use crate::hooks::use_loader;
+use crate::hooks::use_loader_context;
 use crate::icons::BofeIcon;
 
 #[component]
 pub fn CommonLayout(#[prop(optional)] navbar_left_addon: Option<ChildrenFn>, children: Children) -> impl IntoView {
-    let loader = use_loader();
+    let loader = use_loader_context();
 
     view! {
         <nav class="navbar">

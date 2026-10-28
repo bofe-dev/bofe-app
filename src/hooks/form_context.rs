@@ -1,0 +1,79 @@
+use std::collections::HashMap;
+
+use leptos::prelude::*;
+
+#[derive(Clone)]
+pub struct FormContextField {
+    error: Option<String>,
+    pub required: bool,
+}
+
+#[derive(Clone, Copy)]
+pub struct FormContext {
+    error: RwSignal<Option<String>>,
+    fields: RwSignal<HashMap<String, FormContextField>>,
+    is_pending: RwSignal<bool>,
+}
+
+impl FormContext {
+    pub fn new() -> Self {
+        Self {
+            error: RwSignal::new(None),
+            fields: RwSignal::new(HashMap::new()),
+            is_pending: RwSignal::new(false),
+        }
+    }
+
+    pub fn clear_errors(&self) {
+        self.error.set(None);
+        self.fields.update(|fields| {
+            for (_, field) in fields.iter_mut() {
+                field.error = None;
+            }
+        })
+    }
+
+    pub fn error(&self) -> Option<String> {
+        self.error.get()
+    }
+
+    pub fn field(&self, id: &str) -> Option<FormContextField> {
+        self.fields().get(id).cloned()
+    }
+
+    pub fn field_error(&self, id: &str) -> Option<String> {
+        self.field(id).and_then(|field| field.error.clone())
+    }
+
+    pub fn fields(&self) -> HashMap<String, FormContextField> {
+        self.fields.get()
+    }
+
+    pub fn has_errors(&self) -> bool {
+        self.fields.read().iter().any(|(_, field)| field.error.is_some()) || self.error.read().is_some()
+    }
+
+    pub fn register_field(&mut self, id: &str, required: bool) {
+        self.fields
+            .write()
+            .insert(id.to_owned(), FormContextField { error: None, required });
+    }
+
+    pub fn set_error(&self, message: &str) {
+        self.error.set(Some(message.to_owned()))
+    }
+
+    pub fn set_field_error(&self, id: &str, message: &str) {
+        self.fields.write().entry(id.to_owned()).and_modify(|field| {
+            field.error = Some(message.to_owned());
+        });
+    }
+
+    pub fn set_pending(&self, value: bool) {
+        self.is_pending.set(value);
+    }
+}
+
+pub fn use_form_context() -> FormContext {
+    use_context::<FormContext>().expect("FormContext not provided")
+}
