@@ -1,0 +1,74 @@
+use chrono::Local;
+use cynic::{GraphQlResponse, MutationBuilder};
+use leptos::prelude::*;
+use leptos_meta::Title;
+use leptos_router::hooks::use_navigate;
+
+use crate::components::{FormProvider, H1, PasswordField, SelectField, TextField};
+use crate::constants::COUNTRY_NAMES;
+use crate::enums::InputType;
+use crate::graphql::mutations::CreateUserMutation;
+use crate::graphql::send_graphql_request;
+use crate::graphql::variables::{CreateUserMutationVariables, UserParams};
+use crate::hooks::use_toast_context;
+use crate::layouts::CommonLayout;
+
+#[component]
+pub fn RegisterPage() -> impl IntoView {
+    let navigate = use_navigate();
+    let toast_context = use_toast_context();
+
+    view! {
+        <CommonLayout>
+            <Title text="Register" />
+
+            <H1>"Register"</H1>
+
+            <FormProvider on_action=move |form_context, params: UserParams| {
+                let navigate = navigate.clone();
+                let toast_context = toast_context.clone();
+                async move {
+                    let variables = CreateUserMutationVariables {
+                        params: params.clone(),
+                    };
+                    let mutation = CreateUserMutation::build(variables);
+                    let result = send_graphql_request(mutation).await;
+                    match result {
+                        Ok(GraphQlResponse { data: Some(CreateUserMutation { create_user: _ }), .. }) => {
+                            toast_context.success("User created successfully");
+                            navigate("/", Default::default());
+                        }
+                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                            form_context.register_graphql_errors(errors);
+                        }
+                        _ => form_context.set_error("Failed to create user"),
+                    }
+                }
+            }>
+                <input type="hidden" name="language_code" value="EN" />
+
+                <TextField id="username" label="Username" max_length=16 required=true />
+
+                <TextField id="email" label="Email" input_type=InputType::Email required=true />
+
+                <PasswordField id="password" label="Password" required=true />
+
+                <TextField id="full_name" label="Full name" required=true />
+
+                <TextField
+                    id="birthdate"
+                    label="Birthdate"
+                    input_type=InputType::Date
+                    max=Local::now().date_naive().to_string()
+                    required=true
+                />
+
+                <SelectField id="country_code" label="Country" required=true>
+                    <For each=move || COUNTRY_NAMES.iter() key=|(code, _)| code let((code, name))>
+                        <option value=*code>{*name}</option>
+                    </For>
+                </SelectField>
+            </FormProvider>
+        </CommonLayout>
+    }
+}

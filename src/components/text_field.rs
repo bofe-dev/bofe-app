@@ -1,0 +1,38 @@
+use leptos::prelude::*;
+
+use crate::enums::InputType;
+use crate::hooks::use_form_context;
+
+use super::FormField;
+
+#[component]
+pub fn TextField(
+    id: &'static str,
+    label: &'static str,
+    #[prop(default = InputType::Text, into)] input_type: InputType,
+    #[prop(default = 255)] max_length: usize,
+    #[prop(into, optional)] max: Option<String>,
+    #[prop(default = false)] required: bool,
+) -> impl IntoView {
+    let form_context = use_form_context();
+
+    Effect::new(move || {
+        form_context.register_field(id, required);
+    });
+
+    view! {
+        <FormField id label>
+            <input
+                class="input"
+                class:validator=move || form_context.has_field_error(id)
+                aria-invalid=move || form_context.has_field_error(id)
+                id=id
+                name=id
+                type=input_type
+                maxlength=move || { if input_type != InputType::Date { Some(max_length) } else { None } }
+                max=max
+                disabled=move || form_context.is_pending()
+            />
+        </FormField>
+    }
+}

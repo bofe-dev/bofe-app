@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
+use cynic::GraphQlError;
 use leptos::prelude::*;
+
+use crate::graphql::GraphQLErrorExtensions;
 
 #[derive(Clone)]
 pub struct FormContextField {
@@ -53,10 +56,42 @@ impl FormContext {
         self.fields.read().iter().any(|(_, field)| field.error.is_some()) || self.error.read().is_some()
     }
 
-    pub fn register_field(&mut self, id: &str, required: bool) {
+    pub fn has_field_error(&self, id: &str) -> bool {
+        self.field_error(id).is_some()
+    }
+
+    pub fn is_pending(&self) -> bool {
+        self.is_pending.get()
+    }
+
+    pub fn register_field(&self, id: &str, required: bool) {
         self.fields
             .write()
             .insert(id.to_owned(), FormContextField { error: None, required });
+    }
+
+    pub fn register_graphql_errors(&self, errors: Vec<GraphQlError<GraphQLErrorExtensions>>) {
+        use serde_json::Value;
+
+        if errors.is_empty() {
+            return;
+        }
+
+        let error = &errors[0];
+
+        self.set_error(&error.message);
+
+        if let Some(extensions) = &error.extensions
+            && let Some(Value::Object(ref params)) = extensions.params
+        {
+            for (id, error) in params {
+                if let Value::Object(value) = error
+                    && let Some(Value::String(message)) = value.get("message")
+                {
+                    self.set_field_error(id, message);
+                }
+            }
+        }
     }
 
     pub fn set_error(&self, message: &str) {

@@ -2,8 +2,9 @@ use leptos::either::Either;
 use leptos::prelude::*;
 use leptos_router::components::A;
 
+use crate::components::{Dropdown, DropdownContent, DropdownTrigger};
 use crate::hooks::use_loader_context;
-use crate::icons::BofeIcon;
+use crate::icons::{BofeIcon, lucide};
 
 #[component]
 pub fn CommonLayout(#[prop(optional)] navbar_left_addon: Option<ChildrenFn>, children: Children) -> impl IntoView {
@@ -27,7 +28,25 @@ pub fn CommonLayout(#[prop(optional)] navbar_left_addon: Option<ChildrenFn>, chi
 
             <div class="navbar-end">
                 <ul class="menu menu-horizontal">
-                    <li></li>
+                    <li class="max-sm:hidden">
+                        <A href="/register">"Register"</A>
+                    </li>
+
+                    <li class="sm:hidden">
+                        <Dropdown class="dropdown-end">
+                            <DropdownTrigger>
+                                <lucide::LogIn />
+                            </DropdownTrigger>
+
+                            <DropdownContent class="mt-6">
+                                <ul>
+                                    <li>
+                                        <A href="/register">"Register"</A>
+                                    </li>
+                                </ul>
+                            </DropdownContent>
+                        </Dropdown>
+                    </li>
                 </ul>
             </div>
         </nav>

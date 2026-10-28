@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::Title;
 
+use crate::components::H1;
 use crate::layouts::CommonLayout;
 
 #[component]
@@ -9,7 +10,7 @@ pub fn HomePage() -> impl IntoView {
         <CommonLayout>
             <Title text="Home" />
 
-            <h1 class="h1">"Home"</h1>
+            <H1>"Home"</H1>
         </CommonLayout>
     }
 }
