@@ -1,9 +1,16 @@
 use chrono::NaiveDate;
 use cynic::{InputObject, QueryVariables};
 use serde::Deserialize;
+use uuid::Uuid;
 
-use super::enums::{CountryCode, LanguageCode};
+use super::enums::{CountryCode, FileNodeVisibility, LanguageCode};
 use super::schema;
+
+#[derive(QueryVariables)]
+#[allow(dead_code)]
+pub struct CreateFolderMutationVariables {
+    pub params: FolderParams,
+}
 
 #[derive(QueryVariables)]
 pub struct CreateSessionMutationVariables {
@@ -13,6 +20,24 @@ pub struct CreateSessionMutationVariables {
 #[derive(QueryVariables)]
 pub struct CreateUserMutationVariables {
     pub params: UserParams,
+}
+
+#[derive(QueryVariables)]
+pub struct FileNodeVariables {
+    pub id: Uuid,
+}
+
+#[derive(QueryVariables)]
+pub struct FileNodesVariables {
+    pub parent_id: Option<Uuid>,
+}
+
+#[derive(InputObject, Deserialize)]
+#[allow(dead_code)]
+pub struct FolderParams {
+    pub parent_id: Option<Uuid>,
+    pub name: String,
+    pub visibility: FileNodeVisibility,
 }
 
 #[derive(InputObject, Deserialize)]

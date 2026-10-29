@@ -64,7 +64,7 @@ pub fn use_loader_context() -> LoaderContext {
 pub fn use_local_resource_with_loader<RF, Fut, O>(resource_fn: RF) -> LocalResource<O>
 where
     RF: Fn() -> Fut + Send + Sync + 'static,
-    Fut: Future<Output = O> + Send + 'static,
+    Fut: Future<Output = O> + 'static,
     O: DeserializeOwned + Send + Serialize + Sync + 'static,
 {
     let loader = use_loader_context();
