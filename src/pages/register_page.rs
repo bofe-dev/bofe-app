@@ -2,6 +2,7 @@ use chrono::Local;
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
 use leptos_meta::Title;
+use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
 use crate::components::{FormProvider, H1, PasswordField, SelectField, TextField};
@@ -9,17 +10,19 @@ use crate::constants::COUNTRY_NAMES;
 use crate::enums::InputType;
 use crate::graphql::mutations::CreateUserMutation;
 use crate::graphql::send_graphql_request;
-use crate::graphql::variables::{CreateUserMutationVariables, UserParams};
-use crate::hooks::use_toast_context;
-use crate::layouts::CommonLayout;
+use crate::graphql::variables::{CreateUserMutationVariables, SessionParams, UserParams};
+use crate::hooks::{use_toast_context, use_user_context};
+use crate::layouts::GuestLayout;
+use crate::utils::attempt_to_create_session;
 
 #[component]
 pub fn RegisterPage() -> impl IntoView {
     let navigate = use_navigate();
     let toast_context = use_toast_context();
+    let user_context = use_user_context();
 
     view! {
-        <CommonLayout>
+        <GuestLayout>
             <Title text="Register" />
 
             <H1>"Register"</H1>
@@ -35,6 +38,12 @@ pub fn RegisterPage() -> impl IntoView {
                     let result = send_graphql_request(mutation).await;
                     match result {
                         Ok(GraphQlResponse { data: Some(CreateUserMutation { create_user: _ }), .. }) => {
+                            let _ = attempt_to_create_session(SessionParams {
+                                    username_or_email: params.username,
+                                    password: params.password,
+                                })
+                                .await;
+                            user_context.resource.refetch();
                             toast_context.success("User created successfully");
                             navigate("/", Default::default());
                         }
@@ -69,6 +78,12 @@ pub fn RegisterPage() -> impl IntoView {
                     </For>
                 </SelectField>
             </FormProvider>
-        </CommonLayout>
+
+            <div class="max-w-160 w-full mx-auto mt-5">
+                <A attr:class="btn btn-outline btn-block" href="/login">
+                    "I already have an account"
+                </A>
+            </div>
+        </GuestLayout>
     }
 }

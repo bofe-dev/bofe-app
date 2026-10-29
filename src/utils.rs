@@ -3,11 +3,16 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use cynic::MutationBuilder;
 use jwt_simple::prelude::{Claims, HS256Key, MACLike};
-use reqwest::header::{HeaderMap, HeaderValue};
+use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use reqwest::{Client, IntoUrl, RequestBuilder};
 
 use crate::constants::HEADER_NAME_X_APP_TOKEN;
+use crate::graphql::GraphQLResult;
+use crate::graphql::mutations::CreateSessionMutation;
+use crate::graphql::variables::{CreateSessionMutationVariables, SessionParams};
+use crate::web_storage::{get_session, set_session};
 
 static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
     let id = env!("APP_ID");
@@ -22,16 +27,21 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
     token.parse().expect("Could not parse app token")
 });
 
-static CLIENT: LazyLock<Client> = LazyLock::new(|| {
-    Client::builder()
-        .build()
-        .expect("Failed to create reqwest client")
-});
+static CLIENT: LazyLock<Client> = LazyLock::new(|| Client::builder().build().expect("Failed to create reqwest client"));
 
-pub async fn sleep(millis: u64) {
-    let duration = Duration::from_millis(millis);
+pub async fn attempt_to_create_session(params: SessionParams) -> GraphQLResult<CreateSessionMutation> {
+    let variables = CreateSessionMutationVariables { params };
+    let mutation = CreateSessionMutation::build(variables);
+    let response = crate::graphql::send_graphql_request(mutation).await?;
 
-    gloo_timers::future::sleep(duration).await;
+    if let Some(CreateSessionMutation {
+        create_session: session,
+    }) = &response.data
+    {
+        set_session(session);
+    }
+
+    Ok(response)
 }
 
 fn header_map(extra_headers: Option<HeaderMap>) -> HeaderMap {
@@ -43,7 +53,22 @@ fn header_map(extra_headers: Option<HeaderMap>) -> HeaderMap {
 
     headers.insert(HEADER_NAME_X_APP_TOKEN, APP_TOKEN.clone());
 
+    if let Ok(session) = get_session() {
+        headers.insert(
+            AUTHORIZATION,
+            format!("Bearer {}", session.token)
+                .parse()
+                .expect("Could not parse Authorization"),
+        );
+    }
+
     headers
+}
+
+pub async fn sleep(millis: u64) {
+    let duration = Duration::from_millis(millis);
+
+    gloo_timers::future::sleep(duration).await;
 }
 
 pub fn get_request_builder<U>(url: U, extra_headers: Option<HeaderMap<HeaderValue>>) -> RequestBuilder
