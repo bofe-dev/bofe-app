@@ -9,6 +9,7 @@ mod icons;
 mod layouts;
 mod pages;
 mod utils;
+mod web_storage;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]

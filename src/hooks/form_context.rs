@@ -30,7 +30,7 @@ impl FormContext {
     pub fn clear_errors(&self) {
         self.error.set(None);
         self.fields.update(|fields| {
-            for (_, field) in fields.iter_mut() {
+            for field in fields.values_mut() {
                 field.error = None;
             }
         })

@@ -6,8 +6,19 @@ use super::enums::{CountryCode, LanguageCode};
 use super::schema;
 
 #[derive(QueryVariables)]
+pub struct CreateSessionMutationVariables {
+    pub params: SessionParams,
+}
+
+#[derive(QueryVariables)]
 pub struct CreateUserMutationVariables {
     pub params: UserParams,
+}
+
+#[derive(InputObject, Deserialize)]
+pub struct SessionParams {
+    pub username_or_email: String,
+    pub password: String,
 }
 
 #[derive(InputObject, Clone, Deserialize)]

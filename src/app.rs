@@ -4,9 +4,9 @@ use leptos_router::StaticSegment;
 use leptos_router::components::{Route, Router, Routes};
 
 use crate::components::ToastProvider;
-use crate::hooks::provide_loader_context;
+use crate::hooks::{provide_loader_context, provide_user_context};
 use crate::icons::BofeIcon;
-use crate::pages::{HomePage, RegisterPage};
+use crate::pages::{HomePage, LoginPage, RegisterPage};
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     use leptos_meta::HashedStylesheet;
@@ -38,11 +38,18 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
     provide_loader_context();
 
+    let user_context = provide_user_context();
+
     let app_loaded = RwSignal::new(false);
-    let hide_splash = Memo::new(move |_| app_loaded.get());
+    let hide_splash = Memo::new({
+        let user_context = user_context.clone();
+        move |_| *app_loaded.read() && !user_context.is_pending()
+    });
 
     Effect::new(move |_| {
-        app_loaded.set(true);
+        if user_context.resource.read().is_some() {
+            app_loaded.set(true);
+        }
     });
 
     view! {
@@ -60,6 +67,7 @@ pub fn App() -> impl IntoView {
                 <main class="m-safe">
                     <Routes fallback=|| "Page not found.".into_view()>
                         <Route path=StaticSegment("") view=HomePage />
+                        <Route path=StaticSegment("login") view=LoginPage />
                         <Route path=StaticSegment("register") view=RegisterPage />
                     </Routes>
                 </main>

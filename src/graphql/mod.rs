@@ -2,6 +2,7 @@ mod enums;
 
 pub mod fragments;
 pub mod mutations;
+pub mod queries;
 pub mod variables;
 
 #[cynic::schema("schema")]
@@ -14,14 +15,17 @@ use cynic::{GraphQlResponse, Operation};
 use leptos::leptos_dom::helpers::window;
 use reqwest::header::{ACCEPT, HeaderMap};
 use reqwest::{RequestBuilder, StatusCode};
-use send_wrapper::SendWrapper;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use url::Url;
 
+#[cfg(not(feature = "ssr"))]
+use send_wrapper::SendWrapper;
+
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
 use crate::utils::post_request_builder;
 
+cynic::impl_scalar!(chrono::DateTime<chrono::Utc>, schema::DateTime);
 cynic::impl_scalar!(chrono::NaiveDate, schema::NaiveDate);
 
 static GRAPHQL_API_URL: LazyLock<Url> = LazyLock::new(|| {
@@ -42,19 +46,17 @@ pub fn graphql_request_builder() -> RequestBuilder {
     post_request_builder(GRAPHQL_API_URL.clone(), Some(extra_headers))
 }
 
-pub async fn send_graphql_request<Q, V>(
-    operation: Operation<Q, V>,
-) -> Result<GraphQlResponse<Q, GraphQLErrorExtensions>, CynicReqwestError>
+pub type GraphQLResult<Q> = Result<GraphQlResponse<Q, GraphQLErrorExtensions>, CynicReqwestError>;
+
+pub async fn send_graphql_request<Q, V>(operation: Operation<Q, V>) -> GraphQLResult<Q>
 where
     Q: DeserializeOwned + 'static,
     V: Serialize,
 {
-    let request_builder = SendWrapper::new(
-        graphql_request_builder()
-            .run_graphql(operation)
-            .retain_extensions()
-            .into_future(),
-    );
+    let request_builder = graphql_request_builder().run_graphql(operation).retain_extensions();
+
+    #[cfg(not(feature = "ssr"))]
+    let request_builder = SendWrapper::new(request_builder.into_future());
 
     let result = request_builder.await;
 

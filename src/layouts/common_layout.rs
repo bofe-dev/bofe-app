@@ -1,23 +1,27 @@
+use cynic::MutationBuilder;
 use leptos::either::Either;
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_navigate;
 
-use crate::components::{Dropdown, DropdownContent, DropdownTrigger};
-use crate::hooks::use_loader_context;
+use crate::components::{ConfirmationModal, Dropdown, DropdownContent, DropdownTrigger};
+use crate::graphql::mutations::DeleteSessionMutation;
+use crate::hooks::{use_graphql_action, use_loader_context, use_toast_context, use_user_context};
 use crate::icons::{BofeIcon, lucide};
+use crate::web_storage::clear_session;
 
 #[component]
-pub fn CommonLayout(#[prop(optional)] navbar_left_addon: Option<ChildrenFn>, children: Children) -> impl IntoView {
-    let loader = use_loader_context();
+pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children: Children) -> impl IntoView {
+    let user_context = use_user_context();
+    let open_logout_dialog = RwSignal::new(false);
+    let loader_context = use_loader_context();
 
     view! {
         <nav class="navbar">
-            <div class="flex-1 sm:hidden">
-                {if let Some(left_addon) = navbar_left_addon { Either::Left(left_addon()) } else { Either::Right(()) }}
-            </div>
+            <div class="flex-1 sm:hidden">{navbar_left_addon.run()}</div>
 
             <div class="sm:navbar-start max-sm:navbar-center">
-                <div class="p-0.5" class:aura=move || loader.is_active()>
+                <div class="p-0.5" class:aura=move || loader_context.is_active()>
                     <A href="/" attr:class="btn text-xl px-[0.1rem]">
                         <BofeIcon class="h-9 w-auto" />
 
@@ -28,29 +32,108 @@ pub fn CommonLayout(#[prop(optional)] navbar_left_addon: Option<ChildrenFn>, chi
 
             <div class="navbar-end">
                 <ul class="menu menu-horizontal">
-                    <li class="max-sm:hidden">
-                        <A href="/register">"Register"</A>
-                    </li>
+                    <Transition>
+                        {move || {
+                            if let Some(Some(user)) = user_context.resource.get() {
+                                Either::Left(
+                                    view! {
+                                        <li>
+                                            <Dropdown class="dropdown-end rounded-tl-2xl rounded-bl-2xl">
+                                                <DropdownTrigger class="pl-px">
+                                                    <div class="avatar avatar-placeholder">
+                                                        <div class="bg-neutral-content text-neutral w-8 rounded-full">
+                                                            <span>{user.initials}</span>
+                                                        </div>
+                                                    </div>
 
-                    <li class="sm:hidden">
-                        <Dropdown class="dropdown-end">
-                            <DropdownTrigger>
-                                <lucide::LogIn />
-                            </DropdownTrigger>
+                                                    <div class="max-sm:hidden">{format!("@{}", user.username)}</div>
+                                                </DropdownTrigger>
 
-                            <DropdownContent class="mt-6">
-                                <ul>
-                                    <li>
-                                        <A href="/register">"Register"</A>
-                                    </li>
-                                </ul>
-                            </DropdownContent>
-                        </Dropdown>
-                    </li>
+                                                <DropdownContent class="mt-6">
+                                                    <ul>
+                                                        <li>
+                                                            <button
+                                                                role="button"
+                                                                on:click=move |event| {
+                                                                    event.prevent_default();
+                                                                    open_logout_dialog.set(true);
+                                                                }
+                                                            >
+                                                                "Logout"
+                                                            </button>
+                                                        </li>
+                                                    </ul>
+                                                </DropdownContent>
+                                            </Dropdown>
+                                        </li>
+                                    },
+                                )
+                            } else {
+                                Either::Right(
+
+                                    view! {
+                                        <li class="max-sm:hidden">
+                                            <A href="/login">"Login"</A>
+                                        </li>
+
+                                        <li class="max-sm:hidden">
+                                            <A href="/register">"Register"</A>
+                                        </li>
+
+                                        <li class="sm:hidden">
+                                            <Dropdown class="dropdown-end">
+                                                <DropdownTrigger>
+                                                    <lucide::LogIn />
+                                                </DropdownTrigger>
+
+                                                <DropdownContent class="mt-6">
+                                                    <ul>
+                                                        <li>
+                                                            <A href="/login">"Login"</A>
+                                                        </li>
+
+                                                        <li>
+                                                            <A href="/register">"Register"</A>
+                                                        </li>
+                                                    </ul>
+                                                </DropdownContent>
+                                            </Dropdown>
+                                        </li>
+                                    },
+                                )
+                            }
+                        }}
+
+                    </Transition>
                 </ul>
             </div>
         </nav>
 
         <main class="main">{children()}</main>
+
+        <LogoutConfirmationModal is_open=open_logout_dialog />
+    }
+}
+
+#[component]
+fn LogoutConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView {
+    let user_context = use_user_context();
+    let logout_action = use_graphql_action(|_| DeleteSessionMutation::build(()));
+    let toast_context = use_toast_context();
+    let navigate = use_navigate();
+
+    view! {
+        <ConfirmationModal
+            is_open
+            on_accept=move |_| {
+                logout_action.dispatch(());
+                clear_session();
+                user_context.resource.refetch();
+                toast_context.info("Session finished");
+                navigate("/login", Default::default());
+            }
+        >
+            "Are you sure you want to logout?"
+        </ConfirmationModal>
     }
 }
