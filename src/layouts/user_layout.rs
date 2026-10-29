@@ -20,7 +20,7 @@ pub fn UserLayout(children: Children) -> impl IntoView {
 
     Effect::new(move || {
         if !user_context.is_pending()
-            && let Some(None) = *user_context.resource.read()
+            && let Some(Err(_)) = *user_context.resource.read()
         {
             toast_context.warning("You are not logged in".to_owned());
             set_redirect_to(&format!(

@@ -1,12 +1,11 @@
-use cynic::{Operation, QueryFragment};
+use cynic::{GraphQlResponse, Operation, QueryFragment};
 use leptos::prelude::*;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use crate::{
-    graphql::{GraphQLResult, send_graphql_request},
-    hooks::use_local_resource_with_loader,
-};
+use crate::graphql::{GraphQLErrorExtensions, GraphQLResult, send_graphql_request};
+use crate::hooks::use_local_resource_with_loader;
+use crate::utils::RequestResult;
 
 use super::{use_action_with_loader, use_resource_with_loader};
 
@@ -32,32 +31,36 @@ where
     })
 }
 
-pub fn use_graphql_local_resource<Q, V, OF, RF, O>(operation_fn: OF, response_fn: RF) -> LocalResource<O>
+pub fn use_graphql_local_resource<Q, V, OF, RF, O>(operation_fn: OF, response_fn: RF) -> LocalResource<RequestResult<O>>
 where
     Q: QueryFragment + DeserializeOwned + 'static,
     V: Send + Serialize + 'static,
     OF: Fn() -> Operation<Q, V> + Send + Sync + 'static,
-    RF: Fn(GraphQLResult<Q>) -> O + Copy + Send + Sync + 'static,
+    RF: Fn(GraphQlResponse<Q, GraphQLErrorExtensions>) -> RequestResult<O> + Copy + Send + Sync + 'static,
     O: DeserializeOwned + Send + Serialize + Sync + 'static,
 {
     use_local_resource_with_loader(move || {
         let operation = operation_fn();
 
-        async move { response_fn(send_graphql_request::<Q, V>(operation).await) }
+        async move { response_fn(send_graphql_request::<Q, V>(operation).await?) }
     })
 }
 
-pub fn use_graphql_resource<Q, V, OF, RF, O>(operation_fn: OF, response_fn: RF, blocking: bool) -> Resource<O>
+pub fn use_graphql_resource<Q, V, OF, RF, O>(
+    operation_fn: OF,
+    response_fn: RF,
+    blocking: bool,
+) -> Resource<RequestResult<O>>
 where
     Q: QueryFragment + Clone + DeserializeOwned + 'static,
     V: Clone + Send + Serialize + Sync + 'static,
     OF: Fn() -> Operation<Q, V> + Send + Sync + 'static,
-    RF: Fn(GraphQLResult<Q>) -> O + Copy + Send + Sync + 'static,
+    RF: Fn(GraphQlResponse<Q, GraphQLErrorExtensions>) -> RequestResult<O> + Copy + Send + Sync + 'static,
     O: DeserializeOwned + Serialize + Send + Sync + 'static,
 {
     use_resource_with_loader(
         move || OperationEq(operation_fn()),
-        move |OperationEq(operation)| async move { response_fn(send_graphql_request::<Q, V>(operation).await) },
+        move |OperationEq(operation)| async move { response_fn(send_graphql_request::<Q, V>(operation).await?) },
         blocking,
     )
 }

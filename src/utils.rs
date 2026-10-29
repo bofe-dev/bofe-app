@@ -5,6 +5,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use cynic::MutationBuilder;
 use jwt_simple::prelude::{Claims, HS256Key, MACLike};
+use leptos::server_fn::ServerFnError;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use reqwest::{Client, IntoUrl, RequestBuilder};
 
@@ -28,6 +29,18 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
 });
 
 static CLIENT: LazyLock<Client> = LazyLock::new(|| Client::builder().build().expect("Failed to create reqwest client"));
+
+pub type RequestResult<T> = Result<T, ServerFnError>;
+
+pub trait OrRequestError<T> {
+    fn or_request_error(self) -> RequestResult<T>;
+}
+
+impl<T> OrRequestError<T> for Option<T> {
+    fn or_request_error(self) -> RequestResult<T> {
+        self.ok_or_else(|| ServerFnError::Response("No data found".to_owned()))
+    }
+}
 
 pub async fn attempt_to_create_session(params: SessionParams) -> GraphQLResult<CreateSessionMutation> {
     let variables = CreateSessionMutationVariables { params };

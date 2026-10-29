@@ -34,7 +34,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                 <ul class="menu menu-horizontal">
                     <Transition>
                         {move || {
-                            if let Some(Some(user)) = user_context.resource.get() {
+                            if let Some(Ok(user)) = user_context.resource.get() {
                                 Either::Left(
                                     view! {
                                         <li>
@@ -103,7 +103,6 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                 )
                             }
                         }}
-
                     </Transition>
                 </ul>
             </div>

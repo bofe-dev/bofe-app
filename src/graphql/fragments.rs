@@ -1,14 +1,94 @@
 use chrono::{DateTime, Utc};
-use cynic::QueryFragment;
+use cynic::{Id, QueryFragment};
 use serde::Serialize;
+use url::Url;
 
+use crate::graphql::enums::BlobFileType;
+
+use super::enums::FileNodeVisibility;
 use super::schema;
+
+#[derive(QueryFragment, Clone, Serialize, PartialEq)]
+#[cynic(graphql_type = "FileNodeObject")]
+pub struct FileNodeFragment {
+    pub id: Id,
+    pub name: String,
+    #[allow(dead_code)]
+    pub visibility: FileNodeVisibility,
+    pub is_file: bool,
+    pub is_folder: bool,
+    #[arguments(width: 1024, height: 1024)]
+    pub thumbnail_url: Option<Url>,
+    pub url: Option<Url>,
+    pub file_type: Option<BlobFileType>,
+    pub parent: Option<FileNodeParentFragment>,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "FileNodeObject")]
+pub struct FileNodeIdFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+}
+
+#[derive(QueryFragment, Clone, Serialize, PartialEq)]
+#[cynic(graphql_type = "FileNodeObject")]
+pub struct FileNodeParentFragment {
+    pub id: Id,
+    pub name: String,
+    pub visibility: FileNodeVisibility,
+    #[cynic(recurse = 10)]
+    pub parent: Option<Box<FileNodeParentFragment>>,
+}
+
+#[derive(QueryFragment, Clone, PartialEq, Serialize)]
+#[cynic(graphql_type = "FileNodeObject")]
+pub struct FileNodePreviewFragment {
+    pub id: Id,
+    pub name: String,
+    pub visibility: FileNodeVisibility,
+    pub is_folder: bool,
+    pub thumbnail_url: Option<Url>,
+    pub file_type: Option<BlobFileType>,
+}
+
+impl From<&FileNodeFragment> for FileNodePreviewFragment {
+    fn from(value: &FileNodeFragment) -> Self {
+        Self {
+            id: value.id.clone(),
+            name: value.name.clone(),
+            visibility: value.visibility,
+            is_folder: value.is_folder,
+            thumbnail_url: value.thumbnail_url.clone(),
+            file_type: value.file_type,
+        }
+    }
+}
+
+impl From<FileNodeFragment> for FileNodePreviewFragment {
+    fn from(value: FileNodeFragment) -> Self {
+        Self::from(&value)
+    }
+}
+
+impl From<&FileNodeParentFragment> for FileNodePreviewFragment {
+    fn from(value: &FileNodeParentFragment) -> Self {
+        Self {
+            id: value.id.clone(),
+            name: value.name.clone(),
+            visibility: value.visibility,
+            is_folder: true,
+            thumbnail_url: None,
+            file_type: None,
+        }
+    }
+}
 
 #[derive(QueryFragment, Clone, Serialize)]
 #[cynic(graphql_type = "SessionObject")]
 #[serde(rename_all = "camelCase")]
 pub struct SessionFragment {
-    pub id: cynic::Id,
+    pub id: Id,
     pub token: String,
     pub expires_at: DateTime<Utc>,
 }
@@ -17,7 +97,7 @@ pub struct SessionFragment {
 #[cynic(graphql_type = "UserObject")]
 pub struct UserFragment {
     #[allow(dead_code)]
-    pub id: cynic::Id,
+    pub id: Id,
     pub username: String,
     pub initials: String,
 }
@@ -26,5 +106,5 @@ pub struct UserFragment {
 #[cynic(graphql_type = "UserObject")]
 pub struct UserIdFragment {
     #[allow(dead_code)]
-    pub id: cynic::Id,
+    pub id: Id,
 }

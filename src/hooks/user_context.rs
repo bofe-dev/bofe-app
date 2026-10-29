@@ -3,12 +3,13 @@ use leptos::prelude::*;
 
 use crate::graphql::fragments::UserFragment;
 use crate::graphql::queries::CurrentUserQuery;
+use crate::utils::{OrRequestError, RequestResult};
 
 use super::use_graphql_local_resource;
 
 #[derive(Clone)]
 pub struct UserContext {
-    pub resource: LocalResource<Option<UserFragment>>,
+    pub resource: LocalResource<RequestResult<UserFragment>>,
     is_pending: ReadSignal<bool>,
 }
 
@@ -26,15 +27,10 @@ pub fn provide_user_context() -> UserContext {
 
             CurrentUserQuery::build(())
         },
-        move |result| {
-            let user = result
-                .ok()
-                .and_then(|response| response.data)
-                .and_then(|data| data.current_user);
-
+        move |response| {
             set_is_pending.set(false);
 
-            user
+            response.data.or_request_error()?.current_user.or_request_error()
         },
     );
 

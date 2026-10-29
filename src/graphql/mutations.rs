@@ -1,8 +1,16 @@
 use cynic::QueryFragment;
 
-use super::fragments::{SessionFragment, UserIdFragment};
+use super::fragments::{FileNodeIdFragment, SessionFragment, UserIdFragment};
 use super::schema;
-use super::variables::{CreateSessionMutationVariablesFields, CreateUserMutationVariablesFields};
+use super::variables::*;
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "CreateFolderMutationVariables")]
+pub struct CreateFolderMutation {
+    #[allow(dead_code)]
+    #[arguments(params: $params)]
+    pub create_folder: FileNodeIdFragment,
+}
 
 #[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "CreateSessionMutationVariables")]

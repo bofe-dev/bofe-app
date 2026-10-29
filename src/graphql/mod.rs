@@ -1,5 +1,4 @@
-mod enums;
-
+pub mod enums;
 pub mod fragments;
 pub mod mutations;
 pub mod queries;
@@ -23,10 +22,12 @@ use url::Url;
 use send_wrapper::SendWrapper;
 
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
-use crate::utils::post_request_builder;
+use crate::utils::{RequestResult, post_request_builder};
 
 cynic::impl_scalar!(chrono::DateTime<chrono::Utc>, schema::DateTime);
 cynic::impl_scalar!(chrono::NaiveDate, schema::NaiveDate);
+cynic::impl_scalar!(Url, schema::Url);
+cynic::impl_scalar!(uuid::Uuid, schema::UUID);
 
 static GRAPHQL_API_URL: LazyLock<Url> = LazyLock::new(|| {
     Url::parse(option_env!("API_URL").unwrap_or_else(|| "https://api.bofe.app"))
@@ -34,6 +35,8 @@ static GRAPHQL_API_URL: LazyLock<Url> = LazyLock::new(|| {
         .join("graphql")
         .expect("Could not join API_URL with graphql path")
 });
+
+pub type GraphQLResult<Q> = RequestResult<GraphQlResponse<Q, GraphQLErrorExtensions>>;
 
 #[derive(Deserialize)]
 pub struct GraphQLErrorExtensions {
@@ -45,8 +48,6 @@ pub fn graphql_request_builder() -> RequestBuilder {
 
     post_request_builder(GRAPHQL_API_URL.clone(), Some(extra_headers))
 }
-
-pub type GraphQLResult<Q> = Result<GraphQlResponse<Q, GraphQLErrorExtensions>, CynicReqwestError>;
 
 pub async fn send_graphql_request<Q, V>(operation: Operation<Q, V>) -> GraphQLResult<Q>
 where
@@ -66,5 +67,5 @@ where
         let _ = window().location().reload();
     }
 
-    result
+    Ok(result?)
 }
