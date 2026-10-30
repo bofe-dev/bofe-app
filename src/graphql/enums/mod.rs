@@ -6,7 +6,7 @@ use super::schema;
 
 pub use country_code::CountryCode;
 
-#[derive(Enum, strum::Display, Clone, Copy, PartialEq)]
+#[derive(Enum, strum::Display, strum::EnumIter, Clone, Copy, PartialEq)]
 pub enum BlobFileType {
     #[strum(serialize = "application/pdf")]
     ApplicationPdf,

@@ -1,10 +1,15 @@
 use cynic::{GraphQlResponse, MutationBuilder};
+use leptos::either::EitherOf3;
 use leptos::prelude::*;
+use leptos::task::spawn_local;
+use web_sys::wasm_bindgen::JsCast;
+use web_sys::{File, HtmlInputElement};
 
+use crate::constants::ACCEPTED_FILE_TYPES;
 use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
-use crate::graphql::mutations::CreateFolderMutation;
-use crate::graphql::send_graphql_request;
-use crate::graphql::variables::CreateFolderMutationVariables;
+use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
+use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutationVariables};
+use crate::graphql::{IdExt, Upload, send_graphql_multipart_request, send_graphql_request};
 use crate::hooks::use_toast_context;
 use crate::icons::lucide;
 use crate::utils::RequestResult;
@@ -17,6 +22,7 @@ pub fn FileNodeMenubar(
     #[prop(into)] on_change: Callback<()>,
 ) -> impl IntoView {
     let open_new_folder_modal = RwSignal::new(false);
+    let (pending_files, set_pending_files) = signal(vec![]);
 
     let is_file = Memo::new(move |_| {
         let Some(resource) = resource else {
@@ -46,10 +52,49 @@ pub fn FileNodeMenubar(
                         <span class="max-sm:hidden">"New Folder"</span>
                     </button>
                 </li>
+
+                <li role="menuitem">
+                    <label role="button">
+                        <lucide::Upload />
+
+                        <span class="max-sm:hidden">"Upload Files"</span>
+
+                        <input
+                            accept=ACCEPTED_FILE_TYPES.clone()
+                            class="hidden"
+                            type="file"
+                            multiple=true
+                            on:change=move |event| {
+                                event.prevent_default();
+                                let element: HtmlInputElement = event
+                                    .target()
+                                    .expect("Could not get event target")
+                                    .unchecked_into();
+                                if let Some(file_list) = element.files() {
+                                    let mut files = vec![];
+                                    for i in 0..file_list.length() {
+                                        if let Some(file) = file_list.get(i) {
+                                            files.push(file);
+                                        }
+                                    }
+                                    set_pending_files.set(files);
+                                }
+                            }
+                        />
+                    </label>
+                </li>
             </Show>
         </ul>
 
         <NewFolderModal is_open=open_new_folder_modal parent_resource=resource on_success=on_change />
+        <UploadFilesModal
+            parent_resource=resource
+            files=pending_files
+            on_close=move |_| {
+                set_pending_files.set(vec![]);
+                on_change.run(());
+            }
+        />
     }
 }
 
@@ -103,6 +148,67 @@ pub fn NewFolderModal(
                         })
                 }} <TextField id="name" label="Name" required=true /> <FileNodeVisibilityField parent=parent />
             </FormProvider>
+        </Modal>
+    }
+}
+
+#[component]
+pub fn UploadFilesModal(
+    parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
+    files: ReadSignal<Vec<File>>,
+    #[prop(into)] on_close: Callback<()>,
+) -> impl IntoView {
+    let is_open = RwSignal::new(false);
+    let uploads_result = RwSignal::new(vec![]);
+
+    Effect::new(move || {
+        if files.read().is_empty() {
+            return;
+        }
+
+        is_open.set(true);
+
+        spawn_local(async move {
+            let parent_id = if let Some(resource) = parent_resource
+                && let Some(Ok(parent)) = &*resource.read_untracked()
+            {
+                Some(parent.id.into_uuid())
+            } else {
+                None
+            };
+
+            let file_list = files.read_untracked();
+
+            for file in file_list.iter() {
+                let variables = UploadFileMutationVariables {
+                    parent_id,
+                    file: Upload,
+                };
+                let mutation = UploadFileMutation::build(variables);
+                let result = send_graphql_multipart_request(mutation, vec![("file", file.clone())]).await;
+
+                uploads_result.write().push(result);
+            }
+        });
+    });
+
+    view! {
+        <Modal is_open=is_open on_close=on_close>
+            <H2>"Uploading files"</H2>
+
+            <For each=move || files.get().into_iter().enumerate() key=|(index, _)| *index let((index, file))>
+                <div class="card card-sm card-border">
+                    <div class="card-body flex-row justify-between">
+                        <div class="font-bold">{file.name()}</div>
+
+                        {move || match uploads_result.read().get(index) {
+                            Some(Ok(_)) => EitherOf3::A(lucide::Check),
+                            Some(Err(_)) => EitherOf3::B(lucide::TriangleAlert),
+                            _ => EitherOf3::C(view! { <div class="loading loading-spinner" /> }),
+                        }}
+                    </div>
+                </div>
+            </For>
         </Modal>
     }
 }

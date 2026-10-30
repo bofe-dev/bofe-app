@@ -33,3 +33,11 @@ pub struct DeleteSessionMutation {
     #[allow(dead_code)]
     pub delete_session: bool,
 }
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UploadFileMutationVariables")]
+pub struct UploadFileMutation {
+    #[allow(dead_code)]
+    #[arguments(parentId: $parent_id, file: $file)]
+    pub upload_file: FileNodeIdFragment,
+}

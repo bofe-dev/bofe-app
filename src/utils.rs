@@ -38,7 +38,13 @@ pub trait OrRequestError<T> {
 
 impl<T> OrRequestError<T> for Option<T> {
     fn or_request_error(self) -> RequestResult<T> {
-        self.ok_or_else(|| ServerFnError::Response("No data found".to_owned()))
+        self.ok_or_else(|| ServerFnError::Response("Could not get result".to_owned()))
+    }
+}
+
+impl<T, E> OrRequestError<T> for Result<T, E> {
+    fn or_request_error(self) -> RequestResult<T> {
+        self.map_err(|_| ServerFnError::Response("Could not get result".to_owned()))
     }
 }
 
