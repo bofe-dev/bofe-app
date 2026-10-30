@@ -10,24 +10,33 @@ mod schema {}
 use std::sync::LazyLock;
 
 use cynic::http::{CynicReqwestError, ReqwestExt};
-use cynic::{GraphQlResponse, Operation};
+use cynic::{GraphQlResponse, Id, Operation};
 use leptos::leptos_dom::helpers::window;
 use reqwest::header::{ACCEPT, HeaderMap};
-use reqwest::{RequestBuilder, StatusCode};
+use reqwest::{RequestBuilder, StatusCode, multipart};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use url::Url;
+use uuid::Uuid;
+use wasm_bindgen_futures::JsFuture;
+use web_sys::File;
+use web_sys::js_sys::Uint8Array;
 
 #[cfg(not(feature = "ssr"))]
 use send_wrapper::SendWrapper;
 
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
-use crate::utils::{RequestResult, post_request_builder};
+use crate::utils::{OrRequestError, RequestResult, post_request_builder};
+use crate::web_storage::clear_session;
+
+#[derive(Serialize)]
+pub struct Upload;
 
 cynic::impl_scalar!(chrono::DateTime<chrono::Utc>, schema::DateTime);
 cynic::impl_scalar!(chrono::NaiveDate, schema::NaiveDate);
+cynic::impl_scalar!(Upload, schema::Upload);
 cynic::impl_scalar!(Url, schema::Url);
-cynic::impl_scalar!(uuid::Uuid, schema::UUID);
+cynic::impl_scalar!(Uuid, schema::UUID);
 
 static GRAPHQL_API_URL: LazyLock<Url> = LazyLock::new(|| {
     Url::parse(option_env!("API_URL").unwrap_or_else(|| "https://api.bofe.app"))
@@ -41,6 +50,23 @@ pub type GraphQLResult<Q> = RequestResult<GraphQlResponse<Q, GraphQLErrorExtensi
 #[derive(Deserialize)]
 pub struct GraphQLErrorExtensions {
     pub params: Option<serde_json::Value>,
+}
+
+pub trait IdExt {
+    #[allow(clippy::wrong_self_convention)]
+    fn into_uuid(&self) -> Uuid;
+
+    fn try_into_uuid(&self) -> Result<Uuid, uuid::Error>;
+}
+
+impl IdExt for Id {
+    fn into_uuid(&self) -> Uuid {
+        self.try_into_uuid().expect("Could not convert to Uuid")
+    }
+
+    fn try_into_uuid(&self) -> Result<Uuid, uuid::Error> {
+        Ok(Uuid::try_parse(self.inner())?)
+    }
 }
 
 pub fn graphql_request_builder() -> RequestBuilder {
@@ -64,8 +90,55 @@ where
     if let Err(CynicReqwestError::ErrorResponse(status_code, _)) = result
         && status_code == StatusCode::UNAUTHORIZED
     {
+        clear_session();
+
         let _ = window().location().reload();
     }
 
     Ok(result?)
+}
+
+pub async fn send_graphql_multipart_request<Q, V>(
+    operation: Operation<Q, V>,
+    files: Vec<(&str, File)>,
+) -> GraphQLResult<Q>
+where
+    Q: DeserializeOwned + 'static,
+    V: Serialize,
+{
+    let mut form = multipart::Form::new().text("operations", serde_json::to_string(&operation)?);
+
+    let mut map = "{ ".to_owned();
+
+    for (index, (field, file)) in files.iter().enumerate() {
+        let file_bytes = Uint8Array::new(&JsFuture::from(file.bytes()).await.or_request_error()?);
+
+        let part = multipart::Part::bytes(file_bytes.to_vec())
+            .file_name(file.name())
+            .mime_str(&file.type_())?;
+
+        form = form.part(format!("{index}"), part);
+
+        if index > 0 {
+            map += ", ";
+        }
+
+        map += &format!(r#""{index}": ["variables.{field}"]"#);
+    }
+
+    map += " }";
+
+    form = form.text("map", map);
+
+    let result = graphql_request_builder().multipart(form).send().await;
+
+    if let Err(ref error) = result
+        && error.status() == Some(StatusCode::UNAUTHORIZED)
+    {
+        clear_session();
+
+        let _ = window().location().reload();
+    }
+
+    Ok(result?.json().await?)
 }

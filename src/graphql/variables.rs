@@ -4,7 +4,7 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 use super::enums::{CountryCode, FileNodeVisibility, LanguageCode};
-use super::schema;
+use super::{Upload, schema};
 
 #[derive(QueryVariables)]
 #[allow(dead_code)]
@@ -44,6 +44,12 @@ pub struct FolderParams {
 pub struct SessionParams {
     pub username_or_email: String,
     pub password: String,
+}
+
+#[derive(QueryVariables)]
+pub struct UploadFileMutationVariables {
+    pub parent_id: Option<Uuid>,
+    pub file: Upload,
 }
 
 #[derive(InputObject, Clone, Deserialize)]
