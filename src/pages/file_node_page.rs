@@ -6,7 +6,10 @@ use leptos_router::hooks::use_params;
 use leptos_router::params::Params;
 use uuid::Uuid;
 
-use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodeImageViewer, FileNodeMenubar, FileNodesGrid, NotFound};
+use crate::components::{
+    Breadcrumbs, BreadcrumbsItem, FileNodeImageViewer, FileNodeMenuItems, FileNodeMenubar, FileNodesGrid, NotFound,
+    TrashConfirmationModal,
+};
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::queries::{FileNodeQuery, FileNodesQuery};
 use crate::graphql::variables::{FileNodeVariables, FileNodesVariables};
@@ -117,8 +120,27 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                 />
 
                                 {if file_node.is_folder {
+                                    let trashing_file_node = RwSignal::new(None);
                                     Either::Left(
-                                        view! { <FileNodesGrid resource=file_nodes_resource menu_items=move |_| {} /> },
+                                        view! {
+                                            <FileNodesGrid
+                                                resource=file_nodes_resource
+                                                menu_items=move |file_node| {
+                                                    view! {
+                                                        <FileNodeMenuItems on_click_trash=move |_| {
+                                                            trashing_file_node.set(Some(file_node.clone()))
+                                                        } />
+                                                    }
+                                                }
+                                            />
+
+                                            <TrashConfirmationModal
+                                                file_node=trashing_file_node
+                                                on_success=move |_| {
+                                                    file_nodes_resource.refetch();
+                                                }
+                                            />
+                                        },
                                     )
                                 } else {
                                     Either::Right(

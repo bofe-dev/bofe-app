@@ -96,6 +96,18 @@ pub fn UserLayout(children: Children) -> impl IntoView {
                                 <span class="is-drawer-close:hidden">"Home"</span>
                             </A>
                         </li>
+
+                        <li>
+                            <A
+                                attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                                attr:data-tip="Trash"
+                                href="/trash"
+                            >
+                                <lucide::Trash class="my-1.5 size-5" />
+
+                                <span class="is-drawer-close:hidden">"Trash"</span>
+                            </A>
+                        </li>
                     </ul>
                 </div>
             </div>

@@ -6,7 +6,7 @@ use leptos_router::{StaticSegment, path};
 use crate::components::ToastProvider;
 use crate::hooks::{provide_loader_context, provide_user_context};
 use crate::icons::BofeIcon;
-use crate::pages::{FileNodePage, HomePage, LoginPage, NotFoundPage, RegisterPage};
+use crate::pages::{FileNodePage, HomePage, LoginPage, NotFoundPage, RegisterPage, TrashPage};
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     use leptos_meta::HashedStylesheet;
@@ -70,6 +70,7 @@ pub fn App() -> impl IntoView {
                         <Route path=StaticSegment("login") view=LoginPage />
                         <Route path=StaticSegment("register") view=RegisterPage />
                         <Route path=path!("/f/:id") view=FileNodePage />
+                        <Route path=StaticSegment("trash") view=TrashPage />
                     </Routes>
                 </main>
             </Router>

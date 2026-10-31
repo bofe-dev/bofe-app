@@ -2,9 +2,11 @@ use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::either::EitherOf3;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use leptos_router::hooks::use_navigate;
 use web_sys::wasm_bindgen::JsCast;
-use web_sys::{File, HtmlInputElement};
+use web_sys::{File, HtmlInputElement, MouseEvent};
 
+use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, TrashConfirmationModal};
 use crate::constants::ACCEPTED_FILE_TYPES;
 use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
@@ -21,20 +23,23 @@ pub fn FileNodeMenubar(
     #[prop(optional)] resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
     #[prop(into)] on_change: Callback<()>,
 ) -> impl IntoView {
-    let open_new_folder_modal = RwSignal::new(false);
-    let (pending_files, set_pending_files) = signal(vec![]);
-
+    let navigate = use_navigate();
+    let file_node = Memo::new(move |_| {
+        resource
+            .and_then(|resource| resource.get())
+            .and_then(|result| result.ok())
+    });
     let is_file = Memo::new(move |_| {
-        let Some(resource) = resource else {
-            return false;
-        };
-
-        if let Some(Ok(file_node)) = &*resource.read() {
+        if let Some(file_node) = &*file_node.read() {
             file_node.is_file
         } else {
             false
         }
     });
+
+    let open_new_folder_modal = RwSignal::new(false);
+    let (pending_files, set_pending_files) = signal(vec![]);
+    let trashing_file_node = RwSignal::new(None);
 
     view! {
         <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
@@ -84,9 +89,24 @@ pub fn FileNodeMenubar(
                     </label>
                 </li>
             </Show>
+
+            {move || {
+                file_node
+                    .get()
+                    .map(|file_node| {
+                        view! {
+                            <li role="menuitem">
+                                <FileNodeMenubarDropdown on_click_trash=move |_| {
+                                    trashing_file_node.set(Some(file_node.clone().into()));
+                                } />
+                            </li>
+                        }
+                    })
+            }}
         </ul>
 
         <NewFolderModal is_open=open_new_folder_modal parent_resource=resource on_success=on_change />
+
         <UploadFilesModal
             parent_resource=resource
             files=pending_files
@@ -95,6 +115,35 @@ pub fn FileNodeMenubar(
                 on_change.run(());
             }
         />
+
+        <TrashConfirmationModal
+            file_node=trashing_file_node
+            on_success=move |_| {
+                let parent_path = file_node
+                    .get()
+                    .and_then(|file_node| file_node.parent)
+                    .map(|parent| format!("/f/{}", parent.id.inner()))
+                    .unwrap_or_else(|| "/".to_owned());
+                navigate(&parent_path, Default::default());
+            }
+        />
+    }
+}
+
+#[component]
+fn FileNodeMenubarDropdown(#[prop(into)] on_click_trash: Callback<MouseEvent>) -> impl IntoView {
+    view! {
+        <Dropdown class="dropdown-end">
+            <button class="btn btn-sm btn-outline btn-square">
+                <lucide::EllipsisVertical />
+            </button>
+
+            <DropdownContent class="mt-3">
+                <ul>
+                    <FileNodeMenuItems on_click_trash=on_click_trash />
+                </ul>
+            </DropdownContent>
+        </Dropdown>
     }
 }
 

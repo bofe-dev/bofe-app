@@ -28,10 +28,41 @@ pub struct CreateUserMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "FileNodeVariables")]
+pub struct DeleteFileNodeMutation {
+    #[allow(dead_code)]
+    #[arguments(id: $id)]
+    pub delete_file_node: bool,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot")]
 pub struct DeleteSessionMutation {
     #[allow(dead_code)]
     pub delete_session: bool,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot")]
+pub struct EmptyTrashMutation {
+    #[allow(dead_code)]
+    empty_trash: bool,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "FileNodeVariables")]
+pub struct MoveFileNodeToTrashMutation {
+    #[allow(dead_code)]
+    #[arguments(id: $id)]
+    pub move_file_node_to_trash: FileNodeIdFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "FileNodeVariables")]
+pub struct RestoreFileNodeFromTrashMutation {
+    #[allow(dead_code)]
+    #[arguments(id: $id)]
+    pub restore_file_node_from_trash: FileNodeIdFragment,
 }
 
 #[derive(QueryFragment)]

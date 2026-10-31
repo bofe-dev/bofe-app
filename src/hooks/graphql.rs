@@ -21,11 +21,11 @@ impl<Q, V> PartialEq for OperationEq<Q, V> {
 pub fn use_graphql_action<Q, V, OF>(operation_fn: OF) -> Action<V, GraphQLResult<Q>>
 where
     Q: QueryFragment + DeserializeOwned + Send + Sync + 'static,
-    V: Send + Serialize + Sync + 'static,
-    OF: Fn(&V) -> Operation<Q, V> + Send + Sync + 'static,
+    V: Clone + Send + Serialize + Sync + 'static,
+    OF: Fn(V) -> Operation<Q, V> + Send + Sync + 'static,
 {
     use_action_with_loader(move |variables: &V| {
-        let operation = operation_fn(variables);
+        let operation = operation_fn(variables.clone());
 
         send_graphql_request::<Q, V>(operation)
     })

@@ -20,7 +20,7 @@ pub fn FileNodesGrid<M, MV>(
     menu_items: M,
 ) -> impl IntoView
 where
-    M: Fn(&FileNodePreviewFragment) -> MV + Send + Sync + 'static,
+    M: Fn(FileNodePreviewFragment) -> MV + Send + Sync + 'static,
     MV: IntoView + 'static,
 {
     view! {
@@ -71,7 +71,7 @@ fn FileNodeItem<M, MV>(
     menu_items: M,
 ) -> impl IntoView
 where
-    M: Fn(&FileNodePreviewFragment) -> MV + Send + 'static,
+    M: Fn(FileNodePreviewFragment) -> MV + Send + 'static,
     MV: IntoView + 'static,
 {
     let file_node_name = file_node.name.clone();
@@ -150,7 +150,7 @@ where
                     </button>
 
                     <DropdownContent class="mt-3">
-                        <ul class="menu menu-sm">{menu_items(&file_node_for_menu)}</ul>
+                        <ul class="menu menu-sm">{menu_items(file_node_for_menu)}</ul>
                     </DropdownContent>
                 </Dropdown>
             </div>
