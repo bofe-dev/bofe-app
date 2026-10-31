@@ -22,7 +22,7 @@ pub struct CreateUserMutationVariables {
     pub params: UserParams,
 }
 
-#[derive(QueryVariables)]
+#[derive(QueryVariables, Clone)]
 pub struct FileNodeVariables {
     pub id: Uuid,
 }

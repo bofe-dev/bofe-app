@@ -1,6 +1,28 @@
 use leptos::prelude::*;
 
 #[component]
+pub fn BrushCleaning() -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="m16 22-1-4" />
+            <path d="M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1" />
+            <path d="M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z" />
+            <path d="m8 22 1-4" />
+        </svg>
+    }
+}
+
+#[component]
 pub fn Check() -> impl IntoView {
     view! {
         <svg
@@ -464,6 +486,30 @@ pub fn Send() -> impl IntoView {
 }
 
 #[component]
+pub fn Trash(#[prop(optional)] class: &'static str) -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class=class
+        >
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path d="M3 6h18" />
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
+    }
+}
+
+#[component]
 pub fn TriangleAlert() -> impl IntoView {
     view! {
         <svg
@@ -480,6 +526,26 @@ pub fn TriangleAlert() -> impl IntoView {
             <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
             <path d="M12 9v4" />
             <path d="M12 17h.01" />
+        </svg>
+    }
+}
+
+#[component]
+pub fn Undo() -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M3 7v6h6" />
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
         </svg>
     }
 }
@@ -518,7 +584,6 @@ pub fn UserRoundKey() -> impl IntoView {
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="lucide lucide-user-round-key preview-icon"
         >
             <path d="M19 11v6" />
             <path d="M19 13h2" />
@@ -546,6 +611,26 @@ pub fn UsersRound() -> impl IntoView {
             <path d="M18 21a8 8 0 0 0-16 0" />
             <circle cx="10" cy="8" r="5" />
             <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+        </svg>
+    }
+}
+
+#[component]
+pub fn X() -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
         </svg>
     }
 }

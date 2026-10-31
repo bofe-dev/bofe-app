@@ -25,3 +25,9 @@ pub struct FileNodesQuery {
     #[arguments(parentId: $parent_id)]
     pub file_nodes: Vec<FileNodePreviewFragment>,
 }
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot")]
+pub struct TrashedFileNodesQuery {
+    pub trashed_file_nodes: Vec<FileNodePreviewFragment>,
+}

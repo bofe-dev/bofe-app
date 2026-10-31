@@ -65,7 +65,7 @@ impl IdExt for Id {
     }
 
     fn try_into_uuid(&self) -> Result<Uuid, uuid::Error> {
-        Ok(Uuid::try_parse(self.inner())?)
+        Uuid::try_parse(self.inner())
     }
 }
 
