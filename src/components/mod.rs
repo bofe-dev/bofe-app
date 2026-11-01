@@ -1,5 +1,6 @@
 mod breadcrumbs;
 mod dropdown;
+mod edit_file_node_modal;
 mod file_node_menubar;
 mod file_node_viewer;
 mod file_nodes_grid;
@@ -26,6 +27,7 @@ use crate::{constants::VISIBILITY_LABELS, hooks::use_toast_context};
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
 pub use dropdown::{Dropdown, DropdownContent, DropdownTrigger};
+pub use edit_file_node_modal::EditFileNodeModal;
 pub use file_node_menubar::FileNodeMenubar;
 pub use file_node_viewer::{FileNodeImageViewer, FileNodeThumbnailViewer};
 pub use file_nodes_grid::FileNodesGrid;
@@ -38,8 +40,25 @@ pub use text_field::TextField;
 pub use toast_provider::ToastProvider;
 
 #[component]
-pub fn FileNodeMenuItems(#[prop(into)] on_click_trash: Callback<MouseEvent>) -> impl IntoView {
+pub fn FileNodeMenuItems(
+    #[prop(into)] on_click_edit: Callback<MouseEvent>,
+    #[prop(into)] on_click_trash: Callback<MouseEvent>,
+) -> impl IntoView {
     view! {
+        <li>
+            <button
+                role="button"
+                on:click=move |event| {
+                    event.prevent_default();
+                    on_click_edit.run(event);
+                }
+            >
+                <lucide::SquarePen />
+
+                "Edit"
+            </button>
+        </li>
+
         <li>
             <button
                 role="button"
@@ -58,16 +77,18 @@ pub fn FileNodeMenuItems(#[prop(into)] on_click_trash: Callback<MouseEvent>) -> 
 
 #[component]
 pub fn FileNodeVisibilityField(
-    #[prop(optional)] file_node: Option<FileNodePreviewFragment>,
-    #[prop(into)] parent: Memo<Option<FileNodePreviewFragment>>,
+    #[prop(into, optional)] file_node: Signal<Option<FileNodePreviewFragment>>,
+    #[prop(into, optional_no_strip)] parent: Signal<Option<FileNodePreviewFragment>>,
 ) -> impl IntoView {
     view! {
         <SelectField id="visibility" label="Visibility" required=true>
             <For each=move || VISIBILITY_LABELS.iter() key=|(value, _)| *value let((value, label))>
                 <option
                     value=value.to_string()
-                    disabled=move || parent.read().as_ref().is_some_and(|p| !p.visibility.is_allowed_for_child(*value))
-                    selected=file_node.as_ref().is_some_and(|f| f.visibility == *value)
+                    disabled=move || {
+                        parent.with(|p| p.as_ref().is_some_and(|p| !p.visibility.is_allowed_for_child(*value)))
+                    }
+                    selected=move || file_node.with(|f| f.as_ref().is_some_and(|f| f.visibility == *value))
                 >
                     {label.to_owned()}
                 </option>

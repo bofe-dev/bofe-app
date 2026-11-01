@@ -15,7 +15,6 @@ use super::{Dropdown, DropdownContent, FileNodeThumbnailViewer};
 #[component]
 pub fn FileNodesGrid<M, MV>(
     resource: LocalResource<RequestResult<Vec<FileNodePreviewFragment>>>,
-    #[prop(optional)] parent: Option<FileNodePreviewFragment>,
     #[prop(optional)] disable_links: bool,
     menu_items: M,
 ) -> impl IntoView

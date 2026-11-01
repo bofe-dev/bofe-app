@@ -84,6 +84,12 @@ impl From<&FileNodeParentFragment> for FileNodePreviewFragment {
     }
 }
 
+impl From<FileNodeParentFragment> for FileNodePreviewFragment {
+    fn from(value: FileNodeParentFragment) -> Self {
+        Self::from(&value)
+    }
+}
+
 #[derive(QueryFragment, Clone, Serialize)]
 #[cynic(graphql_type = "SessionObject")]
 #[serde(rename_all = "camelCase")]
