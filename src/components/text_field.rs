@@ -13,6 +13,7 @@ pub fn TextField(
     #[prop(default = 255)] max_length: usize,
     #[prop(into, optional)] max: Option<String>,
     #[prop(default = false)] required: bool,
+    #[prop(into, optional_no_strip)] value: Signal<Option<String>>,
 ) -> impl IntoView {
     let form_context = use_form_context();
 
@@ -32,6 +33,7 @@ pub fn TextField(
                 maxlength=move || { if input_type != InputType::Date { Some(max_length) } else { None } }
                 max=max
                 disabled=move || form_context.is_pending()
+                value=value
             />
         </FormField>
     }

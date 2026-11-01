@@ -47,6 +47,18 @@ pub struct SessionParams {
 }
 
 #[derive(QueryVariables)]
+pub struct UpdateFileNodeMutationVariables {
+    pub id: Uuid,
+    pub params: UpdateFileNodeParams,
+}
+
+#[derive(InputObject, Deserialize)]
+pub struct UpdateFileNodeParams {
+    pub name: String,
+    pub visibility: FileNodeVisibility,
+}
+
+#[derive(QueryVariables)]
 pub struct UploadFileMutationVariables {
     pub parent_id: Option<Uuid>,
     pub file: Upload,

@@ -66,6 +66,14 @@ pub struct RestoreFileNodeFromTrashMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UpdateFileNodeMutationVariables")]
+pub struct UpdateFileNodeMutation {
+    #[allow(dead_code)]
+    #[arguments(id: $id, params: $params)]
+    pub update_file_node: FileNodeIdFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "UploadFileMutationVariables")]
 pub struct UploadFileMutation {
     #[allow(dead_code)]

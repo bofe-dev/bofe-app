@@ -120,6 +120,7 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                 />
 
                                 {if file_node.is_folder {
+                                    let editing_file_node = RwSignal::new(None);
                                     let trashing_file_node = RwSignal::new(None);
                                     Either::Left(
                                         view! {
@@ -127,9 +128,15 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                                 resource=file_nodes_resource
                                                 menu_items=move |file_node| {
                                                     view! {
-                                                        <FileNodeMenuItems on_click_trash=move |_| {
-                                                            trashing_file_node.set(Some(file_node.clone()))
-                                                        } />
+                                                        <FileNodeMenuItems
+                                                            on_click_edit={
+                                                                let file_node = file_node.clone();
+                                                                move |_| editing_file_node.set(Some(file_node.clone()))
+                                                            }
+                                                            on_click_trash=move |_| {
+                                                                trashing_file_node.set(Some(file_node.clone()))
+                                                            }
+                                                        />
                                                     }
                                                 }
                                             />
