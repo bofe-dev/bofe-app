@@ -12,7 +12,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - uses: taiki-e/install-action@nextest
-            - uses: ./.github/actions/setup-dioxus
+            - uses: ./.github/actions/setup-leptos
             - name: Run all unit tests
               run: cargo nextest run --all-features --no-tests pass
 
