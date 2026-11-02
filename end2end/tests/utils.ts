@@ -1,0 +1,90 @@
+import fs from "fs";
+import path from "path";
+import { createMockStore, addMocksToSchema } from "@graphql-tools/mock";
+import { makeExecutableSchema } from "@graphql-tools/schema";
+import { graphql } from "graphql";
+import { faker } from "@faker-js/faker/locale/en";
+
+const graphQLSchemaString = fs.readFileSync(path.join(__dirname, "../../schema.graphql"), "utf-8");
+const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
+const graphQLMocks = {
+    DateTime: () => new Date().toISOString(),
+};
+const graphQLMockStore = createMockStore({
+    schema: graphQLSchema,
+    mocks: graphQLMocks,
+});
+const graphQLResolvers = (store) => ({
+    FileNodeObject: {
+        isFile: (root) => !root.isFolder,
+        url: (root) => (root.isFolder ? null : faker.image.url()),
+        thumbnailUrl: (root) => (root.isFolder ? null : faker.image.url()),
+        fileType: (root) => (root.isFolder ? null : "IMAGE_JPEG"),
+    },
+});
+const graphQLSchemaWithMocks = addMocksToSchema({
+    schema: graphQLSchema,
+    store: graphQLMockStore,
+    mocks: graphQLMocks,
+    resolvers: graphQLResolvers,
+});
+
+export async function initGraphQLHandler(page) {
+    await page.route("**/graphql", async (route) => {
+        const request = route.request();
+
+        if (request.method() != "POST") {
+            await route.continue();
+            return;
+        }
+
+        const contentType = await request.headerValue("Content-Type");
+        var result = null;
+
+        if (contentType.includes("multipart/form-data")) {
+            result = { data: { uploadFile: { id: faker.string.uuid() } } };
+        } else {
+            const body = request.postDataJSON();
+            const headerAuth = await request.headerValue("Authorization");
+            var currentUser = null;
+
+            if (headerAuth != null && headerAuth.includes("Bearer ")) {
+                currentUser = graphQLMockStore.get("UserObject", faker.string.uuid());
+            }
+
+            graphQLMockStore.set("QueryRoot", "ROOT", "currentUser", currentUser);
+
+            result = await graphql({
+                schema: graphQLSchemaWithMocks,
+                source: body.query,
+                variableValues: body.variables,
+            });
+        }
+
+        await route.fulfill({
+            json: result,
+        });
+    });
+}
+
+export function sessionTestOptions() {
+    return {
+        storageState: {
+            origins: [
+                {
+                    origin: "http://localhost:8080",
+                    localStorage: [
+                        {
+                            name: "_bofe_session",
+                            value: '{"id":"d8880748-1f3d-4eb3-9d3a-295c88be08b3","token":"xxx","expiresAt":"2099-12-31T23:59:59.999Z"}',
+                        },
+                    ],
+                },
+            ],
+        },
+    };
+}
+
+export async function waitForSplash(page) {
+    await page.locator("#splash").waitFor({ state: "hidden" });
+}

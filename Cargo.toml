@@ -32,7 +32,7 @@ cynic = { version = "3.14.0", features = ["http-reqwest"] }
 gloo-storage = "0.4.0"
 gloo-timers = { version = "0.4.0", features = ["futures"] }
 jwt-simple = "0.15.0"
-leptos = "0.8.22"
+leptos = "0.8.23"
 leptos_axum = { version = "0.8.10", optional = true }
 leptos_meta = "0.8.7"
 leptos_router = "0.8.17"
