@@ -43,7 +43,7 @@ pub fn EditFileNodeModal(
                                 on_success.run(());
                                 toast_context
                                     .success(
-                                        &format!(
+                                        format!(
                                             "{} updated successfully",
                                             if *is_folder.read_untracked() { "Folder" } else { "File" },
                                         ),

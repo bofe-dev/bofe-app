@@ -18,6 +18,10 @@ jobs:
 
     end2end_tests:
         runs-on: ubuntu-26.04
+        env:
+            APP_ID: "4c7be20a-5679-4924-bd35-66607ba4f12f"
+            APP_JWE_SECRET: "Z4BbaMq5mjQLtO/pbXKt+m166u/+dcg72JTV1V2qMzs="
+            APP_JWT_SECRET: "LdX1+zjUwW7Zc74tlj+74lfrknJq6NspetcsHoxIb3c="
         steps:
             - uses: actions/checkout@v7
             - uses: ./.github/actions/setup-leptos
@@ -25,4 +29,4 @@ jobs:
             - name: Setup Playwright
               run: npx playwright install chromium firefox webkit --with-deps
             - name: Run all end2end tests
-              run: npm run end2end
+              run: cargo leptos end-to-end --release
