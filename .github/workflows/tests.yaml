@@ -27,6 +27,10 @@ jobs:
             - uses: ./.github/actions/setup-leptos
             - uses: ./.github/actions/setup-node
             - name: Setup Playwright
-              run: npx playwright install chromium firefox webkit --with-deps
+              run: |
+                  cd end2end
+                  npm install
+                  npx playwright install chromium firefox webkit --with-deps
+                  cd ..
             - name: Run all end2end tests
               run: cargo leptos end-to-end --release
