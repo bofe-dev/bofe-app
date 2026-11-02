@@ -50,6 +50,7 @@ pub struct FileNodePreviewFragment {
     pub is_folder: bool,
     pub thumbnail_url: Option<Url>,
     pub file_type: Option<BlobFileType>,
+    pub parent: Option<FileNodeParentFragment>,
 }
 
 impl From<&FileNodeFragment> for FileNodePreviewFragment {
@@ -61,6 +62,7 @@ impl From<&FileNodeFragment> for FileNodePreviewFragment {
             is_folder: value.is_folder,
             thumbnail_url: value.thumbnail_url.clone(),
             file_type: value.file_type,
+            parent: value.parent.clone(),
         }
     }
 }
@@ -80,6 +82,7 @@ impl From<&FileNodeParentFragment> for FileNodePreviewFragment {
             is_folder: true,
             thumbnail_url: None,
             file_type: None,
+            parent: value.parent.clone().map(|p| *p),
         }
     }
 }

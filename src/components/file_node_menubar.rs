@@ -2,11 +2,10 @@ use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::either::EitherOf3;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use leptos_router::hooks::use_navigate;
 use web_sys::wasm_bindgen::JsCast;
-use web_sys::{File, HtmlInputElement, MouseEvent};
+use web_sys::{File, HtmlInputElement};
 
-use crate::components::{Dropdown, DropdownContent, EditFileNodeModal, FileNodeMenuItems, TrashConfirmationModal};
+use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems};
 use crate::constants::ACCEPTED_FILE_TYPES;
 use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
@@ -23,7 +22,6 @@ pub fn FileNodeMenubar(
     #[prop(optional)] resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
     #[prop(into)] on_change: Callback<()>,
 ) -> impl IntoView {
-    let navigate = use_navigate();
     let file_node = Memo::new(move |_| {
         resource
             .and_then(|resource| resource.get())
@@ -39,8 +37,6 @@ pub fn FileNodeMenubar(
 
     let open_new_folder_modal = RwSignal::new(false);
     let (pending_files, set_pending_files) = signal(vec![]);
-    let editing_file_node = RwSignal::new(None);
-    let trashing_file_node = RwSignal::new(None);
 
     view! {
         <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
@@ -94,20 +90,22 @@ pub fn FileNodeMenubar(
             {move || {
                 file_node
                     .with(|f| {
-                        f.as_ref()
+                        f.clone()
                             .map(|file_node| {
-                                let file_node_for_edit = file_node.clone();
-                                let file_node_for_trash = file_node.clone();
                                 view! {
                                     <li role="menuitem">
-                                        <FileNodeMenubarDropdown
-                                            on_click_edit=move |_| {
-                                                editing_file_node.set(Some(file_node_for_edit.clone().into()));
-                                            }
-                                            on_click_trash=move |_| {
-                                                trashing_file_node.set(Some(file_node_for_trash.clone().into()));
-                                            }
-                                        />
+                                        <Dropdown class="dropdown-end">
+                                            <button class="btn btn-sm btn-outline btn-square">
+                                                <lucide::EllipsisVertical />
+                                            </button>
+
+                                            <DropdownContent class="mt-3">
+                                                <ul>
+                                                    <FileNodeMenuItems file_node=file_node />
+                                                </ul>
+                                            </DropdownContent>
+                                        </Dropdown>
+
                                     </li>
                                 }
                             })
@@ -125,51 +123,6 @@ pub fn FileNodeMenubar(
                 on_change.run(());
             }
         />
-
-        <EditFileNodeModal
-            file_node=editing_file_node
-            parent=file_node
-                .with(|f| {
-                    f.as_ref().and_then(|file_node| file_node.parent.as_ref()).map(|parent| parent.clone().into())
-                })
-            on_success=move |_| {
-                on_change.run(());
-            }
-        />
-
-        <TrashConfirmationModal
-            file_node=trashing_file_node
-            on_success=move |_| {
-                let parent_path = file_node
-                    .with(|f| {
-                        f.as_ref()
-                            .and_then(|file_node| file_node.parent.as_ref())
-                            .map(|parent| format!("/f/{}", parent.id.inner()))
-                            .unwrap_or_else(|| "/".to_owned())
-                    });
-                navigate(&parent_path, Default::default());
-            }
-        />
-    }
-}
-
-#[component]
-fn FileNodeMenubarDropdown(
-    #[prop(into)] on_click_edit: Callback<MouseEvent>,
-    #[prop(into)] on_click_trash: Callback<MouseEvent>,
-) -> impl IntoView {
-    view! {
-        <Dropdown class="dropdown-end">
-            <button class="btn btn-sm btn-outline btn-square">
-                <lucide::EllipsisVertical />
-            </button>
-
-            <DropdownContent class="mt-3">
-                <ul>
-                    <FileNodeMenuItems on_click_edit=on_click_edit on_click_trash=on_click_trash />
-                </ul>
-            </DropdownContent>
-        </Dropdown>
     }
 }
 
