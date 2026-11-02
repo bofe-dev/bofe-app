@@ -12,9 +12,9 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - uses: taiki-e/install-action@nextest
-            - uses: ./.github/actions/setup-dioxus
+            - uses: ./.github/actions/setup-leptos
             - name: Run all unit tests
-              run: cargo nextest run --all-features --no-tests pass
+              run: cargo nextest run --no-tests pass
 
     end2end_tests:
         runs-on: ubuntu-26.04
@@ -27,6 +27,10 @@ jobs:
             - uses: ./.github/actions/setup-leptos
             - uses: ./.github/actions/setup-node
             - name: Setup Playwright
-              run: npx playwright install chromium firefox webkit --with-deps
+              run: |
+                  cd end2end
+                  npm install
+                  npx playwright install chromium firefox webkit --with-deps
+                  cd ..
             - name: Run all end2end tests
               run: cargo leptos end-to-end --release

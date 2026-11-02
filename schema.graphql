@@ -281,6 +281,16 @@ The input/output is a string in RFC3339 format.
 """
 scalar DateTime
 
+type FileApplicationObject {
+	id: ID!
+	name: String!
+	url: Url!
+	canCreate: Boolean!
+	canUpdate: Boolean!
+	createdAt: DateTime!
+	updatedAt: DateTime
+}
+
 type FileNodeObject {
 	id: ID!
 	user: UserObject!
@@ -365,6 +375,7 @@ scalar NaiveDate
 type QueryRoot {
 	currentUser: UserObject
 	info: InfoObject!
+	fileApplications(canCreate: Boolean, canUpdate: Boolean): [FileApplicationObject!]!
 	fileNodes(parentId: UUID): [FileNodeObject!]!
 	fileNode(id: UUID!): FileNodeObject!
 	trashedFileNodes: [FileNodeObject!]!

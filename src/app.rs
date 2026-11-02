@@ -1,12 +1,12 @@
 use leptos::prelude::*;
 use leptos_meta::{MetaTags, Title, provide_meta_context};
-use leptos_router::components::{Route, Router, Routes};
+use leptos_router::components::{ParentRoute, Route, Router, Routes};
 use leptos_router::{StaticSegment, path};
 
 use crate::components::ToastProvider;
 use crate::hooks::{provide_loader_context, provide_user_context};
 use crate::icons::BofeIcon;
-use crate::pages::{FileNodePage, HomePage, LoginPage, NotFoundPage, RegisterPage, TrashPage};
+use crate::pages::{FileManagerPage, FileNodePage, HomePage, LoginPage, NotFoundPage, RegisterPage, TrashPage};
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     use leptos_meta::HashedStylesheet;
@@ -66,11 +66,17 @@ pub fn App() -> impl IntoView {
             <Router>
                 <main class="m-safe">
                     <Routes fallback=NotFoundPage>
-                        <Route path=StaticSegment("") view=HomePage />
+                        <ParentRoute path=StaticSegment("") view=FileManagerPage>
+                            <Route path=StaticSegment("") view=HomePage />
+
+                            <Route path=path!("/f/:id") view=FileNodePage />
+
+                            <Route path=StaticSegment("trash") view=TrashPage />
+                        </ParentRoute>
+
                         <Route path=StaticSegment("login") view=LoginPage />
+
                         <Route path=StaticSegment("register") view=RegisterPage />
-                        <Route path=path!("/f/:id") view=FileNodePage />
-                        <Route path=StaticSegment("trash") view=TrashPage />
                     </Routes>
                 </main>
             </Router>

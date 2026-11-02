@@ -6,6 +6,7 @@ use crate::utils::sleep;
 pub fn ConfirmationModal(
     is_open: RwSignal<bool>,
     #[prop(into)] on_accept: Callback<()>,
+    #[prop(into, optional)] on_cancel: Option<Callback<()>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let children_store = StoredValue::new(children);
@@ -20,6 +21,9 @@ pub fn ConfirmationModal(
                     on:click=move |event| {
                         event.prevent_default();
                         is_open.set(false);
+                        if let Some(on_cancel) = on_cancel {
+                            on_cancel.run(());
+                        }
                     }
                 >
                     "Cancel"

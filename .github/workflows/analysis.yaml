@@ -17,8 +17,8 @@ jobs:
                   leptosfmtVersion: 0.1.33
             - name: Check with cargo-clippy
               run: |
-                  cargo clippy --no-default-features --features hydrate -- -D warnings
-                  cargo clippy --no-default-features --features ssr -- -D warnings
+                  cargo clippy --features ssr -- -D warnings
+                  cargo clippy --features csr -- -D warnings
             - name: Check with cargo-fmt
               run: cargo fmt --all --check
             - name: Check with leptosfmt
