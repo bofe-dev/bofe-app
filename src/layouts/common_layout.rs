@@ -52,6 +52,10 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                 <DropdownContent class="mt-6">
                                                     <ul>
                                                         <li>
+                                                            <A href="/settings">"Settings"</A>
+                                                        </li>
+
+                                                        <li>
                                                             <button
                                                                 role="button"
                                                                 on:click=move |event| {

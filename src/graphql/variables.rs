@@ -70,6 +70,17 @@ pub struct UpdateFileNodeParams {
 }
 
 #[derive(QueryVariables)]
+pub struct UpdatePasswordMutationVariables {
+    pub params: UpdatePasswordParams,
+}
+
+#[derive(InputObject, Deserialize)]
+pub struct UpdatePasswordParams {
+    pub current_password: String,
+    pub new_password: String,
+}
+
+#[derive(QueryVariables)]
 pub struct UploadFileMutationVariables {
     pub parent_id: Option<Uuid>,
     pub file: Upload,
