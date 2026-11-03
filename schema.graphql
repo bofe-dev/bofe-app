@@ -440,6 +440,7 @@ type UserObject {
 	id: ID!
 	username: String!
 	email: String!
+	emailIsVerified: Boolean!
 	initials: String!
 	displayName: String!
 	fullName: String!

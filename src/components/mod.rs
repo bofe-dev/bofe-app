@@ -1,6 +1,7 @@
 mod breadcrumbs;
 mod dropdown;
 mod edit_file_node_modal;
+mod email_confirmation_modal;
 mod file_node_menubar;
 mod file_node_viewer;
 mod file_nodes_grid;
@@ -24,6 +25,7 @@ use crate::icons::lucide;
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
 pub use dropdown::{Dropdown, DropdownContent, DropdownTrigger};
 pub use edit_file_node_modal::EditFileNodeModal;
+pub use email_confirmation_modal::EmailConfirmationModal;
 pub use file_node_menubar::FileNodeMenubar;
 pub use file_node_viewer::{FileNodeImageViewer, FileNodeThumbnailViewer};
 pub use file_nodes_grid::FileNodesGrid;

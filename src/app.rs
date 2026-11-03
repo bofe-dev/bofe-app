@@ -3,7 +3,7 @@ use leptos_meta::{MetaTags, Title, provide_meta_context};
 use leptos_router::components::{ParentRoute, Route, Router, Routes};
 use leptos_router::{StaticSegment, path};
 
-use crate::components::ToastProvider;
+use crate::components::{EmailConfirmationModal, ToastProvider};
 use crate::hooks::{provide_loader_context, provide_user_context};
 use crate::icons::BofeIcon;
 use crate::pages::{FileManagerPage, FileNodePage, HomePage, LoginPage, NotFoundPage, RegisterPage, TrashPage};
@@ -80,6 +80,8 @@ pub fn App() -> impl IntoView {
                     </Routes>
                 </main>
             </Router>
+
+            <EmailConfirmationModal />
         </ToastProvider>
 
         <div id="splash" class="splash" class:splash-hidden=hide_splash>

@@ -1,8 +1,16 @@
 use cynic::QueryFragment;
 
-use super::fragments::{FileNodeIdFragment, SessionFragment, UserIdFragment};
+use super::fragments::{ConfirmationIdFragment, FileNodeIdFragment, SessionFragment, UserIdFragment};
 use super::schema;
 use super::variables::*;
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "ConfirmEmailMutationVariables")]
+pub struct ConfirmEmailMutation {
+    #[allow(dead_code)]
+    #[arguments(params: $params)]
+    pub confirm_email: UserIdFragment,
+}
 
 #[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "CreateFolderMutationVariables")]
@@ -63,6 +71,13 @@ pub struct RestoreFileNodeFromTrashMutation {
     #[allow(dead_code)]
     #[arguments(id: $id)]
     pub restore_file_node_from_trash: FileNodeIdFragment,
+}
+
+#[derive(QueryFragment, Clone)]
+#[cynic(graphql_type = "MutationRoot")]
+pub struct SendEmailConfirmationMutation {
+    #[allow(dead_code)]
+    pub send_email_confirmation: ConfirmationIdFragment,
 }
 
 #[derive(QueryFragment)]
