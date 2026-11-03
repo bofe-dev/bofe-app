@@ -5,7 +5,10 @@ import { makeExecutableSchema } from "@graphql-tools/schema";
 import { graphql } from "graphql";
 import { faker } from "@faker-js/faker/locale/en";
 
-const graphQLSchemaString = fs.readFileSync(path.join(__dirname, "../../schema.graphql"), "utf-8");
+const graphQLSchemaString = fs.readFileSync(
+    path.join(__dirname, "../../schema.graphql"),
+    "utf-8",
+);
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
     DateTime: () => new Date().toISOString(),
@@ -49,10 +52,19 @@ export async function initGraphQLHandler(page) {
             var currentUser = null;
 
             if (headerAuth != null && headerAuth.includes("Bearer ")) {
-                currentUser = graphQLMockStore.get("UserObject", faker.string.uuid());
+                currentUser = graphQLMockStore.get(
+                    "UserObject",
+                    faker.string.uuid(),
+                );
+                currentUser.emailIsVerified = true;
             }
 
-            graphQLMockStore.set("QueryRoot", "ROOT", "currentUser", currentUser);
+            graphQLMockStore.set(
+                "QueryRoot",
+                "ROOT",
+                "currentUser",
+                currentUser,
+            );
 
             result = await graphql({
                 schema: graphQLSchemaWithMocks,

@@ -8,6 +8,13 @@ use crate::graphql::enums::BlobFileType;
 use super::enums::FileNodeVisibility;
 use super::schema;
 
+#[derive(QueryFragment, Clone)]
+#[cynic(graphql_type = "ConfirmationObject")]
+pub struct ConfirmationIdFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+}
+
 #[derive(QueryFragment, Clone, Serialize, PartialEq)]
 #[cynic(graphql_type = "FileNodeObject")]
 pub struct FileNodeFragment {
@@ -109,6 +116,7 @@ pub struct UserFragment {
     pub id: Id,
     pub username: String,
     pub initials: String,
+    pub email_is_verified: bool,
 }
 
 #[derive(QueryFragment)]

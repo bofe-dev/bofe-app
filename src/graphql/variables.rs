@@ -7,6 +7,11 @@ use super::enums::{CountryCode, FileNodeVisibility, LanguageCode};
 use super::{Upload, schema};
 
 #[derive(QueryVariables)]
+pub struct ConfirmEmailMutationVariables {
+    pub params: ConfirmationParams,
+}
+
+#[derive(QueryVariables)]
 #[allow(dead_code)]
 pub struct CreateFolderMutationVariables {
     pub params: FolderParams,
@@ -38,6 +43,12 @@ pub struct FolderParams {
     pub parent_id: Option<Uuid>,
     pub name: String,
     pub visibility: FileNodeVisibility,
+}
+
+#[derive(InputObject, Deserialize)]
+pub struct ConfirmationParams {
+    pub id: Uuid,
+    pub code: String,
 }
 
 #[derive(InputObject, Deserialize)]
