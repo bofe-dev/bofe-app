@@ -111,6 +111,14 @@ pub struct SessionFragment {
 
 #[derive(QueryFragment, Clone, Serialize)]
 #[cynic(graphql_type = "UserObject")]
+pub struct UserEmailFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    pub email: String,
+}
+
+#[derive(QueryFragment, Clone, Serialize)]
+#[cynic(graphql_type = "UserObject")]
 pub struct UserFragment {
     #[allow(dead_code)]
     pub id: Id,
