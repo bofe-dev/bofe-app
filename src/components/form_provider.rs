@@ -11,6 +11,7 @@ use crate::icons::lucide;
 #[component]
 pub fn FormProvider<F, P, Fut>(
     #[prop(optional)] _marker: PhantomData<(P, Fut)>,
+    #[prop(into, optional)] disable_submit: Signal<bool>,
     on_action: F,
     children: Children,
 ) -> impl IntoView
@@ -90,8 +91,9 @@ where
             <div class="form-actions">
                 <button
                     class="btn-submit"
+                    disabled=disable_submit
                     on:click=move |event| {
-                        if action.pending().get() {
+                        if action.pending().get() || disable_submit.get() {
                             event.prevent_default();
                         }
                     }

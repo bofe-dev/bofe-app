@@ -21,6 +21,18 @@ pub fn SettingsPage() -> impl IntoView {
                         <span class="is-drawer-close:hidden">"Change password"</span>
                     </A>
                 </li>
+
+                <li>
+                    <A
+                        attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                        attr:data-tip="Change email"
+                        href="/settings/email"
+                    >
+                        <lucide::Mail class="my-1.5 size-5" />
+
+                        <span class="is-drawer-close:hidden">"Change email"</span>
+                    </A>
+                </li>
             }
         }>
             <Outlet />

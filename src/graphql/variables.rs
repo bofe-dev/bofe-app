@@ -78,6 +78,17 @@ pub struct UpdateFileNodeMutationVariables {
     pub params: UpdateFileNodeParams,
 }
 
+#[derive(QueryVariables)]
+pub struct UpdateEmailMutationVariables {
+    pub password: String,
+    pub params: UpdateEmailParams,
+}
+
+#[derive(InputObject, Clone, Deserialize)]
+pub struct UpdateEmailParams {
+    pub email: String,
+}
+
 #[derive(InputObject, Deserialize)]
 pub struct UpdateFileNodeParams {
     pub name: String,

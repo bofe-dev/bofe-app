@@ -62,7 +62,7 @@ pub fn ToastProvider(children: Children) -> impl IntoView {
     view! {
         {children()}
 
-        <div class="toast">
+        <div class="toast z-1000">
             <For each=move || alerts.get() key=|toast| toast.0 let((id, alert_type, content))>
                 <Alert
                     alert_type=alert_type

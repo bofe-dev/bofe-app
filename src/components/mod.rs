@@ -34,7 +34,7 @@ pub use form_provider::FormProvider;
 pub use modal::{ConfirmationModal, Modal};
 pub use password_field::PasswordField;
 pub use select_field::SelectField;
-pub use text_field::TextField;
+pub use text_field::{TextField, TextFieldEvent};
 pub use toast_provider::ToastProvider;
 pub use trash_confirmation_modal::TrashConfirmationModal;
 

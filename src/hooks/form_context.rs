@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use cynic::GraphQlError;
 use leptos::prelude::*;
 
-use crate::graphql::GraphQLErrorExtensions;
+use crate::graphql::{GraphQLErrorExtensions, GraphQLParamError};
 
 #[derive(Clone)]
 pub struct FormContextField {
@@ -73,22 +73,18 @@ impl FormContext {
     pub fn register_graphql_errors(&self, errors: Vec<GraphQlError<GraphQLErrorExtensions>>) {
         use serde_json::Value;
 
-        if errors.is_empty() {
+        let Some(error) = errors.first() else {
             return;
-        }
-
-        let error = &errors[0];
+        };
 
         self.set_error(&error.message);
 
         if let Some(extensions) = &error.extensions
             && let Some(Value::Object(ref params)) = extensions.params
         {
-            for (id, error) in params {
-                if let Value::Object(value) = error
-                    && let Some(Value::String(message)) = value.get("message")
-                {
-                    self.set_field_error(id, message);
+            for (id, value) in params {
+                if let Ok(error) = serde_json::from_value::<GraphQLParamError>(value.clone()) {
+                    self.set_field_error(id, &error.message);
                 }
             }
         }

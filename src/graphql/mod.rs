@@ -16,6 +16,7 @@ use reqwest::header::{ACCEPT, HeaderMap};
 use reqwest::{RequestBuilder, StatusCode, multipart};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use url::Url;
 use uuid::Uuid;
 use wasm_bindgen_futures::JsFuture;
@@ -50,6 +51,28 @@ pub type GraphQLResult<Q> = RequestResult<GraphQlResponse<Q, GraphQLErrorExtensi
 #[derive(Deserialize)]
 pub struct GraphQLErrorExtensions {
     pub params: Option<serde_json::Value>,
+}
+
+#[derive(Deserialize)]
+pub struct GraphQLParamError {
+    #[allow(dead_code)]
+    pub code: String,
+    pub message: String,
+    #[allow(dead_code)]
+    pub args: Option<Value>,
+}
+
+impl GraphQLErrorExtensions {
+    pub fn get_param_error(&self, id: &str) -> Option<GraphQLParamError> {
+        if let Some(Value::Object(ref params)) = self.params
+            && let Some(value) = params.get(id)
+            && let Ok(error) = serde_json::from_value::<GraphQLParamError>(value.clone())
+        {
+            Some(error)
+        } else {
+            None
+        }
+    }
 }
 
 pub trait IdExt {
