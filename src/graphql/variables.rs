@@ -12,6 +12,11 @@ pub struct ConfirmEmailMutationVariables {
 }
 
 #[derive(QueryVariables)]
+pub struct ConfirmPasswordResetMutationVariables {
+    pub confirmation_params: ConfirmationParams,
+}
+
+#[derive(QueryVariables)]
 #[allow(dead_code)]
 pub struct CreateFolderMutationVariables {
     pub params: FolderParams,
@@ -55,6 +60,16 @@ pub struct ConfirmationParams {
 pub struct SessionParams {
     pub username_or_email: String,
     pub password: String,
+}
+
+#[derive(QueryVariables)]
+pub struct SendPasswordResetConfirmationMutationVariables {
+    pub params: ResetPasswordParams,
+}
+
+#[derive(InputObject, Deserialize)]
+pub struct ResetPasswordParams {
+    pub username_or_email: String,
 }
 
 #[derive(QueryVariables)]

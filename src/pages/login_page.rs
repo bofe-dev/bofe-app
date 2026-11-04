@@ -48,6 +48,10 @@ pub fn LoginPage() -> impl IntoView {
             </FormProvider>
 
             <div class="max-w-160 w-full mx-auto mt-5 flex flex-col gap-4">
+                <A attr:class="btn btn-outline btn-block" href="/reset-password">
+                    "I forgot my password"
+                </A>
+
                 <A attr:class="btn btn-outline btn-block" href="/register">
                     "I don't have an account"
                 </A>
