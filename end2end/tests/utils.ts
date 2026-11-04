@@ -18,6 +18,9 @@ const graphQLMockStore = createMockStore({
     mocks: graphQLMocks,
 });
 const graphQLResolvers = (store) => ({
+    MutationRoot: {
+        confirmPasswordReset: () => true,
+    },
     FileNodeObject: {
         isFile: (root) => !root.isFolder,
         url: (root) => (root.isFolder ? null : faker.image.url()),

@@ -13,6 +13,14 @@ pub struct ConfirmEmailMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "ConfirmPasswordResetMutationVariables")]
+pub struct ConfirmPasswordResetMutation {
+    #[allow(dead_code)]
+    #[arguments(params: $confirmation_params)]
+    pub confirm_password_reset: bool,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "CreateFolderMutationVariables")]
 pub struct CreateFolderMutation {
     #[allow(dead_code)]
@@ -78,6 +86,17 @@ pub struct RestoreFileNodeFromTrashMutation {
 pub struct SendEmailConfirmationMutation {
     #[allow(dead_code)]
     pub send_email_confirmation: ConfirmationIdFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(
+    graphql_type = "MutationRoot",
+    variables = "SendPasswordResetConfirmationMutationVariables"
+)]
+pub struct SendPasswordResetConfirmationMutation {
+    #[allow(dead_code)]
+    #[arguments(params: $params)]
+    pub send_password_reset_confirmation: ConfirmationIdFragment,
 }
 
 #[derive(QueryFragment)]
