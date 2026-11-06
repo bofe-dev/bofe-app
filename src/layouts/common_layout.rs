@@ -40,9 +40,24 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                         <li>
                                             <Dropdown class="dropdown-end rounded-tl-2xl rounded-bl-2xl">
                                                 <DropdownTrigger class="pl-px">
-                                                    <div class="avatar avatar-placeholder">
+                                                    <div
+                                                        class="avatar"
+                                                        class:avatar-placeholder=user
+                                                            .avatar_image_thumbnail_url
+                                                            .is_none()
+                                                    >
                                                         <div class="bg-neutral-content text-neutral w-8 rounded-full">
-                                                            <span>{user.initials}</span>
+                                                            {if let Some(avatar_image_url) = &user
+                                                                .avatar_image_thumbnail_url
+                                                            {
+                                                                Either::Left(
+                                                                    view! {
+                                                                        <img src=avatar_image_url.to_string() alt=user.initials />
+                                                                    },
+                                                                )
+                                                            } else {
+                                                                Either::Right(view! { <span>{user.initials}</span> })
+                                                            }}
                                                         </div>
                                                     </div>
 

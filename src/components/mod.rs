@@ -1,4 +1,5 @@
 mod breadcrumbs;
+mod country_field;
 mod dropdown;
 mod edit_file_node_modal;
 mod email_confirmation_modal;
@@ -16,13 +17,17 @@ mod trash_confirmation_modal;
 
 use leptos::prelude::*;
 use leptos_meta::Title;
+use strum::IntoEnumIterator;
+use web_sys::FileList;
 
 use crate::constants::VISIBILITY_LABELS;
+use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::hooks::use_file_manager_context;
 use crate::icons::lucide;
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
+pub use country_field::CountryField;
 pub use dropdown::{Dropdown, DropdownContent, DropdownTrigger};
 pub use edit_file_node_modal::EditFileNodeModal;
 pub use email_confirmation_modal::EmailConfirmationModal;
@@ -106,6 +111,32 @@ pub fn H1(children: Children) -> impl IntoView {
 #[component]
 pub fn H2(children: Children) -> impl IntoView {
     view! { <h2 class="h2">{children()}</h2> }
+}
+
+#[component]
+pub fn InputFileHidden(
+    #[prop(default = BlobFileType::iter().collect::<Vec<_>>(), into)] accepted_types: Vec<BlobFileType>,
+    #[prop(into)] disabled: Signal<bool>,
+    #[prop(default = false)] multiple: bool,
+    #[prop(into)] on_select: Callback<FileList>,
+) -> impl IntoView {
+    view! {
+        <input
+            accept=move || { accepted_types.iter().map(|t| t.to_string()).collect::<Vec<_>>().join(",") }
+            class="hidden"
+            type="file"
+            disabled=disabled
+            multiple=multiple
+            on:change:target=move |event| {
+                if disabled.get_untracked() {
+                    return;
+                }
+                if let Some(files) = event.target().files() && files.length() > 0 {
+                    on_select.run(files);
+                }
+            }
+        />
+    }
 }
 
 #[component]

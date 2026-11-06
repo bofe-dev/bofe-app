@@ -93,7 +93,7 @@ where
                     class="btn-submit"
                     disabled=disable_submit
                     on:click=move |event| {
-                        if action.pending().get() || disable_submit.get() {
+                        if action.pending().get_untracked() || disable_submit.get_untracked() {
                             event.prevent_default();
                         }
                     }

@@ -1,5 +1,4 @@
 use leptos::prelude::*;
-use leptos_meta::Title;
 use leptos_router::components::{A, Outlet};
 
 use crate::icons::lucide;
@@ -10,6 +9,18 @@ pub fn SettingsPage() -> impl IntoView {
     view! {
         <UserLayout drawer_side=move || {
             view! {
+                <li>
+                    <A
+                        attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                        attr:data-tip="Edit profile"
+                        href="/settings"
+                    >
+                        <lucide::UserRound class="my-1.5 size-5" />
+
+                        <span class="is-drawer-close:hidden">"Edit profile"</span>
+                    </A>
+                </li>
+
                 <li>
                     <A
                         attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
@@ -37,14 +48,5 @@ pub fn SettingsPage() -> impl IntoView {
         }>
             <Outlet />
         </UserLayout>
-    }
-}
-
-#[component]
-pub fn SettingsIndexPage() -> impl IntoView {
-    view! {
-        <Title text="Settings" />
-
-        <h1 class="h1">"Settings"</h1>
     }
 }

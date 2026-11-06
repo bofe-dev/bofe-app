@@ -2,7 +2,7 @@ use cynic::QueryFragment;
 
 use crate::graphql::fragments::FileNodePreviewFragment;
 
-use super::fragments::{FileNodeFragment, UserEmailFragment, UserFragment};
+use super::fragments::{FileNodeFragment, UserEmailFragment, UserFragment, UserProfileFragment};
 use super::schema;
 use super::variables::{FileNodeVariablesFields, FileNodesVariablesFields};
 
@@ -16,6 +16,12 @@ pub struct CurrentUserEmailQuery {
 #[cynic(graphql_type = "QueryRoot")]
 pub struct CurrentUserQuery {
     pub current_user: Option<UserFragment>,
+}
+
+#[derive(QueryFragment, Clone)]
+#[cynic(graphql_type = "QueryRoot")]
+pub struct CurrentUserProfileQuery {
+    pub current_user: Option<UserProfileFragment>,
 }
 
 #[derive(QueryFragment)]

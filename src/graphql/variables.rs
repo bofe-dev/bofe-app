@@ -100,10 +100,29 @@ pub struct UpdatePasswordMutationVariables {
     pub params: UpdatePasswordParams,
 }
 
+#[derive(QueryVariables)]
+pub struct UpdateProfileMutationVariables {
+    pub params: UpdateProfileParams,
+}
+
 #[derive(InputObject, Deserialize)]
 pub struct UpdatePasswordParams {
     pub current_password: String,
     pub new_password: String,
+}
+
+#[derive(InputObject, Deserialize)]
+pub struct UpdateProfileParams {
+    pub full_name: String,
+    pub display_name: String,
+    pub birthdate: NaiveDate,
+    pub language_code: LanguageCode,
+    pub country_code: CountryCode,
+}
+
+#[derive(QueryVariables)]
+pub struct UploadAvatarImageMutationVariables {
+    pub file: Option<Upload>,
 }
 
 #[derive(QueryVariables)]

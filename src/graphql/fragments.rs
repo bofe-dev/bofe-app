@@ -1,11 +1,11 @@
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use cynic::{Id, QueryFragment};
 use serde::Serialize;
 use url::Url;
 
 use crate::graphql::enums::BlobFileType;
 
-use super::enums::FileNodeVisibility;
+use super::enums::{CountryCode, FileNodeVisibility, LanguageCode};
 use super::schema;
 
 #[derive(QueryFragment, Clone)]
@@ -125,6 +125,7 @@ pub struct UserFragment {
     pub username: String,
     pub initials: String,
     pub email_is_verified: bool,
+    pub avatar_image_thumbnail_url: Option<Url>,
 }
 
 #[derive(QueryFragment)]
@@ -132,4 +133,18 @@ pub struct UserFragment {
 pub struct UserIdFragment {
     #[allow(dead_code)]
     pub id: Id,
+}
+
+#[derive(QueryFragment, Clone, Serialize)]
+#[cynic(graphql_type = "UserObject")]
+pub struct UserProfileFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    pub initials: String,
+    pub full_name: String,
+    pub display_name: String,
+    pub birthdate: NaiveDate,
+    pub language_code: LanguageCode,
+    pub country_code: CountryCode,
+    pub avatar_image_thumbnail_url: Option<Url>,
 }
