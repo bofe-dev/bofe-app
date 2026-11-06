@@ -1,6 +1,7 @@
 mod country_code;
 
 use cynic::Enum;
+use leptos::attr::IntoAttributeValue;
 
 use super::schema;
 
@@ -48,8 +49,26 @@ impl FileNodeVisibility {
     }
 }
 
-#[derive(Enum, Clone)]
+#[derive(Enum, strum::Display, strum::EnumIter, Clone, Eq, Hash, PartialEq)]
+#[strum(serialize_all = "UPPERCASE")]
 pub enum LanguageCode {
     En,
     Es,
+}
+
+impl IntoAttributeValue for LanguageCode {
+    type Output = String;
+
+    fn into_attribute_value(self) -> Self::Output {
+        self.to_string()
+    }
+}
+
+impl LanguageCode {
+    pub fn name(&self) -> Option<String> {
+        match self {
+            Self::En => Some("English".to_owned()),
+            Self::Es => Some("Español".to_owned()),
+        }
+    }
 }

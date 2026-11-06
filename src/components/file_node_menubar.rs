@@ -2,11 +2,9 @@ use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::either::EitherOf3;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use web_sys::wasm_bindgen::JsCast;
-use web_sys::{File, HtmlInputElement};
+use web_sys::FileList;
 
-use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems};
-use crate::constants::ACCEPTED_FILE_TYPES;
+use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, InputFileHidden};
 use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
 use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutationVariables};
@@ -36,7 +34,7 @@ pub fn FileNodeMenubar(
     });
 
     let open_new_folder_modal = RwSignal::new(false);
-    let (pending_files, set_pending_files) = signal(vec![]);
+    let (pending_file_list, set_pending_file_list) = signal(None);
 
     view! {
         <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
@@ -57,32 +55,18 @@ pub fn FileNodeMenubar(
 
                 <li role="menuitem">
                     <label role="button">
+                        <InputFileHidden
+                            disabled=move || pending_file_list.read().is_some()
+                            multiple=true
+                            on_select=move |file_list: FileList| {
+                                set_pending_file_list.set(Some(file_list));
+                            }
+                        />
+
                         <lucide::Upload />
 
                         <span class="max-sm:hidden">"Upload Files"</span>
 
-                        <input
-                            accept=ACCEPTED_FILE_TYPES.clone()
-                            class="hidden"
-                            type="file"
-                            multiple=true
-                            on:change=move |event| {
-                                event.prevent_default();
-                                let element: HtmlInputElement = event
-                                    .target()
-                                    .expect("Could not get event target")
-                                    .unchecked_into();
-                                if let Some(file_list) = element.files() {
-                                    let mut files = vec![];
-                                    for i in 0..file_list.length() {
-                                        if let Some(file) = file_list.get(i) {
-                                            files.push(file);
-                                        }
-                                    }
-                                    set_pending_files.set(files);
-                                }
-                            }
-                        />
                     </label>
                 </li>
             </Show>
@@ -117,9 +101,9 @@ pub fn FileNodeMenubar(
 
         <UploadFilesModal
             parent_resource=resource
-            files=pending_files
+            file_list=pending_file_list
             on_close=move |_| {
-                set_pending_files.set(vec![]);
+                set_pending_file_list.set(None);
                 on_change.run(());
             }
         />
@@ -183,14 +167,24 @@ pub fn NewFolderModal(
 #[component]
 pub fn UploadFilesModal(
     parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
-    files: ReadSignal<Vec<File>>,
+    file_list: ReadSignal<Option<FileList>>,
     #[prop(into)] on_close: Callback<()>,
 ) -> impl IntoView {
     let is_open = RwSignal::new(false);
+    let pending_files = Memo::new(move |_| {
+        file_list
+            .get()
+            .map(|file_list| {
+                (0..file_list.length())
+                    .filter_map(|index| file_list.get(index).map(|file| (index, file)))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+    });
     let uploads_result = RwSignal::new(vec![]);
 
     Effect::new(move || {
-        if files.read().is_empty() {
+        if pending_files.read().is_empty() {
             return;
         }
 
@@ -205,9 +199,7 @@ pub fn UploadFilesModal(
                 None
             };
 
-            let file_list = files.read_untracked();
-
-            for file in file_list.iter() {
+            for (_, file) in pending_files.read_untracked().iter() {
                 let variables = UploadFileMutationVariables {
                     parent_id,
                     file: Upload,
@@ -224,12 +216,12 @@ pub fn UploadFilesModal(
         <Modal is_open=is_open on_close=on_close>
             <H2>"Uploading files"</H2>
 
-            <For each=move || files.get().into_iter().enumerate() key=|(index, _)| *index let((index, file))>
+            <For each=move || pending_files.get() key=|(index, _)| *index let((index, file))>
                 <div class="card card-sm card-border">
                     <div class="card-body flex-row justify-between">
                         <div class="font-bold">{file.name()}</div>
 
-                        {move || match uploads_result.read().get(index) {
+                        {move || match uploads_result.read().get(index as usize) {
                             Some(Ok(_)) => EitherOf3::A(lucide::Check),
                             Some(Err(_)) => EitherOf3::B(lucide::TriangleAlert),
                             _ => EitherOf3::C(view! { <div class="loading loading-spinner" /> }),

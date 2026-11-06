@@ -124,6 +124,22 @@ pub struct UpdatePasswordMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UpdateProfileMutationVariables")]
+pub struct UpdateProfileMutation {
+    #[allow(dead_code)]
+    #[arguments(params: $params)]
+    pub update_profile: UserIdFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UploadAvatarImageMutationVariables")]
+pub struct UploadAvatarImageMutation {
+    #[allow(dead_code)]
+    #[arguments(file: $file)]
+    pub upload_avatar_image: UserIdFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "UploadFileMutationVariables")]
 pub struct UploadFileMutation {
     #[allow(dead_code)]

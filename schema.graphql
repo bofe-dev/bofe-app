@@ -358,6 +358,8 @@ type MutationRoot {
 	updateFileNodeVisibility(id: UUID!, visibility: FileNodeVisibility!): FileNodeObject!
 	updateFileContent(id: UUID!, file: Upload!): FileNodeObject!
 	updatePassword(params: UpdatePasswordParams!): UserObject!
+	updateProfile(params: UpdateProfileParams!): UserObject!
+	uploadAvatarImage(file: Upload): UserObject!
 	uploadFile(parentId: UUID, file: Upload!): FileNodeObject!
 }
 
@@ -426,6 +428,14 @@ input UpdatePasswordParams {
 	newPassword: String!
 }
 
+input UpdateProfileParams {
+	fullName: String!
+	displayName: String!
+	birthdate: NaiveDate!
+	languageCode: LanguageCode!
+	countryCode: CountryCode!
+}
+
 """
 A multipart file upload
 """
@@ -442,6 +452,8 @@ type UserObject {
 	email: String!
 	emailIsVerified: Boolean!
 	initials: String!
+	avatarImageUrl: Url
+	avatarImageThumbnailUrl(width: Int! = 256, height: Int! = 256): Url
 	displayName: String!
 	fullName: String!
 	birthdate: NaiveDate!

@@ -1,8 +1,10 @@
 use cynic::Enum;
+use leptos::attr::IntoAttributeValue;
 
 use super::schema;
 
-#[derive(Clone, Enum)]
+#[derive(Enum, strum::Display, strum::EnumIter, Clone, Eq, Hash, PartialEq)]
+#[strum(serialize_all = "UPPERCASE")]
 pub enum CountryCode {
     Af,
     Ax,
@@ -253,4 +255,18 @@ pub enum CountryCode {
     Ye,
     Zm,
     Zw,
+}
+
+impl IntoAttributeValue for CountryCode {
+    type Output = String;
+
+    fn into_attribute_value(self) -> Self::Output {
+        self.to_string()
+    }
+}
+
+impl CountryCode {
+    pub fn name(&self) -> Option<String> {
+        rust_iso3166::from_alpha2(&self.to_string()).map(|c| c.name.to_owned())
+    }
 }

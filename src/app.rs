@@ -7,8 +7,8 @@ use crate::components::{EmailConfirmationModal, ToastProvider};
 use crate::hooks::{provide_loader_context, provide_user_context};
 use crate::icons::BofeIcon;
 use crate::pages::{
-    ChangeEmailPage, ChangePasswordPage, FileManagerPage, FileNodePage, HomePage, LoginPage, NotFoundPage,
-    RegisterPage, ResetPasswordPage, SettingsIndexPage, SettingsPage, TrashPage,
+    ChangeEmailPage, ChangePasswordPage, EditProfilePage, FileManagerPage, FileNodePage, HomePage, LoginPage,
+    NotFoundPage, RegisterPage, ResetPasswordPage, SettingsPage, TrashPage,
 };
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
@@ -78,7 +78,7 @@ pub fn App() -> impl IntoView {
                         </ParentRoute>
 
                         <ParentRoute path=StaticSegment("settings") view=SettingsPage>
-                            <Route path=StaticSegment("") view=SettingsIndexPage />
+                            <Route path=StaticSegment("") view=EditProfilePage />
 
                             <Route path=StaticSegment("password") view=ChangePasswordPage />
 

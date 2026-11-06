@@ -4,6 +4,7 @@ import { createMockStore, addMocksToSchema } from "@graphql-tools/mock";
 import { makeExecutableSchema } from "@graphql-tools/schema";
 import { graphql } from "graphql";
 import { faker } from "@faker-js/faker/locale/en";
+import { Page } from "@playwright/test";
 
 const graphQLSchemaString = fs.readFileSync(
     path.join(__dirname, "../../schema.graphql"),
@@ -12,6 +13,7 @@ const graphQLSchemaString = fs.readFileSync(
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
     DateTime: () => new Date().toISOString(),
+    NaiveDate: () => new Date().toISOString().split("T")[0],
 };
 const graphQLMockStore = createMockStore({
     schema: graphQLSchema,
@@ -35,7 +37,7 @@ const graphQLSchemaWithMocks = addMocksToSchema({
     resolvers: graphQLResolvers,
 });
 
-export async function initGraphQLHandler(page) {
+export async function initGraphQLHandler(page: Page) {
     await page.route("**/graphql", async (route) => {
         const request = route.request();
 
@@ -100,6 +102,6 @@ export function sessionTestOptions() {
     };
 }
 
-export async function waitForSplash(page) {
+export async function waitForSplash(page: Page) {
     await page.locator("#splash").waitFor({ state: "hidden" });
 }

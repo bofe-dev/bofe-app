@@ -5,8 +5,7 @@ use leptos_meta::Title;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
-use crate::components::{FormProvider, H1, PasswordField, SelectField, TextField};
-use crate::constants::COUNTRY_NAMES;
+use crate::components::{CountryField, FormProvider, H1, PasswordField, TextField};
 use crate::enums::InputType;
 use crate::graphql::mutations::CreateUserMutation;
 use crate::graphql::send_graphql_request;
@@ -72,11 +71,7 @@ pub fn RegisterPage() -> impl IntoView {
                     required=true
                 />
 
-                <SelectField id="country_code" label="Country" required=true>
-                    <For each=move || COUNTRY_NAMES.iter() key=|(code, _)| code let((code, name))>
-                        <option value=*code>{*name}</option>
-                    </For>
-                </SelectField>
+                <CountryField required=true />
             </FormProvider>
 
             <div class="max-w-160 w-full mx-auto mt-5">

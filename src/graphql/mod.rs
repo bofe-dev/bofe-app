@@ -23,7 +23,6 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::File;
 use web_sys::js_sys::Uint8Array;
 
-#[cfg(not(feature = "ssr"))]
 use send_wrapper::SendWrapper;
 
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
@@ -129,39 +128,42 @@ where
     Q: DeserializeOwned + 'static,
     V: Serialize,
 {
-    let mut form = multipart::Form::new().text("operations", serde_json::to_string(&operation)?);
+    SendWrapper::new(async move {
+        let mut form = multipart::Form::new().text("operations", serde_json::to_string(&operation)?);
 
-    let mut map = "{ ".to_owned();
+        let mut map = "{".to_owned();
 
-    for (index, (field, file)) in files.iter().enumerate() {
-        let file_bytes = Uint8Array::new(&JsFuture::from(file.bytes()).await.or_request_error()?);
+        for (index, (field, file)) in files.iter().enumerate() {
+            let file_bytes = Uint8Array::new(&JsFuture::from(file.bytes()).await.or_request_error()?);
 
-        let part = multipart::Part::bytes(file_bytes.to_vec())
-            .file_name(file.name())
-            .mime_str(&file.type_())?;
+            let part = multipart::Part::bytes(file_bytes.to_vec())
+                .file_name(file.name())
+                .mime_str(&file.type_())?;
 
-        form = form.part(format!("{index}"), part);
+            form = form.part(format!("{index}"), part);
 
-        if index > 0 {
-            map += ", ";
+            if index > 0 {
+                map += ",";
+            }
+
+            map += &format!(r#""{index}": ["variables.{field}"]"#);
         }
 
-        map += &format!(r#""{index}": ["variables.{field}"]"#);
-    }
+        map += "}";
 
-    map += " }";
+        form = form.text("map", map);
 
-    form = form.text("map", map);
+        let result = graphql_request_builder().multipart(form).send().await;
 
-    let result = graphql_request_builder().multipart(form).send().await;
+        if let Err(ref error) = result
+            && error.status() == Some(StatusCode::UNAUTHORIZED)
+        {
+            clear_session();
 
-    if let Err(ref error) = result
-        && error.status() == Some(StatusCode::UNAUTHORIZED)
-    {
-        clear_session();
+            let _ = window().location().reload();
+        }
 
-        let _ = window().location().reload();
-    }
-
-    Ok(result?.json().await?)
+        Ok(result?.json().await?)
+    })
+    .await
 }
