@@ -107,6 +107,8 @@ pub struct SessionFragment {
     pub id: Id,
     pub token: String,
     pub expires_at: DateTime<Utc>,
+    pub refreshed_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
 }
 
 #[derive(QueryFragment, Clone, Serialize)]

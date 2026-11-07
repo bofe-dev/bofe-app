@@ -1,15 +1,19 @@
+use chrono::{Duration, Utc};
+use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
 use leptos_meta::{MetaTags, Title, provide_meta_context};
 use leptos_router::components::{ParentRoute, Route, Router, Routes};
 use leptos_router::{StaticSegment, path};
 
 use crate::components::{EmailConfirmationModal, ToastProvider};
-use crate::hooks::{provide_loader_context, provide_user_context};
+use crate::graphql::mutations::RefreshSessionMutation;
+use crate::hooks::{provide_loader_context, provide_user_context, use_graphql_action};
 use crate::icons::BofeIcon;
 use crate::pages::{
     ChangeEmailPage, ChangePasswordPage, EditProfilePage, FileManagerPage, FileNodePage, HomePage, LoginPage,
     NotFoundPage, RegisterPage, ResetPasswordPage, SettingsPage, TrashPage,
 };
+use crate::web_storage::{get_session, set_session};
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     use leptos_meta::HashedStylesheet;
@@ -49,9 +53,30 @@ pub fn App() -> impl IntoView {
         move |_| *app_loaded.read() && !user_context.is_pending()
     });
 
+    let refresh_session_action = use_graphql_action(RefreshSessionMutation::build);
+    let refresh_session_action_value = refresh_session_action.value();
+
     Effect::new(move |_| {
         if user_context.resource.read().is_some() {
             app_loaded.set(true);
+        }
+    });
+
+    Effect::new(move |_| {
+        let Ok(session) = get_session() else {
+            return;
+        };
+
+        let last_refresh = session.refreshed_at.unwrap_or(session.created_at);
+
+        if Utc::now() - last_refresh > Duration::days(1) {
+            refresh_session_action.dispatch(());
+        }
+    });
+
+    Effect::new(move |_| {
+        if let Some(Ok(GraphQlResponse { data: Some(data), .. })) = &*refresh_session_action_value.read() {
+            set_session(&data.refresh_session);
         }
     });
 

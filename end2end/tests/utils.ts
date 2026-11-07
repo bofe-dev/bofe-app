@@ -12,8 +12,8 @@ const graphQLSchemaString = fs.readFileSync(
 );
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
-    DateTime: () => new Date().toISOString(),
-    NaiveDate: () => new Date().toISOString().split("T")[0],
+    DateTime: () => "2026-11-06T22:10:00.000Z",
+    NaiveDate: () => "2026-11-06",
 };
 const graphQLMockStore = createMockStore({
     schema: graphQLSchema,
@@ -93,7 +93,13 @@ export function sessionTestOptions() {
                     localStorage: [
                         {
                             name: "_bofe_session",
-                            value: '{"id":"d8880748-1f3d-4eb3-9d3a-295c88be08b3","token":"xxx","expiresAt":"2099-12-31T23:59:59.999Z"}',
+                            value: `{
+                                "id": "d8880748-1f3d-4eb3-9d3a-295c88be08b3",
+                                "token": "xxx",
+                                "expiresAt": "2099-12-31T23:59:59.999Z",
+                                "refreshedAt": null,
+                                "createdAt": "2026-11-06T22:10:00.000Z"
+                            }`,
                         },
                     ],
                 },

@@ -74,6 +74,12 @@ pub struct MoveFileNodeToTrashMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot")]
+pub struct RefreshSessionMutation {
+    pub refresh_session: SessionFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "FileNodeVariables")]
 pub struct RestoreFileNodeFromTrashMutation {
     #[allow(dead_code)]
