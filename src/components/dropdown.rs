@@ -13,9 +13,13 @@ pub fn DropdownContent(#[prop(optional)] class: &'static str, children: Children
 }
 
 #[component]
-pub fn DropdownTrigger(#[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
+pub fn DropdownTrigger(
+    #[prop(optional)] class: &'static str,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    children: Children,
+) -> impl IntoView {
     view! {
-        <button class=format!("dropdown-trigger {class}") role="button">
+        <button class=format!("dropdown-trigger {class}") disabled=disabled role="button">
             {children()}
 
             <lucide::ChevronDown class="size-4" />

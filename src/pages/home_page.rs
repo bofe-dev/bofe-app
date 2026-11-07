@@ -11,13 +11,20 @@ use crate::utils::OrRequestError;
 #[component]
 pub fn HomePage() -> impl IntoView {
     let file_manager_context = use_file_manager_context();
+
     let file_nodes_resource = use_graphql_local_resource(
         || FileNodesQuery::build(FileNodesVariables { parent_id: None }),
         |response| Ok(response.data.or_request_error()?.file_nodes),
     );
 
     Effect::new(move |_| {
+        file_manager_context.destination_folder.set(None);
+        file_manager_context.destination_is_valid.set(true);
+    });
+
+    Effect::new(move |_| {
         if file_manager_context.edited_file_node.read().is_some()
+            || file_manager_context.moved_file_node.read().is_some()
             || file_manager_context.trashed_file_node.read().is_some()
         {
             file_nodes_resource.refetch();

@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::{A, Outlet};
 
-use crate::components::{EditFileNodeModal, TrashConfirmationModal};
+use crate::components::{EditFileNodeModal, MoveFileNodeBar, TrashConfirmationModal};
 use crate::hooks::FileManagerContext;
 use crate::icons::lucide;
 use crate::layouts::UserLayout;
@@ -37,6 +37,8 @@ pub fn FileManagerPage() -> impl IntoView {
             <Outlet />
 
             <EditFileNodeModal />
+
+            <MoveFileNodeBar />
 
             <TrashConfirmationModal />
         </UserLayout>

@@ -1,6 +1,6 @@
 use cynic::QueryFragment;
 
-use super::fragments::{ConfirmationIdFragment, FileNodeIdFragment, SessionFragment, UserIdFragment};
+use super::fragments::*;
 use super::schema;
 use super::variables::*;
 
@@ -111,6 +111,13 @@ pub struct UpdateFileNodeMutation {
     #[allow(dead_code)]
     #[arguments(id: $id, params: $params)]
     pub update_file_node: FileNodeIdFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UpdateFileNodeParentMutationVariables")]
+pub struct UpdateFileNodeParentMutation {
+    #[arguments(id: $id, parentId: $parent_id)]
+    pub update_file_node_parent: FileNodePreviewFragment,
 }
 
 #[derive(QueryFragment)]

@@ -7,6 +7,7 @@ use leptos_router::components::A;
 use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::{BlobFileType, FileNodeVisibility};
 use crate::graphql::fragments::FileNodePreviewFragment;
+use crate::hooks::use_file_manager_context;
 use crate::icons::lucide;
 use crate::utils::RequestResult;
 
@@ -73,6 +74,7 @@ where
     M: Fn(FileNodePreviewFragment) -> MV + Send + 'static,
     MV: IntoView + 'static,
 {
+    let file_manager_context = use_file_manager_context();
     let file_node_name = file_node.name.clone();
     let file_node_visibility = file_node.visibility;
     let file_node_for_menu = file_node.clone();
@@ -144,7 +146,10 @@ where
 
             <div class="absolute top-1 right-1">
                 <Dropdown class="dropdown-end">
-                    <button class="btn btn-sm btn-outline btn-square">
+                    <button
+                        class="btn btn-sm btn-outline btn-square"
+                        disabled=move || file_manager_context.disable_actions()
+                    >
                         <lucide::EllipsisVertical />
                     </button>
 

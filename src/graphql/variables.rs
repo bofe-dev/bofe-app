@@ -78,6 +78,12 @@ pub struct UpdateFileNodeMutationVariables {
     pub params: UpdateFileNodeParams,
 }
 
+#[derive(QueryVariables, Clone)]
+pub struct UpdateFileNodeParentMutationVariables {
+    pub id: Uuid,
+    pub parent_id: Option<Uuid>,
+}
+
 #[derive(QueryVariables)]
 pub struct UpdateEmailMutationVariables {
     pub password: String,

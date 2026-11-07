@@ -6,9 +6,7 @@ use leptos_router::hooks::{use_navigate, use_params};
 use leptos_router::params::Params;
 use uuid::Uuid;
 
-use crate::components::{
-    Breadcrumbs, BreadcrumbsItem, FileNodeImageViewer, FileNodeMenuItems, FileNodeMenubar, FileNodesGrid, NotFound,
-};
+use crate::components::*;
 use crate::graphql::IdExt;
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::queries::{FileNodeQuery, FileNodesQuery};
@@ -47,6 +45,17 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
         move || FileNodesQuery::build(FileNodesVariables { parent_id: Some(id) }),
         |response| response.data.map(|data| data.file_nodes).or_request_error(),
     );
+
+    Effect::new(move |_| match file_node_resource.read().as_ref() {
+        Some(Ok(file_node)) if file_node.is_folder => {
+            file_manager_context
+                .destination_folder
+                .set(Some(file_node.clone().into()));
+            file_manager_context.destination_is_valid.set(true);
+        }
+        _ => file_manager_context.destination_is_valid.set(false),
+    });
+
     let file_node_parents = Memo::new(move |_| {
         let Some(Ok(file_node)) = &*file_node_resource.read() else {
             return vec![];
@@ -89,6 +98,12 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
         } else {
             file_nodes_resource.refetch();
         }
+    });
+
+    Effect::new(move || {
+        if file_manager_context.moved_file_node.read().is_some() {
+            file_nodes_resource.refetch();
+        };
     });
 
     Effect::new(move || {
