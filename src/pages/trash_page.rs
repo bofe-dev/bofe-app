@@ -8,12 +8,14 @@ use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::graphql::mutations::{DeleteFileNodeMutation, EmptyTrashMutation, RestoreFileNodeFromTrashMutation};
 use crate::graphql::queries::TrashedFileNodesQuery;
 use crate::graphql::variables::FileNodeVariables;
-use crate::hooks::{use_graphql_action, use_graphql_local_resource, use_toast_context};
+use crate::hooks::{use_file_manager_context, use_graphql_action, use_graphql_local_resource, use_toast_context};
 use crate::icons::lucide;
 use crate::utils::OrRequestError;
 
 #[component]
 pub fn TrashPage() -> impl IntoView {
+    let file_manager_context = use_file_manager_context();
+
     let file_nodes_resource = use_graphql_local_resource(
         || TrashedFileNodesQuery::build(()),
         |response| response.data.map(|data| data.trashed_file_nodes).or_request_error(),
@@ -28,6 +30,12 @@ pub fn TrashPage() -> impl IntoView {
     let restoring_file_node = RwSignal::new(None);
     let deleting_file_node = RwSignal::new(None);
 
+    Effect::new(move || {
+        file_manager_context.moving_file_node.set(None);
+        file_manager_context.destination_folder.set(None);
+        file_manager_context.destination_is_valid.set(false);
+    });
+
     view! {
         <Title text="Trash" />
 
@@ -40,7 +48,7 @@ pub fn TrashPage() -> impl IntoView {
             <li role="menuitem">
                 <button
                     role="button"
-                    disabled=is_empty
+                    disabled=move || is_empty.get() || file_manager_context.disable_actions()
                     on:click=move |event| {
                         event.prevent_default();
                         open_empty_trash_modal.set(true);

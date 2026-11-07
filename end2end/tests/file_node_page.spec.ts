@@ -25,6 +25,19 @@ test.describe("file node page when user is authenticated", () => {
                 .count(),
         ).toBeGreaterThan(1);
     });
+
+    test("should show and cancel the move bar", async ({ page }) => {
+        await page.goto(`/f/${faker.string.uuid()}`);
+        await waitForSplash(page);
+
+        await page.locator(".menu-horizontal button.btn-square").click();
+        await page.getByRole("button", { name: "Move", exact: true }).click();
+
+        const moveBar = page.getByRole("alert");
+        await expect(moveBar).toBeVisible();
+        await moveBar.getByRole("button", { name: "Cancel" }).click();
+        await expect(moveBar).toBeHidden();
+    });
 });
 
 test.describe("file node page when user is unauthenticated", () => {

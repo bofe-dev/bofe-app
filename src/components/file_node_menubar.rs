@@ -9,7 +9,7 @@ use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
 use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutationVariables};
 use crate::graphql::{IdExt, Upload, send_graphql_multipart_request, send_graphql_request};
-use crate::hooks::use_toast_context;
+use crate::hooks::{use_file_manager_context, use_toast_context};
 use crate::icons::lucide;
 use crate::utils::RequestResult;
 
@@ -20,6 +20,7 @@ pub fn FileNodeMenubar(
     #[prop(optional)] resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
     #[prop(into)] on_change: Callback<()>,
 ) -> impl IntoView {
+    let file_manager_context = use_file_manager_context();
     let file_node = Memo::new(move |_| {
         resource
             .and_then(|resource| resource.get())
@@ -42,8 +43,11 @@ pub fn FileNodeMenubar(
                 <li role="menuitem">
                     <button
                         role="button"
-                        on:click=move |event| {
-                            event.prevent_default();
+                        disabled={
+                            let file_manager_context = file_manager_context.clone();
+                            move || file_manager_context.disable_actions()
+                        }
+                        on:click=move |_| {
                             open_new_folder_modal.set(true);
                         }
                     >
@@ -56,7 +60,10 @@ pub fn FileNodeMenubar(
                 <li role="menuitem">
                     <label role="button">
                         <InputFileHidden
-                            disabled=move || pending_file_list.read().is_some()
+                            disabled={
+                                let file_manager_context = file_manager_context.clone();
+                                move || file_manager_context.disable_actions()
+                            }
                             multiple=true
                             on_select=move |file_list: FileList| {
                                 set_pending_file_list.set(Some(file_list));
@@ -78,18 +85,7 @@ pub fn FileNodeMenubar(
                             .map(|file_node| {
                                 view! {
                                     <li role="menuitem">
-                                        <Dropdown class="dropdown-end">
-                                            <button class="btn btn-sm btn-outline btn-square">
-                                                <lucide::EllipsisVertical />
-                                            </button>
-
-                                            <DropdownContent class="mt-3">
-                                                <ul>
-                                                    <FileNodeMenuItems file_node=file_node />
-                                                </ul>
-                                            </DropdownContent>
-                                        </Dropdown>
-
+                                        <FileNodeDropdown file_node=file_node />
                                     </li>
                                 }
                             })
@@ -111,7 +107,26 @@ pub fn FileNodeMenubar(
 }
 
 #[component]
-pub fn NewFolderModal(
+fn FileNodeDropdown(file_node: FileNodeFragment) -> impl IntoView {
+    let file_manager_context = use_file_manager_context();
+
+    view! {
+        <Dropdown class="dropdown-end">
+            <button class="btn btn-sm btn-outline btn-square" disabled=move || file_manager_context.disable_actions()>
+                <lucide::EllipsisVertical />
+            </button>
+
+            <DropdownContent class="mt-3">
+                <ul>
+                    <FileNodeMenuItems file_node=file_node />
+                </ul>
+            </DropdownContent>
+        </Dropdown>
+    }
+}
+
+#[component]
+fn NewFolderModal(
     is_open: RwSignal<bool>,
     parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
     #[prop(into)] on_success: Callback<()>,
@@ -165,7 +180,7 @@ pub fn NewFolderModal(
 }
 
 #[component]
-pub fn UploadFilesModal(
+fn UploadFilesModal(
     parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
     file_list: ReadSignal<Option<FileList>>,
     #[prop(into)] on_close: Callback<()>,

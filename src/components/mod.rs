@@ -9,6 +9,7 @@ mod file_nodes_grid;
 mod form_field;
 mod form_provider;
 mod modal;
+mod move_file_node_bar;
 mod password_field;
 mod select_field;
 mod text_field;
@@ -37,6 +38,7 @@ pub use file_nodes_grid::FileNodesGrid;
 pub use form_field::FormField;
 pub use form_provider::FormProvider;
 pub use modal::{ConfirmationModal, Modal};
+pub use move_file_node_bar::MoveFileNodeBar;
 pub use password_field::PasswordField;
 pub use select_field::SelectField;
 pub use text_field::{TextField, TextFieldEvent};
@@ -62,6 +64,23 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
                 <lucide::SquarePen />
 
                 "Edit"
+            </button>
+        </li>
+
+        <li>
+            <button
+                role="button"
+                on:click={
+                    let file_node = file_node.clone();
+                    move |event| {
+                        event.prevent_default();
+                        file_manager_context.moving_file_node.set(Some(file_node.clone()));
+                    }
+                }
+            >
+                <lucide::FolderOutput />
+
+                "Move"
             </button>
         </li>
 
