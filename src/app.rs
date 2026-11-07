@@ -11,7 +11,7 @@ use crate::hooks::{provide_loader_context, provide_user_context, use_graphql_act
 use crate::icons::BofeIcon;
 use crate::pages::{
     ChangeEmailPage, ChangePasswordPage, EditProfilePage, FileManagerPage, FileNodePage, HomePage, LoginPage,
-    NotFoundPage, RegisterPage, ResetPasswordPage, SettingsPage, TrashPage,
+    NotFoundPage, RegisterPage, ResetPasswordPage, SettingsPage, StoragePage, TrashPage,
 };
 use crate::web_storage::{get_session, set_session};
 
@@ -100,6 +100,8 @@ pub fn App() -> impl IntoView {
                             <Route path=path!("/f/:id") view=FileNodePage />
 
                             <Route path=StaticSegment("trash") view=TrashPage />
+
+                            <Route path=StaticSegment("storage") view=StoragePage />
                         </ParentRoute>
 
                         <ParentRoute path=StaticSegment("settings") view=SettingsPage>

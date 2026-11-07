@@ -9,6 +9,7 @@ mod not_found_page;
 mod register_page;
 mod reset_password_page;
 mod settings_page;
+mod storage_page;
 mod trash_page;
 
 pub use change_email_page::ChangeEmailPage;
@@ -22,4 +23,5 @@ pub use not_found_page::NotFoundPage;
 pub use register_page::RegisterPage;
 pub use reset_password_page::ResetPasswordPage;
 pub use settings_page::SettingsPage;
+pub use storage_page::StoragePage;
 pub use trash_page::TrashPage;

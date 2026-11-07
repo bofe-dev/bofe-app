@@ -34,6 +34,7 @@ pub struct Upload;
 
 cynic::impl_scalar!(chrono::DateTime<chrono::Utc>, schema::DateTime);
 cynic::impl_scalar!(chrono::NaiveDate, schema::NaiveDate);
+cynic::impl_scalar!(bytesize::ByteSize, schema::ByteSize);
 cynic::impl_scalar!(Upload, schema::Upload);
 cynic::impl_scalar!(Url, schema::Url);
 cynic::impl_scalar!(Uuid, schema::UUID);
