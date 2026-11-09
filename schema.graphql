@@ -11,6 +11,8 @@ enum BlobFileType {
 	VIDEO_WEBM
 }
 
+scalar ByteSize
+
 type ConfirmationObject {
 	id: ID!
 	createdAt: DateTime!
@@ -452,6 +454,9 @@ type UserObject {
 	email: String!
 	emailIsVerified: Boolean!
 	initials: String!
+	availableSpace: ByteSize!
+	totalSpace: ByteSize!
+	usedSpace: ByteSize!
 	avatarImageUrl: Url
 	avatarImageThumbnailUrl(width: Int! = 256, height: Int! = 256): Url
 	displayName: String!

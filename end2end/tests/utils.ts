@@ -14,6 +14,7 @@ const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
     DateTime: () => "2026-11-06T22:10:00.000Z",
     NaiveDate: () => "2026-11-06",
+    ByteSize: () => 10 * 1024 * 1024,
 };
 const graphQLMockStore = createMockStore({
     schema: graphQLSchema,

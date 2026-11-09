@@ -1,3 +1,4 @@
+use bytesize::ByteSize;
 use chrono::{DateTime, NaiveDate, Utc};
 use cynic::{Id, QueryFragment};
 use serde::Serialize;
@@ -128,6 +129,9 @@ pub struct UserFragment {
     pub initials: String,
     pub email_is_verified: bool,
     pub avatar_image_thumbnail_url: Option<Url>,
+    pub available_space: ByteSize,
+    pub total_space: ByteSize,
+    pub used_space: ByteSize,
 }
 
 #[derive(QueryFragment)]
