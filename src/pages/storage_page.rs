@@ -20,8 +20,6 @@ pub fn StoragePage() -> impl IntoView {
         <H1>"Storage"</H1>
 
         <section class="mx-auto w-full max-w-4xl">
-            <h1 class="mb-4 text-2xl font-bold">"Storage"</h1>
-
             <div class="rounded-box border border-base-300 bg-base-100 p-6">
                 <StorageBar class="w-full" />
             </div>
