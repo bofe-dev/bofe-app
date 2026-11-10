@@ -4,7 +4,7 @@
         "build:css": "npx @tailwindcss/cli --minify --input ./style.css --output ./target/style.css"
     },
     "devDependencies": {
-        "@tailwindcss/cli": "^4.3.4"
+        "@tailwindcss/cli": "^4.3.5"
     },
     "dependencies": {
         "daisyui": "^5.7.50",
