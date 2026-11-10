@@ -14,7 +14,7 @@ runs:
         - uses: cargo-bins/cargo-binstall@main
         - name: Install Cargo Leptos
           shell: bash
-          run: cargo binstall -y cargo-leptos@0.3.11
+          run: cargo binstall -y cargo-leptos@0.3.12
         - name: Add additional Rustup targets
           shell: bash
           run: rustup target add wasm32-unknown-unknown
