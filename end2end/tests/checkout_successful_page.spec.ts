@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { initGraphQLHandler, sessionTestOptions, waitForSplash } from "./utils";
-
-const checkoutId = "5f69f49a-e43a-4a2d-9198-83a8e18e1aa0";
+import { faker } from "@faker-js/faker/locale/en";
 
 test.use(sessionTestOptions());
 
 test("shows confirmation and a home link for a succeeded checkout", async ({ page }) => {
-    await initGraphQLHandler(page, { polarCheckoutStatus: "SUCCEEDED" });
+    await initGraphQLHandler(page);
+
+    const checkoutId = faker.string.uuid();
+
     await page.goto(`/checkout-successful/?checkout_id=${checkoutId}`);
     await waitForSplash(page);
 
@@ -20,7 +22,10 @@ test("shows confirmation and a home link for a succeeded checkout", async ({ pag
 });
 
 test("shows not found for a checkout that has not succeeded", async ({ page }) => {
-    await initGraphQLHandler(page, { polarCheckoutStatus: "OPEN" });
+    await initGraphQLHandler(page);
+
+    const checkoutId = faker.string.uuid();
+
     await page.goto(`/checkout-successful/?checkout_id=${checkoutId}`);
     await waitForSplash(page);
 

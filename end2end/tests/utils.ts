@@ -6,10 +6,7 @@ import { graphql } from "graphql";
 import { faker } from "@faker-js/faker/locale/en";
 import { Page } from "@playwright/test";
 
-const graphQLSchemaString = fs.readFileSync(
-    path.join(__dirname, "../../schema.graphql"),
-    "utf-8",
-);
+const graphQLSchemaString = fs.readFileSync(path.join(__dirname, "../../schema.graphql"), "utf-8");
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
     DateTime: () => "2026-11-06T22:10:00.000Z",
@@ -20,11 +17,8 @@ const graphQLMockStore = createMockStore({
     schema: graphQLSchema,
     mocks: graphQLMocks,
 });
-type GraphQLHandlerOptions = {
-    polarCheckoutStatus?: "SUCCEEDED" | "OPEN";
-};
 
-const graphQLResolvers = ({ polarCheckoutStatus }: GraphQLHandlerOptions) => ({
+const graphQLResolvers = (store) => ({
     MutationRoot: {
         confirmPasswordReset: () => true,
     },
@@ -34,21 +28,14 @@ const graphQLResolvers = ({ polarCheckoutStatus }: GraphQLHandlerOptions) => ({
         thumbnailUrl: (root) => (root.isFolder ? null : faker.image.url()),
         fileType: (root) => (root.isFolder ? null : "IMAGE_JPEG"),
     },
-    ...(polarCheckoutStatus && {
-        PolarCheckoutSessionObject: {
-            id: () => "5f69f49a-e43a-4a2d-9198-83a8e18e1aa0",
-            status: () => polarCheckoutStatus,
-            url: () => "https://polar.sh/checkout/test",
-        },
-    }),
 });
 
-export async function initGraphQLHandler(page: Page, options: GraphQLHandlerOptions = {}) {
+export async function initGraphQLHandler(page: Page) {
     const graphQLSchemaWithMocks = addMocksToSchema({
         schema: graphQLSchema,
         store: graphQLMockStore,
         mocks: graphQLMocks,
-        resolvers: graphQLResolvers(options),
+        resolvers: graphQLResolvers,
     });
 
     await page.route("**/graphql", async (route) => {
@@ -70,19 +57,11 @@ export async function initGraphQLHandler(page: Page, options: GraphQLHandlerOpti
             var currentUser = null;
 
             if (headerAuth != null && headerAuth.includes("Bearer ")) {
-                currentUser = graphQLMockStore.get(
-                    "UserObject",
-                    faker.string.uuid(),
-                );
+                currentUser = graphQLMockStore.get("UserObject", faker.string.uuid());
                 currentUser.emailIsVerified = true;
             }
 
-            graphQLMockStore.set(
-                "QueryRoot",
-                "ROOT",
-                "currentUser",
-                currentUser,
-            );
+            graphQLMockStore.set("QueryRoot", "ROOT", "currentUser", currentUser);
 
             result = await graphql({
                 schema: graphQLSchemaWithMocks,
