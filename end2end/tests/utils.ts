@@ -30,14 +30,14 @@ const graphQLResolvers = (store) => ({
     },
 });
 
-export async function initGraphQLHandler(page: Page) {
-    const graphQLSchemaWithMocks = addMocksToSchema({
-        schema: graphQLSchema,
-        store: graphQLMockStore,
-        mocks: graphQLMocks,
-        resolvers: graphQLResolvers,
-    });
+const graphQLSchemaWithMocks = addMocksToSchema({
+    schema: graphQLSchema,
+    store: graphQLMockStore,
+    mocks: graphQLMocks,
+    resolvers: graphQLResolvers,
+});
 
+export async function initGraphQLHandler(page: Page) {
     await page.route("**/graphql", async (route) => {
         const request = route.request();
 
