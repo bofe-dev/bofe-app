@@ -46,7 +46,6 @@ where
     })
 }
 
-#[allow(dead_code)]
 pub fn use_graphql_resource<Q, V, OF, RF, O>(
     operation_fn: OF,
     response_fn: RF,

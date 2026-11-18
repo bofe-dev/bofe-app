@@ -20,7 +20,11 @@ const graphQLMockStore = createMockStore({
     schema: graphQLSchema,
     mocks: graphQLMocks,
 });
-const graphQLResolvers = (store) => ({
+type GraphQLHandlerOptions = {
+    polarCheckoutStatus?: "SUCCEEDED" | "OPEN";
+};
+
+const graphQLResolvers = ({ polarCheckoutStatus }: GraphQLHandlerOptions) => ({
     MutationRoot: {
         confirmPasswordReset: () => true,
     },
@@ -30,15 +34,23 @@ const graphQLResolvers = (store) => ({
         thumbnailUrl: (root) => (root.isFolder ? null : faker.image.url()),
         fileType: (root) => (root.isFolder ? null : "IMAGE_JPEG"),
     },
-});
-const graphQLSchemaWithMocks = addMocksToSchema({
-    schema: graphQLSchema,
-    store: graphQLMockStore,
-    mocks: graphQLMocks,
-    resolvers: graphQLResolvers,
+    ...(polarCheckoutStatus && {
+        PolarCheckoutSessionObject: {
+            id: () => "5f69f49a-e43a-4a2d-9198-83a8e18e1aa0",
+            status: () => polarCheckoutStatus,
+            url: () => "https://polar.sh/checkout/test",
+        },
+    }),
 });
 
-export async function initGraphQLHandler(page: Page) {
+export async function initGraphQLHandler(page: Page, options: GraphQLHandlerOptions = {}) {
+    const graphQLSchemaWithMocks = addMocksToSchema({
+        schema: graphQLSchema,
+        store: graphQLMockStore,
+        mocks: graphQLMocks,
+        resolvers: graphQLResolvers(options),
+    });
+
     await page.route("**/graphql", async (route) => {
         const request = route.request();
 

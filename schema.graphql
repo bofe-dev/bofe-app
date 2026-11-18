@@ -338,7 +338,10 @@ enum LanguageCode {
 	ES
 }
 
+scalar Money
+
 type MutationRoot {
+	createPolarCheckoutForSubscription(totalSpace: ByteSize!): PolarCheckoutSessionObject!
 	confirmEmail(params: ConfirmationParams!): UserObject!
 	confirmPasswordReset(params: ConfirmationParams!): Boolean!
 	createFileSession(fileApplicationId: UUID!, fileNodeId: UUID!): FileSessionObject!
@@ -376,12 +379,27 @@ Format: %Y-%m-%d
 """
 scalar NaiveDate
 
+type PolarCheckoutSessionObject {
+	id: ID!
+	status: PolarCheckoutSessionStatus!
+	url: Url!
+}
+
+enum PolarCheckoutSessionStatus {
+	OPEN
+	EXPIRED
+	CONFIRMED
+	SUCCEEDED
+	FAILED
+}
+
 type QueryRoot {
 	currentUser: UserObject
 	info: InfoObject!
 	fileApplications(canCreate: Boolean, canUpdate: Boolean): [FileApplicationObject!]!
 	fileNodes(parentId: UUID): [FileNodeObject!]!
 	fileNode(id: UUID!): FileNodeObject!
+	polarCheckoutSession(id: UUID!): PolarCheckoutSessionObject!
 	trashedFileNodes: [FileNodeObject!]!
 }
 
@@ -457,6 +475,10 @@ type UserObject {
 	availableSpace: ByteSize!
 	totalSpace: ByteSize!
 	usedSpace: ByteSize!
+	freeQuota: ByteSize!
+	minQuota: ByteSize!
+	maxQuota: ByteSize!
+	priceByteHour: Money!
 	avatarImageUrl: Url
 	avatarImageThumbnailUrl(width: Int! = 256, height: Int! = 256): Url
 	displayName: String!

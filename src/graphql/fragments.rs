@@ -6,8 +6,8 @@ use url::Url;
 
 use crate::graphql::enums::BlobFileType;
 
-use super::enums::{CountryCode, FileNodeVisibility, LanguageCode};
-use super::schema;
+use super::enums::{CountryCode, FileNodeVisibility, LanguageCode, PolarCheckoutSessionStatus};
+use super::{Money, schema};
 
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "ConfirmationObject")]
@@ -102,6 +102,14 @@ impl From<FileNodeParentFragment> for FileNodePreviewFragment {
 }
 
 #[derive(QueryFragment, Clone, Serialize)]
+#[cynic(graphql_type = "PolarCheckoutSessionObject")]
+pub struct PolarCheckoutSessionFragment {
+    pub id: Id,
+    pub status: PolarCheckoutSessionStatus,
+    pub url: Url,
+}
+
+#[derive(QueryFragment, Clone, Serialize)]
 #[cynic(graphql_type = "SessionObject")]
 #[serde(rename_all = "camelCase")]
 pub struct SessionFragment {
@@ -132,6 +140,10 @@ pub struct UserFragment {
     pub available_space: ByteSize,
     pub total_space: ByteSize,
     pub used_space: ByteSize,
+    pub free_quota: ByteSize,
+    pub min_quota: ByteSize,
+    pub max_quota: ByteSize,
+    pub price_byte_hour: Money,
 }
 
 #[derive(QueryFragment)]

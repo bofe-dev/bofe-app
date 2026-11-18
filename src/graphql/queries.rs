@@ -2,9 +2,9 @@ use cynic::QueryFragment;
 
 use crate::graphql::fragments::FileNodePreviewFragment;
 
-use super::fragments::{FileNodeFragment, UserEmailFragment, UserFragment, UserProfileFragment};
+use super::fragments::*;
 use super::schema;
-use super::variables::{FileNodeVariablesFields, FileNodesVariablesFields};
+use super::variables::{FileNodeVariablesFields, FileNodesVariablesFields, PolarCheckoutSessionVariablesFields};
 
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "QueryRoot")]
@@ -36,6 +36,13 @@ pub struct FileNodeQuery {
 pub struct FileNodesQuery {
     #[arguments(parentId: $parent_id)]
     pub file_nodes: Vec<FileNodePreviewFragment>,
+}
+
+#[derive(QueryFragment, Clone)]
+#[cynic(graphql_type = "QueryRoot", variables = "PolarCheckoutSessionVariables")]
+pub struct PolarCheckoutSessionQuery {
+    #[arguments(id: $id)]
+    pub polar_checkout_session: PolarCheckoutSessionFragment,
 }
 
 #[derive(QueryFragment)]

@@ -2,6 +2,7 @@ pub mod enums;
 pub mod fragments;
 pub mod mutations;
 pub mod queries;
+pub mod scalars;
 pub mod variables;
 
 #[cynic::schema("schema")]
@@ -26,15 +27,14 @@ use web_sys::js_sys::Uint8Array;
 use send_wrapper::SendWrapper;
 
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
+use crate::graphql::scalars::{Money, Upload};
 use crate::utils::{OrRequestError, RequestResult, post_request_builder};
 use crate::web_storage::clear_session;
-
-#[derive(Serialize)]
-pub struct Upload;
 
 cynic::impl_scalar!(chrono::DateTime<chrono::Utc>, schema::DateTime);
 cynic::impl_scalar!(chrono::NaiveDate, schema::NaiveDate);
 cynic::impl_scalar!(bytesize::ByteSize, schema::ByteSize);
+cynic::impl_scalar!(Money, schema::Money);
 cynic::impl_scalar!(Upload, schema::Upload);
 cynic::impl_scalar!(Url, schema::Url);
 cynic::impl_scalar!(Uuid, schema::UUID);

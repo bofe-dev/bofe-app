@@ -92,11 +92,13 @@ where
     Fut: Future<Output = O> + Send + 'static,
     O: DeserializeOwned + Send + Serialize + Sync + 'static,
 {
+    #[cfg(not(feature = "ssr"))]
     let loader = use_loader_context();
 
     Resource::new_with_options(
         source_fn,
         move |input| {
+            #[cfg(not(feature = "ssr"))]
             let loader_unit = loader.start();
 
             let future = resource_fn(input);
@@ -104,6 +106,7 @@ where
             async move {
                 let output = future.await;
 
+                #[cfg(not(feature = "ssr"))]
                 loader.stop(loader_unit);
 
                 output

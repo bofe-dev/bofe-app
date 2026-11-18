@@ -39,6 +39,16 @@ pub enum FileNodeVisibility {
     Public,
 }
 
+#[derive(Enum, strum::Display, Clone, Copy, Eq, PartialEq)]
+#[strum(serialize_all = "SCREAMING_SNAKE_CASE")]
+pub enum PolarCheckoutSessionStatus {
+    Open,
+    Expired,
+    Confirmed,
+    Succeeded,
+    Failed,
+}
+
 impl FileNodeVisibility {
     pub fn is_allowed_for_child(&self, visibility: Self) -> bool {
         match self {

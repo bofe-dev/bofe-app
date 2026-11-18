@@ -1,5 +1,6 @@
 mod change_email_page;
 mod change_password_page;
+mod checkout_successful_page;
 mod edit_profile_page;
 mod file_manager_page;
 mod file_node_page;
@@ -14,6 +15,7 @@ mod trash_page;
 
 pub use change_email_page::ChangeEmailPage;
 pub use change_password_page::ChangePasswordPage;
+pub use checkout_successful_page::CheckoutSuccessfulPage;
 pub use edit_profile_page::EditProfilePage;
 pub use file_manager_page::FileManagerPage;
 pub use file_node_page::FileNodePage;

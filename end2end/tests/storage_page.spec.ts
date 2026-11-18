@@ -20,8 +20,15 @@ test("shows storage usage and links to the storage page", async ({ page }) => {
 
     await expect(page).toHaveURL(/\/storage$/);
     await expect(page.getByRole("heading", { name: "Storage" })).toBeVisible();
-    const storageCard = page.locator("section");
+    const storageCard = page.locator("section").first();
     await expect(storageCard.getByRole("progressbar")).toBeVisible();
     await expect(storageCard.getByText(/used/)).toBeVisible();
     await expect(storageCard.getByText(/total/)).toBeVisible();
+
+    await expect(page.getByRole("heading", { name: "Upgrade subscription" })).toBeVisible();
+    const totalSpaceInput = page.getByLabel("Total storage (GiB)");
+    const upgradeButton = page.getByRole("button", { name: "Upgrade subscription" });
+    await expect(upgradeButton).toBeDisabled();
+    await totalSpaceInput.fill("2");
+    await expect(upgradeButton).toBeEnabled();
 });
