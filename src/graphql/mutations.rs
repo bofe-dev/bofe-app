@@ -29,6 +29,16 @@ pub struct CreateFolderMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(
+    graphql_type = "MutationRoot",
+    variables = "CreatePolarCheckoutForSubscriptionMutationVariables"
+)]
+pub struct CreatePolarCheckoutForSubscriptionMutation {
+    #[arguments(totalSpace: $total_space)]
+    pub create_polar_checkout_for_subscription: PolarCheckoutSessionFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "CreateSessionMutationVariables")]
 pub struct CreateSessionMutation {
     #[arguments(params: $params)]

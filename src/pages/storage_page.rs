@@ -1,11 +1,35 @@
+use bytesize::ByteSize;
+use cynic::{GraphQlResponse, MutationBuilder};
+use leptos::either::Either;
+use leptos::ev::Targeted;
+use leptos::leptos_dom::helpers::window;
 use leptos::prelude::*;
 use leptos_meta::Title;
+use web_sys::{Event, HtmlInputElement};
 
-use crate::components::{H1, StorageBar};
-use crate::hooks::use_file_manager_context;
+use crate::components::{H1, H2, Modal, StorageBar};
+use crate::graphql::fragments::UserFragment;
+use crate::graphql::mutations::CreatePolarCheckoutForSubscriptionMutation;
+use crate::graphql::scalars::Money;
+use crate::graphql::variables::CreatePolarCheckoutForSubscriptionMutationVariables;
+use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context, use_user_context};
+use crate::icons::lucide;
+
+const HOURS_IN_MONTH: u64 = 725;
+
+fn get_monthly_price(total_space: ByteSize, free_quota: ByteSize, price_byte_hour: Money) -> String {
+    let price = if total_space > free_quota {
+        price_byte_hour * (total_space - free_quota).0 * HOURS_IN_MONTH
+    } else {
+        Money::zero()
+    };
+
+    format!("$ {price} / month")
+}
 
 #[component]
 pub fn StoragePage() -> impl IntoView {
+    let user_context = use_user_context();
     let file_manager_context = use_file_manager_context();
 
     Effect::new(move || {
@@ -24,5 +48,197 @@ pub fn StoragePage() -> impl IntoView {
                 <StorageBar class="w-full" />
             </div>
         </section>
+
+        <section class="mx-auto mt-6 w-full max-w-4xl">
+            <div class="rounded-box border border-base-300 bg-base-100 p-6">
+                <Transition>
+                    {move || {
+                        user_context
+                            .resource
+                            .with(|result| {
+                                result
+                                    .as_ref()
+                                    .and_then(|result| result.as_ref().ok())
+                                    .map(|user| view! { <SubscriptionSection user=user.clone() /> })
+                            })
+                    }}
+                </Transition>
+
+            </div>
+        </section>
+    }
+}
+
+#[component]
+fn SubscriptionSection(user: UserFragment) -> impl IntoView {
+    let open_upgrade_modal = RwSignal::new(false);
+
+    view! {
+        <H2>"Current subscription"</H2>
+
+        <p class="mt-4">"You have "<b>{user.total_space.as_gib() as u32} " GiB"</b> " of total space."</p>
+
+        {if user.total_space > user.free_quota {
+            Either::Left(
+                view! {
+                    <p class="mt-4">
+                        <b>{user.free_quota.as_gib() as u32} " GiB"</b>
+                        " are free of charge."
+                    </p>
+
+                    <p class="mt-4">
+                        "When you exceed your free quota, you'll be charged ≈ $ "
+                        <b>{get_monthly_price(user.total_space, user.free_quota, user.price_byte_hour.clone())}</b>
+                    </p>
+
+                    <div class="mt-4 flex gap-4">
+                        <button class="btn btn-primary" role="button">
+                            <lucide::StarPlus />
+
+                            "Update your subscription"
+                        </button>
+
+                        <button class="btn btn-error" role="button">
+                            <lucide::StarX />
+
+                            "Cancel your subscription"
+                        </button>
+                    </div>
+                },
+            )
+        } else {
+            Either::Right(
+                view! {
+                    <p class="mt-4">
+                        "Upgrade it up now up to " <b>{user.max_quota.as_gib() as u32} " GiB"</b>
+                        ". And pay just what you use."
+                    </p>
+
+                    <button
+                        class="btn btn-primary mt-4 ml-auto"
+                        role="button"
+                        on:click=move |_| {
+                            open_upgrade_modal.set(true);
+                        }
+                    >
+                        <lucide::StarPlus />
+
+                        "Upgrade your subscription"
+                    </button>
+                },
+            )
+        }}
+
+        <UpgradeSubscriptionModal is_open=open_upgrade_modal user=user />
+    }
+}
+
+#[component]
+fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: UserFragment) -> impl IntoView {
+    let toast_context = use_toast_context();
+
+    let checkout_action = use_graphql_action(CreatePolarCheckoutForSubscriptionMutation::build);
+    let checkout_action_value = checkout_action.value();
+
+    Effect::new(move || {
+        let Some(ref result) = *checkout_action_value.read() else {
+            return;
+        };
+
+        match result {
+            Ok(GraphQlResponse { data: Some(data), .. }) => {
+                if window()
+                    .location()
+                    .set_href(data.create_polar_checkout_for_subscription.url.as_str())
+                    .is_err()
+                {
+                    toast_context.error("Could not open the checkout page");
+                }
+            }
+            Ok(_) | Err(_) => toast_context.error("Could not create a checkout session"),
+        }
+    });
+
+    let total_space = RwSignal::new(user.total_space);
+
+    let on_input = move |event: Targeted<Event, HtmlInputElement>| {
+        if let Ok(value) = event.target().value().parse::<u64>()
+            && value > user.min_quota.as_gib() as u64
+            && value <= user.max_quota.as_gib() as u64
+        {
+            total_space.set(ByteSize::gib(value));
+        } else {
+            total_space.set(user.total_space);
+        }
+    };
+
+    view! {
+        <Modal is_open=is_open class="max-w-160">
+            <H2>"Upgrade your subscription"</H2>
+
+            <p class="mt-4">
+                "Choose a new storage capacity that adjusts to your needs. You'll just pay for what you use."
+            </p>
+
+            <div class="flex w-full gap-4 mt-4">
+                <input
+                    class="range range-primary flex-1"
+                    type="range"
+                    min=user.min_quota.as_gib().ceil()
+                    max=user.max_quota.as_gib()
+                    step="1"
+                    disabled=move || checkout_action.pending().get()
+                    value=move || total_space.with(|value| value.as_gib())
+                    on:input:target=on_input
+                />
+
+                <span class="text-lg font-bold">{move || total_space.with(|value| value.as_gib() as u32)} " GiB"</span>
+            </div>
+
+            <div class="mt-4">
+                <div class="text-sm">
+                    <p class="my-1">
+                        <b>{move || total_space.with(|value| value.as_gib() as u32)}</b>
+                        " GiB selected"
+                    </p>
+
+                    <p class="my-1">
+                        <b>{user.free_quota.as_gib() as u32}</b>
+                        " GiB are free of charge "
+                    </p>
+
+                    <p class="my-1">
+                        "When you exceed your free quota, you'll be charged ≈ "
+                        <b>
+                            {
+                                let price_byte_hour = user.price_byte_hour.clone();
+                                move || get_monthly_price(*total_space.read(), user.free_quota, price_byte_hour.clone())
+                            }
+                        </b>
+                    </p>
+                </div>
+
+                <button
+                    class="btn btn-primary mt-4 float-right"
+                    role="button"
+                    disabled=move || {
+                        total_space
+                            .with(|value| {
+                                *value == user.total_space || *value < user.min_quota || *value > user.max_quota
+                            }) || checkout_action.pending().get()
+                    }
+                    on:click=move |_| {
+                        checkout_action
+                            .dispatch(CreatePolarCheckoutForSubscriptionMutationVariables {
+                                total_space: *total_space.read(),
+                            });
+                    }
+                >
+                    <lucide::ShoppingCart />
+
+                    "Go to checkout"
+                </button>
+            </div>
+        </Modal>
     }
 }

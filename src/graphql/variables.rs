@@ -1,3 +1,4 @@
+use bytesize::ByteSize;
 use chrono::NaiveDate;
 use cynic::{InputObject, QueryVariables};
 use serde::Deserialize;
@@ -22,6 +23,12 @@ pub struct CreateFolderMutationVariables {
     pub params: FolderParams,
 }
 
+#[derive(QueryVariables, Clone)]
+#[allow(dead_code)]
+pub struct CreatePolarCheckoutForSubscriptionMutationVariables {
+    pub total_space: ByteSize,
+}
+
 #[derive(QueryVariables)]
 pub struct CreateSessionMutationVariables {
     pub params: SessionParams,
@@ -40,6 +47,11 @@ pub struct FileNodeVariables {
 #[derive(QueryVariables)]
 pub struct FileNodesVariables {
     pub parent_id: Option<Uuid>,
+}
+
+#[derive(QueryVariables, Clone)]
+pub struct PolarCheckoutSessionVariables {
+    pub id: Uuid,
 }
 
 #[derive(InputObject, Deserialize)]

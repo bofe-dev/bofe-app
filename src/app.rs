@@ -9,10 +9,7 @@ use crate::components::{EmailConfirmationModal, ToastProvider};
 use crate::graphql::mutations::RefreshSessionMutation;
 use crate::hooks::{provide_loader_context, provide_user_context, use_graphql_action};
 use crate::icons::BofeIcon;
-use crate::pages::{
-    ChangeEmailPage, ChangePasswordPage, EditProfilePage, FileManagerPage, FileNodePage, HomePage, LoginPage,
-    NotFoundPage, RegisterPage, ResetPasswordPage, SettingsPage, StoragePage, TrashPage,
-};
+use crate::pages::*;
 use crate::web_storage::{get_session, set_session};
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
@@ -117,6 +114,8 @@ pub fn App() -> impl IntoView {
                         <Route path=StaticSegment("register") view=RegisterPage />
 
                         <Route path=StaticSegment("reset-password") view=ResetPasswordPage />
+
+                        <Route path=StaticSegment("checkout-successful") view=CheckoutSuccessfulPage />
                     </Routes>
                 </main>
             </Router>

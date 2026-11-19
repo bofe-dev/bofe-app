@@ -6,20 +6,19 @@ import { graphql } from "graphql";
 import { faker } from "@faker-js/faker/locale/en";
 import { Page } from "@playwright/test";
 
-const graphQLSchemaString = fs.readFileSync(
-    path.join(__dirname, "../../schema.graphql"),
-    "utf-8",
-);
+const graphQLSchemaString = fs.readFileSync(path.join(__dirname, "../../schema.graphql"), "utf-8");
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
-    DateTime: () => "2026-11-06T22:10:00.000Z",
-    NaiveDate: () => "2026-11-06",
     ByteSize: () => 10 * 1024 * 1024,
+    DateTime: () => "2026-11-06T22:10:00.000Z",
+    Money: () => "10.00 USD",
+    NaiveDate: () => "2026-11-06",
 };
 const graphQLMockStore = createMockStore({
     schema: graphQLSchema,
     mocks: graphQLMocks,
 });
+
 const graphQLResolvers = (store) => ({
     MutationRoot: {
         confirmPasswordReset: () => true,
@@ -31,6 +30,7 @@ const graphQLResolvers = (store) => ({
         fileType: (root) => (root.isFolder ? null : "IMAGE_JPEG"),
     },
 });
+
 const graphQLSchemaWithMocks = addMocksToSchema({
     schema: graphQLSchema,
     store: graphQLMockStore,
@@ -58,19 +58,11 @@ export async function initGraphQLHandler(page: Page) {
             var currentUser = null;
 
             if (headerAuth != null && headerAuth.includes("Bearer ")) {
-                currentUser = graphQLMockStore.get(
-                    "UserObject",
-                    faker.string.uuid(),
-                );
+                currentUser = graphQLMockStore.get("UserObject", faker.string.uuid());
                 currentUser.emailIsVerified = true;
             }
 
-            graphQLMockStore.set(
-                "QueryRoot",
-                "ROOT",
-                "currentUser",
-                currentUser,
-            );
+            graphQLMockStore.set("QueryRoot", "ROOT", "currentUser", currentUser);
 
             result = await graphql({
                 schema: graphQLSchemaWithMocks,

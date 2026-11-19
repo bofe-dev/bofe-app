@@ -7,7 +7,7 @@ mod user_context;
 
 pub use file_manager_context::{FileManagerContext, use_file_manager_context};
 pub use form_context::{FormContext, FormContextField, use_form_context};
-pub use graphql::{use_graphql_action, use_graphql_local_resource};
+pub use graphql::{use_graphql_action, use_graphql_local_resource, use_graphql_resource};
 pub use loader_context::*;
 pub use toast_context::{ToastContext, use_toast_context};
 pub use user_context::{provide_user_context, use_user_context};

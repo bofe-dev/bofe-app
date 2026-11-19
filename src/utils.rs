@@ -28,7 +28,7 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
     token.parse().expect("Could not parse app token")
 });
 
-static CLIENT: LazyLock<Client> = LazyLock::new(|| Client::builder().build().expect("Failed to create reqwest client"));
+static REQUEST_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
 
 pub type RequestResult<T> = Result<T, ServerFnError>;
 
@@ -94,12 +94,12 @@ pub fn get_request_builder<U>(url: U, extra_headers: Option<HeaderMap<HeaderValu
 where
     U: IntoUrl,
 {
-    CLIENT.get(url).headers(header_map(extra_headers))
+    REQUEST_CLIENT.get(url).headers(header_map(extra_headers))
 }
 
 pub fn post_request_builder<U>(url: U, extra_headers: Option<HeaderMap<HeaderValue>>) -> RequestBuilder
 where
     U: IntoUrl,
 {
-    CLIENT.post(url).headers(header_map(extra_headers))
+    REQUEST_CLIENT.post(url).headers(header_map(extra_headers))
 }
