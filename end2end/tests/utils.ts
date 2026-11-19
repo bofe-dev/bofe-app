@@ -9,9 +9,10 @@ import { Page } from "@playwright/test";
 const graphQLSchemaString = fs.readFileSync(path.join(__dirname, "../../schema.graphql"), "utf-8");
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
-    DateTime: () => "2026-11-06T22:10:00.000Z",
-    NaiveDate: () => "2026-11-06",
     ByteSize: () => 10 * 1024 * 1024,
+    DateTime: () => "2026-11-06T22:10:00.000Z",
+    Money: () => "10.00 USD",
+    NaiveDate: () => "2026-11-06",
 };
 const graphQLMockStore = createMockStore({
     schema: graphQLSchema,
