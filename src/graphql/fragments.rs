@@ -144,6 +144,10 @@ pub struct UserFragment {
     pub min_quota: ByteSize,
     pub max_quota: ByteSize,
     pub price_byte_hour: Money,
+    pub polar_subscription_is_active: bool,
+    pub polar_subscription_is_canceled: bool,
+    pub polar_subscription_is_cancelable: bool,
+    pub polar_subscription_ends_at: Option<DateTime<Utc>>,
 }
 
 #[derive(QueryFragment)]

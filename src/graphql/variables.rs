@@ -123,6 +123,11 @@ pub struct UpdateProfileMutationVariables {
     pub params: UpdateProfileParams,
 }
 
+#[derive(QueryVariables, Clone)]
+pub struct UpdateTotalSpaceMutationVariables {
+    pub total_space: ByteSize,
+}
+
 #[derive(InputObject, Deserialize)]
 pub struct UpdatePasswordParams {
     pub current_password: String,

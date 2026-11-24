@@ -5,6 +5,13 @@ use super::schema;
 use super::variables::*;
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot")]
+pub struct CancelPolarSubscriptionMutation {
+    #[allow(dead_code)]
+    pub cancel_polar_subscription: UserIdFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "ConfirmEmailMutationVariables")]
 pub struct ConfirmEmailMutation {
     #[allow(dead_code)]
@@ -116,6 +123,13 @@ pub struct SendPasswordResetConfirmationMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot")]
+pub struct RestorePolarSubscriptionMutation {
+    #[allow(dead_code)]
+    pub restore_polar_subscription: UserIdFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "UpdateFileNodeMutationVariables")]
 pub struct UpdateFileNodeMutation {
     #[allow(dead_code)]
@@ -152,6 +166,14 @@ pub struct UpdateProfileMutation {
     #[allow(dead_code)]
     #[arguments(params: $params)]
     pub update_profile: UserIdFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UpdateTotalSpaceMutationVariables")]
+pub struct UpdateTotalSpaceMutation {
+    #[allow(dead_code)]
+    #[arguments(totalSpace: $total_space)]
+    pub update_total_space: UserIdFragment,
 }
 
 #[derive(QueryFragment)]
