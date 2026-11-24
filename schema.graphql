@@ -341,11 +341,12 @@ enum LanguageCode {
 scalar Money
 
 type MutationRoot {
-	createPolarCheckoutForSubscription(totalSpace: ByteSize!): PolarCheckoutSessionObject!
+	cancelPolarSubscription: UserObject!
 	confirmEmail(params: ConfirmationParams!): UserObject!
 	confirmPasswordReset(params: ConfirmationParams!): Boolean!
 	createFileSession(fileApplicationId: UUID!, fileNodeId: UUID!): FileSessionObject!
 	createFolder(params: FolderParams!): FileNodeObject!
+	createPolarCheckoutForSubscription(totalSpace: ByteSize!): PolarCheckoutSessionObject!
 	createSession(params: SessionParams!): SessionObject!
 	createUser(params: UserParams!): UserObject!
 	deleteFileNode(id: UUID!): Boolean!
@@ -354,6 +355,7 @@ type MutationRoot {
 	moveFileNodeToTrash(id: UUID!): FileNodeObject!
 	refreshSession: SessionObject!
 	restoreFileNodeFromTrash(id: UUID!): FileNodeObject!
+	restorePolarSubscription: UserObject!
 	sendEmailConfirmation: ConfirmationObject!
 	sendPasswordResetConfirmation(params: ResetPasswordParams!): ConfirmationObject!
 	updateEmail(password: String!, params: UpdateEmailParams!): UserObject!
@@ -364,6 +366,7 @@ type MutationRoot {
 	updateFileContent(id: UUID!, file: Upload!): FileNodeObject!
 	updatePassword(params: UpdatePasswordParams!): UserObject!
 	updateProfile(params: UpdateProfileParams!): UserObject!
+	updateTotalSpace(totalSpace: ByteSize!): UserObject!
 	uploadAvatarImage(file: Upload): UserObject!
 	uploadFile(parentId: UUID, file: Upload!): FileNodeObject!
 }
@@ -479,6 +482,12 @@ type UserObject {
 	minQuota: ByteSize!
 	maxQuota: ByteSize!
 	priceByteHour: Money!
+	polarSubscriptionIsActive: Boolean!
+	polarSubscriptionIsCancelable: Boolean!
+	polarSubscriptionIsCanceled: Boolean!
+	polarSubscriptionCanceledAt: DateTime
+	polarSubscriptionStartedAt: DateTime
+	polarSubscriptionEndsAt: DateTime
 	avatarImageUrl: Url
 	avatarImageThumbnailUrl(width: Int! = 256, height: Int! = 256): Url
 	displayName: String!
