@@ -12,6 +12,8 @@ mod reset_password_page;
 mod settings_page;
 mod storage_page;
 mod trash_page;
+mod user_file_node_page;
+mod user_page;
 
 pub use change_email_page::ChangeEmailPage;
 pub use change_password_page::ChangePasswordPage;
@@ -27,3 +29,5 @@ pub use reset_password_page::ResetPasswordPage;
 pub use settings_page::SettingsPage;
 pub use storage_page::StoragePage;
 pub use trash_page::TrashPage;
+pub use user_file_node_page::UserFileNodePage;
+pub use user_page::UserPage;

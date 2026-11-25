@@ -1,7 +1,7 @@
 use cynic::QueryBuilder;
 use leptos::prelude::*;
 
-use crate::graphql::fragments::UserFragment;
+use crate::graphql::fragments::CurrentUserFragment;
 use crate::graphql::queries::CurrentUserQuery;
 use crate::utils::{OrRequestError, RequestResult};
 
@@ -9,7 +9,7 @@ use super::use_graphql_local_resource;
 
 #[derive(Clone)]
 pub struct UserContext {
-    pub resource: LocalResource<RequestResult<UserFragment>>,
+    pub resource: LocalResource<RequestResult<CurrentUserFragment>>,
     is_pending: ReadSignal<bool>,
 }
 

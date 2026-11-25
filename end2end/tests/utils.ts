@@ -101,6 +101,27 @@ export function sessionTestOptions() {
     };
 }
 
+export function mockUserByUsername(username: string) {
+    const user = graphQLMockStore.get("UserObject", faker.string.uuid());
+    user.username = username;
+    graphQLMockStore.set("QueryRoot", "ROOT", "userByUsername", user);
+}
+
+export function mockUserByUsernameFileNode(username: string) {
+    const user = graphQLMockStore.get("UserObject", faker.string.uuid());
+    user.username = username;
+    user.fileNode = {
+        id: faker.string.uuid(),
+        name: "Public folder",
+        isFolder: true,
+        isFile: false,
+        visibility: "PUBLIC",
+        parent: null,
+    };
+    user.fileNodes = [];
+    graphQLMockStore.set("QueryRoot", "ROOT", "userByUsername", user);
+}
+
 export async function waitForSplash(page: Page) {
     await page.locator("#splash").waitFor({ state: "hidden" });
 }

@@ -4,9 +4,8 @@ use cynic::{Id, QueryFragment};
 use serde::Serialize;
 use url::Url;
 
-use crate::graphql::enums::BlobFileType;
-
-use super::enums::{CountryCode, FileNodeVisibility, LanguageCode, PolarCheckoutSessionStatus};
+use super::enums::{BlobFileType, CountryCode, FileNodeVisibility, LanguageCode, PolarCheckoutSessionStatus};
+use super::variables::{UserByUsernameFileNodeVariablesFields, UserByUsernameFileNodesVariablesFields};
 use super::{Money, schema};
 
 #[derive(QueryFragment, Clone)]
@@ -14,6 +13,28 @@ use super::{Money, schema};
 pub struct ConfirmationIdFragment {
     #[allow(dead_code)]
     pub id: Id,
+}
+
+#[derive(QueryFragment, Clone, Serialize)]
+#[cynic(graphql_type = "UserObject")]
+pub struct CurrentUserFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    pub username: String,
+    pub initials: String,
+    pub email_is_verified: bool,
+    pub avatar_image_thumbnail_url: Option<Url>,
+    pub available_space: ByteSize,
+    pub total_space: ByteSize,
+    pub used_space: ByteSize,
+    pub free_quota: ByteSize,
+    pub min_quota: ByteSize,
+    pub max_quota: ByteSize,
+    pub price_byte_hour: Money,
+    pub polar_subscription_is_active: bool,
+    pub polar_subscription_is_canceled: bool,
+    pub polar_subscription_is_cancelable: bool,
+    pub polar_subscription_ends_at: Option<DateTime<Utc>>,
 }
 
 #[derive(QueryFragment, Clone, Serialize, PartialEq)]
@@ -120,6 +141,24 @@ pub struct SessionFragment {
     pub created_at: DateTime<Utc>,
 }
 
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "UserObject", variables = "UserByUsernameFileNodeVariables")]
+pub struct UserFileNodeFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    #[arguments(id: $id)]
+    pub file_node: FileNodeFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "UserObject", variables = "UserByUsernameFileNodesVariables")]
+pub struct UserFileNodesFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    #[arguments(parentId: $parent_id)]
+    pub file_nodes: Vec<FileNodePreviewFragment>,
+}
+
 #[derive(QueryFragment, Clone, Serialize)]
 #[cynic(graphql_type = "UserObject")]
 pub struct UserEmailFragment {
@@ -135,19 +174,8 @@ pub struct UserFragment {
     pub id: Id,
     pub username: String,
     pub initials: String,
-    pub email_is_verified: bool,
     pub avatar_image_thumbnail_url: Option<Url>,
-    pub available_space: ByteSize,
-    pub total_space: ByteSize,
-    pub used_space: ByteSize,
-    pub free_quota: ByteSize,
-    pub min_quota: ByteSize,
-    pub max_quota: ByteSize,
-    pub price_byte_hour: Money,
-    pub polar_subscription_is_active: bool,
-    pub polar_subscription_is_canceled: bool,
-    pub polar_subscription_is_cancelable: bool,
-    pub polar_subscription_ends_at: Option<DateTime<Utc>>,
+    pub display_name: String,
 }
 
 #[derive(QueryFragment)]

@@ -8,7 +8,7 @@ use leptos_meta::Title;
 use web_sys::{Event, HtmlInputElement};
 
 use crate::components::{ConfirmationModal, H1, H2, Modal, StorageBar};
-use crate::graphql::fragments::UserFragment;
+use crate::graphql::fragments::CurrentUserFragment;
 use crate::graphql::mutations::*;
 use crate::graphql::scalars::Money;
 use crate::graphql::variables::*;
@@ -70,7 +70,7 @@ pub fn StoragePage() -> impl IntoView {
 }
 
 #[component]
-fn SubscriptionSection(user: UserFragment) -> impl IntoView {
+fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
     let open_upgrade_modal = RwSignal::new(false);
     let open_update_modal = RwSignal::new(false);
     let open_cancel_modal = RwSignal::new(false);
@@ -175,7 +175,7 @@ fn SubscriptionSection(user: UserFragment) -> impl IntoView {
 }
 
 #[component]
-fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: UserFragment) -> impl IntoView {
+fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) -> impl IntoView {
     let toast_context = use_toast_context();
 
     let checkout_action = use_graphql_action(CreatePolarCheckoutForSubscriptionMutation::build);
@@ -285,7 +285,7 @@ fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: UserFragment) -> impl
 }
 
 #[component]
-fn UpdateSubscriptionModal(is_open: RwSignal<bool>, user: UserFragment) -> impl IntoView {
+fn UpdateSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) -> impl IntoView {
     let user_context = use_user_context();
     let toast_context = use_toast_context();
 

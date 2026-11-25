@@ -111,6 +111,10 @@ pub fn App() -> impl IntoView {
 
                         <Route path=StaticSegment("login") view=LoginPage />
 
+                        <Route path=path!("/u/:username") view=UserPage />
+
+                        <Route path=path!("/u/:username/f/:id") view=UserFileNodePage />
+
                         <Route path=StaticSegment("register") view=RegisterPage />
 
                         <Route path=StaticSegment("reset-password") view=ResetPasswordPage />
