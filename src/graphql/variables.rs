@@ -154,6 +154,23 @@ pub struct UploadFileMutationVariables {
     pub file: Upload,
 }
 
+#[derive(QueryVariables, Clone)]
+pub struct UserByUsernameFileNodeVariables {
+    pub username: String,
+    pub id: Uuid,
+}
+
+#[derive(QueryVariables, Clone)]
+pub struct UserByUsernameFileNodesVariables {
+    pub username: String,
+    pub parent_id: Option<Uuid>,
+}
+
+#[derive(QueryVariables, Clone)]
+pub struct UserVariables {
+    pub username: String,
+}
+
 #[derive(InputObject, Clone, Deserialize)]
 pub struct UserParams {
     pub username: String,

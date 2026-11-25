@@ -48,7 +48,10 @@ pub fn TrashPage() -> impl IntoView {
             <li role="menuitem">
                 <button
                     role="button"
-                    disabled=move || is_empty.get() || file_manager_context.disable_actions()
+                    disabled={
+                        let file_manager_context = file_manager_context.clone();
+                        move || is_empty.get() || file_manager_context.disable_actions()
+                    }
                     on:click=move |event| {
                         event.prevent_default();
                         open_empty_trash_modal.set(true);
@@ -62,8 +65,10 @@ pub fn TrashPage() -> impl IntoView {
         </ul>
 
         <FileNodesGrid
+            disable_dropdowns=move || file_manager_context.disable_actions()
             disable_links=true
-            menu_items=move |file_node| {
+            href_fn=move |_| "#"
+            menu_items_fn=move |file_node| {
                 view! {
                     <li>
                         <button

@@ -398,6 +398,7 @@ enum PolarCheckoutSessionStatus {
 
 type QueryRoot {
 	currentUser: UserObject
+	userByUsername(username: String!): UserObject!
 	info: InfoObject!
 	fileApplications(canCreate: Boolean, canUpdate: Boolean): [FileApplicationObject!]!
 	fileNodes(parentId: UUID): [FileNodeObject!]!

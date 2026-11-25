@@ -166,7 +166,12 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                         view! {
                                             <FileNodesGrid
                                                 resource=file_nodes_resource
-                                                menu_items=move |file_node| {
+                                                disable_dropdowns={
+                                                    let file_manager_context = file_manager_context.clone();
+                                                    move || file_manager_context.disable_actions()
+                                                }
+                                                href_fn=move |file_node| format!("/f/{}", file_node.id.inner())
+                                                menu_items_fn=move |file_node| {
                                                     view! { <FileNodeMenuItems file_node=file_node /> }
                                                 }
                                             />

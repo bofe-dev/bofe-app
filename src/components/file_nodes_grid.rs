@@ -2,37 +2,42 @@ use std::sync::Arc;
 
 use leptos::either::{EitherOf3, EitherOf4};
 use leptos::prelude::*;
-use leptos_router::components::A;
+use leptos_router::components::{A, ToHref};
 
 use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::{BlobFileType, FileNodeVisibility};
 use crate::graphql::fragments::FileNodePreviewFragment;
-use crate::hooks::use_file_manager_context;
 use crate::icons::lucide;
 use crate::utils::RequestResult;
 
 use super::{Dropdown, DropdownContent, FileNodeThumbnailViewer};
 
 #[component]
-pub fn FileNodesGrid<M, MV>(
+pub fn FileNodesGrid<H, TH, M, MV>(
     resource: LocalResource<RequestResult<Vec<FileNodePreviewFragment>>>,
+    #[prop(into)] disable_dropdowns: Signal<bool>,
     #[prop(optional)] disable_links: bool,
-    menu_items: M,
+    href_fn: H,
+    menu_items_fn: M,
 ) -> impl IntoView
 where
+    H: Fn(FileNodePreviewFragment) -> TH + Send + Sync + 'static,
+    TH: ToHref + Send + Sync + 'static,
     M: Fn(FileNodePreviewFragment) -> MV + Send + Sync + 'static,
     MV: IntoView + 'static,
 {
     view! {
         <Transition>
             {
-                let menu_items = Arc::new(menu_items);
+                let href_fn = Arc::new(href_fn);
+                let menu_items_fn = Arc::new(menu_items_fn);
                 move || {
                     if let Some(Ok(file_nodes)) = resource.get() {
                         if file_nodes.is_empty() {
                             EitherOf3::A(view! { <div class="file-nodes-grid-empty">"No items found"</div> })
                         } else {
-                            let menu_items = menu_items.clone();
+                            let href_fn = href_fn.clone();
+                            let menu_items_fn = menu_items_fn.clone();
                             let file_nodes = Arc::new(file_nodes);
                             EitherOf3::B(
                                 view! {
@@ -41,12 +46,14 @@ where
                                             each=move || file_nodes.to_vec()
                                             key=|file_node| file_node.id.inner().to_owned()
                                             children=move |file_node| {
-                                                let menu_items = menu_items.clone();
+                                                let menu_items_fn = menu_items_fn.clone();
                                                 view! {
                                                     <FileNodeItem
                                                         file_node=file_node.clone()
+                                                        disable_dropdown=disable_dropdowns
                                                         disable_link=disable_links
-                                                        menu_items=move |f| menu_items(f)
+                                                        href=href_fn(file_node.clone())
+                                                        menu_items=move || menu_items_fn(file_node.clone())
                                                     />
                                                 }
                                             }
@@ -65,19 +72,18 @@ where
 }
 
 #[component]
-fn FileNodeItem<M, MV>(
+fn FileNodeItem<H>(
     #[prop(into)] file_node: FileNodePreviewFragment,
+    #[prop(into)] disable_dropdown: Signal<bool>,
     disable_link: bool,
-    menu_items: M,
+    href: H,
+    #[prop(into)] menu_items: ViewFn,
 ) -> impl IntoView
 where
-    M: Fn(FileNodePreviewFragment) -> MV + Send + 'static,
-    MV: IntoView + 'static,
+    H: ToHref + Send + Sync + 'static,
 {
-    let file_manager_context = use_file_manager_context();
     let file_node_name = file_node.name.clone();
     let file_node_visibility = file_node.visibility;
-    let file_node_for_menu = file_node.clone();
 
     view! {
         <div class="file-node-item">
@@ -86,7 +92,7 @@ where
                     "file-node-item-btn{}",
                     if disable_link { " cursor-default pointer-events-none" } else { "" },
                 )
-                href=format!("/f/{}", file_node.id.inner())
+                href=href
             >
                 {if file_node.is_folder {
                     EitherOf3::A(view! { <lucide::Folder class="file-node-item-icon" is_filled=true /> })
@@ -146,15 +152,12 @@ where
 
             <div class="absolute top-1 right-1">
                 <Dropdown class="dropdown-end">
-                    <button
-                        class="btn btn-sm btn-outline btn-square"
-                        disabled=move || file_manager_context.disable_actions()
-                    >
+                    <button class="btn btn-sm btn-outline btn-square" disabled=disable_dropdown>
                         <lucide::EllipsisVertical />
                     </button>
 
                     <DropdownContent class="mt-3">
-                        <ul class="menu menu-sm">{menu_items(file_node_for_menu)}</ul>
+                        <ul class="menu menu-sm">{menu_items.run()}</ul>
                     </DropdownContent>
                 </Dropdown>
             </div>

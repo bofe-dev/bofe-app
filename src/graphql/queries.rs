@@ -1,10 +1,8 @@
 use cynic::QueryFragment;
 
-use crate::graphql::fragments::FileNodePreviewFragment;
-
 use super::fragments::*;
 use super::schema;
-use super::variables::{FileNodeVariablesFields, FileNodesVariablesFields, PolarCheckoutSessionVariablesFields};
+use super::variables::*;
 
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "QueryRoot")]
@@ -15,7 +13,7 @@ pub struct CurrentUserEmailQuery {
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "QueryRoot")]
 pub struct CurrentUserQuery {
-    pub current_user: Option<UserFragment>,
+    pub current_user: Option<CurrentUserFragment>,
 }
 
 #[derive(QueryFragment, Clone)]
@@ -49,4 +47,25 @@ pub struct PolarCheckoutSessionQuery {
 #[cynic(graphql_type = "QueryRoot")]
 pub struct TrashedFileNodesQuery {
     pub trashed_file_nodes: Vec<FileNodePreviewFragment>,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot", variables = "UserVariables")]
+pub struct UserByUsernameQuery {
+    #[arguments(username: $username)]
+    pub user_by_username: UserFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot", variables = "UserByUsernameFileNodesVariables")]
+pub struct UserByUsernameFileNodesQuery {
+    #[arguments(username: $username)]
+    pub user_by_username: UserFileNodesFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot", variables = "UserByUsernameFileNodeVariables")]
+pub struct UserByUsernameFileNodeQuery {
+    #[arguments(username: $username)]
+    pub user_by_username: UserFileNodeFragment,
 }
