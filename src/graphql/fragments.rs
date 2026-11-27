@@ -141,11 +141,15 @@ pub struct SessionFragment {
     pub created_at: DateTime<Utc>,
 }
 
-#[derive(QueryFragment)]
+#[derive(QueryFragment, Clone, Serialize)]
 #[cynic(graphql_type = "UserObject", variables = "UserByUsernameFileNodeVariables")]
 pub struct UserFileNodeFragment {
     #[allow(dead_code)]
     pub id: Id,
+    pub username: String,
+    pub initials: String,
+    pub avatar_image_thumbnail_url: Option<Url>,
+    pub display_name: String,
     #[arguments(id: $id)]
     pub file_node: FileNodeFragment,
 }
@@ -155,7 +159,7 @@ pub struct UserFileNodeFragment {
 pub struct UserFileNodesFragment {
     #[allow(dead_code)]
     pub id: Id,
-    #[arguments(parentId: $parent_id)]
+    #[arguments(parentId: $parent_id, skipPrivate: true)]
     pub file_nodes: Vec<FileNodePreviewFragment>,
 }
 
@@ -176,6 +180,18 @@ pub struct UserFragment {
     pub initials: String,
     pub avatar_image_thumbnail_url: Option<Url>,
     pub display_name: String,
+}
+
+impl From<UserFileNodeFragment> for UserFragment {
+    fn from(value: UserFileNodeFragment) -> Self {
+        Self {
+            id: value.id,
+            username: value.username,
+            initials: value.initials,
+            avatar_image_thumbnail_url: value.avatar_image_thumbnail_url,
+            display_name: value.display_name,
+        }
+    }
 }
 
 #[derive(QueryFragment)]

@@ -37,6 +37,7 @@ leptos = "0.8.23"
 leptos_axum = { version = "0.8.10", optional = true }
 leptos_meta = "0.8.7"
 leptos_router = "0.8.17"
+leptos-use-clipboard = "0.20.0"
 reqwest = { version = "0.13.5", features = ["json", "multipart"] }
 rust_iso3166 = "0.2.0"
 send_wrapper = { version = "0.6.0", features = ["futures"] }
@@ -46,9 +47,9 @@ strum = { version = "0.28.0", features = ["derive"] }
 tokio = { version = "1.54.1", optional = true, features = ["rt-multi-thread"] }
 url = { version = "2.5.9", features = ["serde"] }
 uuid = { version = "1.29.3", features = ["serde"] }
-wasm-bindgen = { version = "=0.2.114", optional = true }
-wasm-bindgen-futures = "0.4.64"
-web-sys = { version = "0.3.91", features = ["File", "FileList"] }
+wasm-bindgen = { version = "0.2.130", optional = true }
+wasm-bindgen-futures = "0.4.80"
+web-sys = { version = "0.3.107", features = ["File", "FileList"] }
 
 [features]
 hydrate = ["leptos/hydrate", "dep:console_error_panic_hook", "dep:wasm-bindgen"]
@@ -59,6 +60,7 @@ ssr = [
     "leptos/ssr",
     "leptos_meta/ssr",
     "leptos_router/ssr",
+    "leptos-use-clipboard/ssr",
 ]
 csr = ["leptos/csr", "dep:console_error_panic_hook"]
 

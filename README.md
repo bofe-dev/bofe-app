@@ -68,10 +68,12 @@ With **Bofe** you can upload and manage your files.
 
 | Name                | Type   | Default               |
 | ------------------- | ------ | --------------------- |
-| API_URL             | String | https://api.bofe.app/ |
+| API_BASE_URL        | String | https://api.bofe.app/ |
+| APP_BASE_URL        | String | https://bofe.app/     |
 | APP_ID              | String |                       |
 | APP_JWE_SECRET      | String |                       |
 | APP_JWT_SECRET      | String |                       |
+| APP_ID              | String |                       |
 | MAX_FILE_SIZE_BYTES | Number | 104857600             |
 | WEBSOCKET_URL       | String | wss://api.bofe.app/   |
 

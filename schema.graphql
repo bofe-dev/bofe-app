@@ -398,13 +398,13 @@ enum PolarCheckoutSessionStatus {
 
 type QueryRoot {
 	currentUser: UserObject
-	userByUsername(username: String!): UserObject!
 	info: InfoObject!
 	fileApplications(canCreate: Boolean, canUpdate: Boolean): [FileApplicationObject!]!
 	fileNodes(parentId: UUID): [FileNodeObject!]!
 	fileNode(id: UUID!): FileNodeObject!
 	polarCheckoutSession(id: UUID!): PolarCheckoutSessionObject!
 	trashedFileNodes: [FileNodeObject!]!
+	userByUsername(username: String!): UserObject!
 }
 
 input ResetPasswordParams {
@@ -496,7 +496,7 @@ type UserObject {
 	birthdate: NaiveDate!
 	languageCode: LanguageCode!
 	countryCode: CountryCode!
-	fileNodes(parentId: UUID): [FileNodeObject!]!
+	fileNodes(parentId: UUID, skipPrivate: Boolean! = false): [FileNodeObject!]!
 	fileNode(id: UUID!): FileNodeObject!
 	createdAt: DateTime!
 	updatedAt: DateTime

@@ -35,6 +35,8 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                     <Transition>
                         {move || {
                             if let Some(Ok(user)) = user_context.resource.get() {
+                                let at_username = format!("@{}", user.username);
+                                let profile_href = format!("/u/{}", user.username);
                                 Either::Left(
                                     view! {
                                         <li>
@@ -61,11 +63,15 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                         </div>
                                                     </div>
 
-                                                    <div class="max-sm:hidden">{format!("@{}", user.username)}</div>
+                                                    <div class="max-sm:hidden">{at_username}</div>
                                                 </DropdownTrigger>
 
                                                 <DropdownContent class="mt-6">
                                                     <ul>
+                                                        <li>
+                                                            <A href=profile_href>"Profile"</A>
+                                                        </li>
+
                                                         <li>
                                                             <A href="/settings">"Settings"</A>
                                                         </li>

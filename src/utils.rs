@@ -8,6 +8,7 @@ use jwt_simple::prelude::{Claims, HS256Key, MACLike};
 use leptos::server_fn::ServerFnError;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use reqwest::{Client, IntoUrl, RequestBuilder};
+use url::Url;
 
 use crate::constants::HEADER_NAME_X_APP_TOKEN;
 use crate::graphql::GraphQLResult;
@@ -26,6 +27,9 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
     let token = jwt_key.authenticate(jwt_claims).expect("Could not create app token");
 
     token.parse().expect("Could not parse app token")
+});
+pub static APP_BASE_URL: LazyLock<Url> = LazyLock::new(|| {
+    Url::parse(option_env!("APP_BASE_URL").unwrap_or_else(|| "https://bofe.app/")).expect("Could not get APP_URL")
 });
 
 static REQUEST_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
