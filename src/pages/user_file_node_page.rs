@@ -5,11 +5,11 @@ use leptos_meta::Title;
 use leptos_router::{hooks::use_params, params::Params};
 use uuid::Uuid;
 
-use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodeImageViewer, FileNodesGrid, NotFound};
+use crate::components::*;
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::queries::{UserByUsernameFileNodeQuery, UserByUsernameFileNodesQuery};
 use crate::graphql::variables::{UserByUsernameFileNodeVariables, UserByUsernameFileNodesVariables};
-use crate::hooks::{FileManagerContext, use_graphql_local_resource};
+use crate::hooks::use_graphql_local_resource;
 use crate::layouts::CommonLayout;
 use crate::utils::OrRequestError;
 
@@ -21,8 +21,6 @@ struct UserFileNodeParams {
 
 #[component]
 pub fn UserFileNodePage() -> impl IntoView {
-    provide_context(FileManagerContext::new());
-
     let params = use_params::<UserFileNodeParams>();
     let route = Memo::new(move |_| {
         params
@@ -47,7 +45,7 @@ pub fn UserFileNodePage() -> impl IntoView {
 
 #[component]
 fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
-    let file_node_resource = use_graphql_local_resource(
+    let user_resource = use_graphql_local_resource(
         {
             let username = username.clone();
             move || {
@@ -57,7 +55,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                 })
             }
         },
-        |response| Ok(response.data.or_request_error()?.user_by_username.file_node),
+        |response| Ok(response.data.or_request_error()?.user_by_username),
     );
     let file_nodes_resource = use_graphql_local_resource(
         {
@@ -73,11 +71,11 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
     );
 
     let file_node_parents = Memo::new(move |_| {
-        let Some(Ok(file_node)) = &*file_node_resource.read() else {
+        let Some(Ok(user)) = &*user_resource.read() else {
             return vec![];
         };
 
-        let Some(mut current_parent) = file_node.parent.clone() else {
+        let Some(mut current_parent) = user.file_node.parent.clone() else {
             return vec![];
         };
 
@@ -100,8 +98,8 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                 title += &format!("{} > ", parent.name);
             }
 
-            if let Some(Ok(file_node)) = &*file_node_resource.read() {
-                title += &file_node.name;
+            if let Some(Ok(user)) = &*user_resource.read() {
+                title += &user.file_node.name;
             }
 
             title
@@ -111,11 +109,12 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
     view! {
         <Transition>
             {move || {
-                match &*file_node_resource.read() {
-                    Some(Ok(file_node)) => {
-                        let username = username.clone();
+                match user_resource.get() {
+                    Some(Ok(user)) => {
+                        let username = user.username.clone();
                         let parents_username = username.clone();
                         let href_username = username.clone();
+                        let file_node = &user.file_node;
                         let file_node_name = file_node.name.clone();
                         let file_node_url = file_node.url.clone();
                         let file_node_file_type = file_node.file_type;
@@ -151,7 +150,11 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                                 href_fn=move |file_node| {
                                                     format!("/u/{}/f/{}", href_username, file_node.id.inner())
                                                 }
-                                                menu_items_fn=move |_| ()
+                                                menu_items_fn=move |file_node| {
+                                                    view! {
+                                                        <UserFileNodeMenuItems user=user.clone() file_node=file_node />
+                                                    }
+                                                }
                                             />
                                         },
                                     )

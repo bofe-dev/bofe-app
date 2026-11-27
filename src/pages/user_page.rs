@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::{hooks::use_params, params::Params};
 
-use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodesGrid, NotFound};
+use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodesGrid, NotFound, UserFileNodeMenuItems};
 use crate::graphql::queries::{UserByUsernameFileNodesQuery, UserByUsernameQuery};
 use crate::graphql::variables::{UserByUsernameFileNodesVariables, UserVariables};
 use crate::hooks::use_graphql_local_resource;
@@ -63,7 +63,7 @@ fn UserByUsername(username: String) -> impl IntoView {
     view! {
         <Transition>
             {move || {
-                match &*user_resource.read() {
+                match user_resource.get() {
                     Some(Ok(user)) => {
                         let title_text = format!("@{}", user.username);
                         EitherOf3::A(
@@ -81,7 +81,9 @@ fn UserByUsername(username: String) -> impl IntoView {
                                         let username = user.username.clone();
                                         move |file_node| { format!("/u/{}/f/{}", username, file_node.id.inner()) }
                                     }
-                                    menu_items_fn=move |_| ()
+                                    menu_items_fn=move |file_node| {
+                                        view! { <UserFileNodeMenuItems user=user.clone() file_node=file_node /> }
+                                    }
                                 />
                             },
                         )

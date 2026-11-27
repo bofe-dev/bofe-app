@@ -40,10 +40,10 @@ cynic::impl_scalar!(Url, schema::Url);
 cynic::impl_scalar!(Uuid, schema::UUID);
 
 static GRAPHQL_API_URL: LazyLock<Url> = LazyLock::new(|| {
-    Url::parse(option_env!("API_URL").unwrap_or_else(|| "https://api.bofe.app"))
-        .expect("Could not parse API_URL")
+    Url::parse(option_env!("API_BASE_URL").unwrap_or_else(|| "https://api.bofe.app/"))
+        .expect("Could not parse API_BASE_URL")
         .join("graphql")
-        .expect("Could not join API_URL with graphql path")
+        .expect("Could not join API_BASE_URL with graphql path")
 });
 
 pub type GraphQLResult<Q> = RequestResult<GraphQlResponse<Q, GraphQLErrorExtensions>>;

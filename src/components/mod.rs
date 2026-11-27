@@ -3,6 +3,7 @@ mod country_field;
 mod dropdown;
 mod edit_file_node_modal;
 mod email_confirmation_modal;
+mod file_node_menu_items;
 mod file_node_menubar;
 mod file_node_viewer;
 mod file_nodes_grid;
@@ -25,14 +26,13 @@ use web_sys::FileList;
 use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::FileNodePreviewFragment;
-use crate::hooks::use_file_manager_context;
-use crate::icons::lucide;
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
 pub use country_field::CountryField;
 pub use dropdown::{Dropdown, DropdownContent, DropdownTrigger};
 pub use edit_file_node_modal::EditFileNodeModal;
 pub use email_confirmation_modal::EmailConfirmationModal;
+pub use file_node_menu_items::{FileNodeMenuItems, UserFileNodeMenuItems};
 pub use file_node_menubar::FileNodeMenubar;
 pub use file_node_viewer::{FileNodeImageViewer, FileNodeThumbnailViewer};
 pub use file_nodes_grid::FileNodesGrid;
@@ -46,61 +46,6 @@ pub use storage_bar::StorageBar;
 pub use text_field::{TextField, TextFieldEvent};
 pub use toast_provider::ToastProvider;
 pub use trash_confirmation_modal::TrashConfirmationModal;
-
-#[component]
-pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> impl IntoView {
-    let file_manager_context = use_file_manager_context();
-
-    view! {
-        <li>
-            <button
-                role="button"
-                on:click={
-                    let file_node = file_node.clone();
-                    move |event| {
-                        event.prevent_default();
-                        file_manager_context.editing_file_node.set(Some(file_node.clone()));
-                    }
-                }
-            >
-                <lucide::SquarePen />
-
-                "Edit"
-            </button>
-        </li>
-
-        <li>
-            <button
-                role="button"
-                on:click={
-                    let file_node = file_node.clone();
-                    move |event| {
-                        event.prevent_default();
-                        file_manager_context.moving_file_node.set(Some(file_node.clone()));
-                    }
-                }
-            >
-                <lucide::FolderOutput />
-
-                "Move"
-            </button>
-        </li>
-
-        <li>
-            <button
-                role="button"
-                on:click=move |event| {
-                    event.prevent_default();
-                    file_manager_context.trashing_file_node.set(Some(file_node.clone()));
-                }
-            >
-                <lucide::Trash />
-
-                "Move to trash"
-            </button>
-        </li>
-    }
-}
 
 #[component]
 pub fn FileNodeVisibilityField(
