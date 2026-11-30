@@ -5,8 +5,11 @@ use leptos::either::Either;
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
 
+use crate::enums::AlertType;
 use crate::hooks::{FormContext, FormContextField, use_action_with_loader};
 use crate::icons::lucide;
+
+use super::Alert;
 
 #[component]
 pub fn FormProvider<F, P, Fut>(
@@ -76,11 +79,7 @@ where
                     .map(|error| {
                         view! {
                             <div class="form-error">
-                                <div class="alert alert-error" role="alert">
-                                    <lucide::CircleX />
-
-                                    {error}
-                                </div>
+                                <Alert alert_type=AlertType::Error>{error}</Alert>
                             </div>
                         }
                     })

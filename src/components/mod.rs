@@ -18,14 +18,16 @@ mod text_field;
 mod toast_provider;
 mod trash_confirmation_modal;
 
+use leptos::either::EitherOf4;
 use leptos::prelude::*;
 use leptos_meta::Title;
 use strum::IntoEnumIterator;
 use web_sys::FileList;
 
-use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::FileNodePreviewFragment;
+use crate::icons::lucide;
+use crate::{constants::VISIBILITY_LABELS, enums::AlertType};
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
 pub use country_field::CountryField;
@@ -46,6 +48,26 @@ pub use storage_bar::StorageBar;
 pub use text_field::{TextField, TextFieldEvent};
 pub use toast_provider::ToastProvider;
 pub use trash_confirmation_modal::TrashConfirmationModal;
+
+#[component]
+pub fn Alert(
+    #[prop(default = AlertType::Info)] alert_type: AlertType,
+    #[prop(optional)] class: &'static str,
+    children: Children,
+) -> impl IntoView {
+    view! {
+        <div class=format!("alert alert-{alert_type} {class}") role="alert">
+            {match alert_type {
+                AlertType::Error => EitherOf4::A(lucide::CircleX),
+                AlertType::Info => EitherOf4::B(lucide::Info),
+                AlertType::Success => EitherOf4::C(lucide::CircleCheck),
+                AlertType::Warning => EitherOf4::D(lucide::CircleAlert),
+            }}
+
+            <div>{children()}</div>
+        </div>
+    }
+}
 
 #[component]
 pub fn FileNodeVisibilityField(
