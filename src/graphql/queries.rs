@@ -49,7 +49,7 @@ pub struct TrashedFileNodesQuery {
     pub trashed_file_nodes: Vec<FileNodePreviewFragment>,
 }
 
-#[derive(QueryFragment)]
+#[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "QueryRoot", variables = "UserVariables")]
 pub struct UserByUsernameQuery {
     #[arguments(username: $username)]
@@ -63,7 +63,7 @@ pub struct UserByUsernameFileNodesQuery {
     pub user_by_username: UserFileNodesFragment,
 }
 
-#[derive(QueryFragment)]
+#[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "QueryRoot", variables = "UserByUsernameFileNodeVariables")]
 pub struct UserByUsernameFileNodeQuery {
     #[arguments(username: $username)]

@@ -48,12 +48,10 @@ pub fn ImageViewer(#[prop(optional)] class: &'static str, url: Option<Url>) -> i
     });
 
     view! {
-        <Transition>
-            {move || match data_url.get() {
-                Some(Ok(data_url)) => EitherOf3::A(view! { <img class=class src=data_url /> }),
-                Some(Err(_)) => EitherOf3::B(view! { <lucide::CircleX /> }),
-                _ => EitherOf3::C(view! { <div class="loading loading-spinner block m-auto" /> }),
-            }}
-        </Transition>
+        {move || match data_url.get() {
+            Some(Ok(data_url)) => EitherOf3::A(view! { <img class=class src=data_url /> }),
+            Some(Err(_)) => EitherOf3::B(view! { <lucide::CircleX /> }),
+            _ => EitherOf3::C(view! { <div class="loading loading-spinner block m-auto" /> }),
+        }}
     }
 }

@@ -27,47 +27,45 @@ where
     MV: IntoView + 'static,
 {
     view! {
-        <Transition>
-            {
-                let href_fn = Arc::new(href_fn);
-                let menu_items_fn = Arc::new(menu_items_fn);
-                move || {
-                    if let Some(Ok(file_nodes)) = resource.get() {
-                        if file_nodes.is_empty() {
-                            EitherOf3::A(view! { <div class="file-nodes-grid-empty">"No items found"</div> })
-                        } else {
-                            let href_fn = href_fn.clone();
-                            let menu_items_fn = menu_items_fn.clone();
-                            let file_nodes = Arc::new(file_nodes);
-                            EitherOf3::B(
-                                view! {
-                                    <div class="file-nodes-grid">
-                                        <For
-                                            each=move || file_nodes.to_vec()
-                                            key=|file_node| file_node.id.inner().to_owned()
-                                            children=move |file_node| {
-                                                let menu_items_fn = menu_items_fn.clone();
-                                                view! {
-                                                    <FileNodeItem
-                                                        file_node=file_node.clone()
-                                                        disable_dropdown=disable_dropdowns
-                                                        disable_link=disable_links
-                                                        href=href_fn(file_node.clone())
-                                                        menu_items=move || menu_items_fn(file_node.clone())
-                                                    />
-                                                }
-                                            }
-                                        />
-                                    </div>
-                                },
-                            )
-                        }
+        {
+            let href_fn = Arc::new(href_fn);
+            let menu_items_fn = Arc::new(menu_items_fn);
+            move || {
+                if let Some(Ok(file_nodes)) = resource.get() {
+                    if file_nodes.is_empty() {
+                        EitherOf3::A(view! { <div class="file-nodes-grid-empty">"No items found"</div> })
                     } else {
-                        EitherOf3::C(())
+                        let href_fn = href_fn.clone();
+                        let menu_items_fn = menu_items_fn.clone();
+                        let file_nodes = Arc::new(file_nodes);
+                        EitherOf3::B(
+                            view! {
+                                <div class="file-nodes-grid">
+                                    <For
+                                        each=move || file_nodes.to_vec()
+                                        key=|file_node| file_node.id.inner().to_owned()
+                                        children=move |file_node| {
+                                            let menu_items_fn = menu_items_fn.clone();
+                                            view! {
+                                                <FileNodeItem
+                                                    file_node=file_node.clone()
+                                                    disable_dropdown=disable_dropdowns
+                                                    disable_link=disable_links
+                                                    href=href_fn(file_node.clone())
+                                                    menu_items=move || menu_items_fn(file_node.clone())
+                                                />
+                                            }
+                                        }
+                                    />
+                                </div>
+                            },
+                        )
                     }
+                } else {
+                    EitherOf3::C(())
                 }
             }
-        </Transition>
+        }
     }
 }
 
