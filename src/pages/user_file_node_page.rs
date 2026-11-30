@@ -7,9 +7,10 @@ use uuid::Uuid;
 
 use crate::components::*;
 use crate::graphql::enums::BlobFileType;
+use crate::graphql::fragments::UserFileNodeFragment;
 use crate::graphql::queries::{UserByUsernameFileNodeQuery, UserByUsernameFileNodesQuery};
 use crate::graphql::variables::{UserByUsernameFileNodeVariables, UserByUsernameFileNodesVariables};
-use crate::hooks::use_graphql_local_resource;
+use crate::hooks::{use_graphql_local_resource, use_graphql_resource};
 use crate::layouts::CommonLayout;
 use crate::utils::OrRequestError;
 
@@ -22,19 +23,12 @@ struct UserFileNodeParams {
 #[component]
 pub fn UserFileNodePage() -> impl IntoView {
     let params = use_params::<UserFileNodeParams>();
-    let route = Memo::new(move |_| {
-        params
-            .read()
-            .as_ref()
-            .map(|params| (params.username.clone(), params.id))
-            .ok()
-    });
 
     view! {
         <CommonLayout>
             {move || {
-                if let Some((username, id)) = route.read().clone() {
-                    Either::Left(view! { <UserFileNodeById username id /> })
+                if let Ok(UserFileNodeParams { username, id }) = &*params.read() {
+                    Either::Left(view! { <UserFileNodeById username=username.clone() id=*id /> })
                 } else {
                     Either::Right(NotFound)
                 }
@@ -45,7 +39,7 @@ pub fn UserFileNodePage() -> impl IntoView {
 
 #[component]
 fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
-    let user_resource = use_graphql_local_resource(
+    let user_file_node_resource = use_graphql_resource(
         {
             let username = username.clone();
             move || {
@@ -56,69 +50,43 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
             }
         },
         |response| Ok(response.data.or_request_error()?.user_by_username),
+        true,
     );
-    let file_nodes_resource = use_graphql_local_resource(
-        {
-            let username = username.clone();
-            move || {
-                UserByUsernameFileNodesQuery::build(UserByUsernameFileNodesVariables {
-                    username: username.clone(),
-                    parent_id: Some(id),
-                })
-            }
-        },
-        |response| Ok(response.data.or_request_error()?.user_by_username.file_nodes),
-    );
-
-    let file_node_parents = Memo::new(move |_| {
-        let Some(Ok(user)) = &*user_resource.read() else {
-            return vec![];
-        };
-
-        let Some(mut current_parent) = user.file_node.parent.clone() else {
-            return vec![];
-        };
-
-        let mut parents = vec![current_parent.clone()];
-
-        while let Some(parent) = current_parent.parent {
-            parents.insert(0, *parent.clone());
-            current_parent = *parent;
-        }
-
-        parents
-    });
-
-    let title_text = Memo::new({
-        let username = username.clone();
-        move |_| {
-            let mut title = format!("@{} > ", username);
-
-            for parent in file_node_parents.read().iter() {
-                title += &format!("{} > ", parent.name);
-            }
-
-            if let Some(Ok(user)) = &*user_resource.read() {
-                title += &user.file_node.name;
-            }
-
-            title
-        }
-    });
 
     view! {
         <Transition>
             {move || {
-                match user_resource.get() {
+                match user_file_node_resource.get() {
                     Some(Ok(user)) => {
                         let username = user.username.clone();
                         let parents_username = username.clone();
-                        let href_username = username.clone();
                         let file_node = &user.file_node;
                         let file_node_name = file_node.name.clone();
                         let file_node_url = file_node.url.clone();
                         let file_node_file_type = file_node.file_type;
                         let file_node_for_image = file_node.clone();
+                        let file_node_parents = {
+                            if let Some(mut current_parent) = user.file_node.parent.clone() {
+                                let mut parents = vec![current_parent.clone()];
+                                while let Some(parent) = current_parent.parent {
+                                    parents.insert(0, *parent.clone());
+                                    current_parent = *parent;
+                                }
+                                parents
+                            } else {
+                                vec![]
+                            }
+                        };
+                        let title_text = {
+                            let mut title = format!("@{} > ", user.username);
+                            for parent in &file_node_parents {
+                                title += &format!("{} > ", parent.name);
+                            }
+                            if let Some(Ok(user)) = &*user_file_node_resource.read() {
+                                title += &user.file_node.name;
+                            }
+                            title
+                        };
                         EitherOf3::A(
                             view! {
                                 <Title text=title_text />
@@ -127,7 +95,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                     <BreadcrumbsItem href=format!("/u/{}", &username)>"@"{username}</BreadcrumbsItem>
 
                                     <For
-                                        each=move || file_node_parents.get()
+                                        each=move || file_node_parents.clone()
                                         key=|parent| parent.id.inner().to_owned()
                                         let(parent)
                                     >
@@ -142,22 +110,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                 </Breadcrumbs>
 
                                 {if file_node.is_folder {
-                                    Either::Left(
-                                        view! {
-                                            <FileNodesGrid
-                                                disable_dropdowns=false
-                                                resource=file_nodes_resource
-                                                href_fn=move |file_node| {
-                                                    format!("/u/{}/f/{}", href_username, file_node.id.inner())
-                                                }
-                                                menu_items_fn=move |file_node| {
-                                                    view! {
-                                                        <UserFileNodeMenuItems user=user.clone() file_node=file_node />
-                                                    }
-                                                }
-                                            />
-                                        },
-                                    )
+                                    Either::Left(view! { <UserFileNodes user=user parent_id=id /> })
                                 } else {
                                     Either::Right(
                                         view! {
@@ -214,5 +167,35 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                 }
             }}
         </Transition>
+    }
+}
+
+#[component]
+fn UserFileNodes(user: UserFileNodeFragment, parent_id: Uuid) -> impl IntoView {
+    let user_file_nodes_resource = use_graphql_local_resource(
+        {
+            let username = user.username.clone();
+            move || {
+                UserByUsernameFileNodesQuery::build(UserByUsernameFileNodesVariables {
+                    username: username.clone(),
+                    parent_id: Some(parent_id),
+                })
+            }
+        },
+        |response| Ok(response.data.or_request_error()?.user_by_username.file_nodes),
+    );
+
+    view! {
+        <FileNodesGrid
+            disable_dropdowns=false
+            resource=user_file_nodes_resource
+            href_fn={
+                let username = user.username.clone();
+                move |file_node| { format!("/u/{}/f/{}", username.clone(), file_node.id.inner()) }
+            }
+            menu_items_fn=move |file_node| {
+                view! { <UserFileNodeMenuItems user=user.clone() file_node=file_node /> }
+            }
+        />
     }
 }
