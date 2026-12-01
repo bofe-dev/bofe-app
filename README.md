@@ -1,6 +1,6 @@
 <h1 align="center"><img height="36" src="https://about.bofe.app/icon.svg"/>&nbsp;<b>Bofe App</b></h1>
 
-<p align="center">Cloud storage platform</p>
+<p align="center">Free and open-source cloud storage platform designed for privacy and user control.</p>
 
 <p align="center">
   <a href="https://github.com/bofe-dev/bofe-app/blob/main/LICENSE">
@@ -36,7 +36,7 @@
   </a>
 </p>
 
-With **Bofe** you can upload and manage your files.
+**Bofe** is a free and open-source cloud storage platform built entirely with Rust. With a multiplatform application powered by Leptos, for uploading, browsing, and managing files.
 
 > [!NOTE]
 > This repository contains the frontend (mobile/web) application of the project.
@@ -45,8 +45,17 @@ With **Bofe** you can upload and manage your files.
 
 ## Features
 
-- [ ] Upload files
-- [ ] Create folders
+- [x] Upload files
+- [x] Create folders
+- [ ] Upload folders
+- [x] Browse files and folders with breadcrumbs
+- [x] Preview supported images, PDFs, text, and videos
+- [x] Rename, move, and change visibility of files and folders
+- [x] Move items to trash, restore them, or delete them permanently
+- [x] Browse user profiles and copy links to files
+- [x] Register, sign in, reset passwords, and verify email addresses
+- [x] Edit profiles, avatars, passwords, and email addresses
+- [x] View storage usage and subscription details
 
 ### Build Requirements
 
