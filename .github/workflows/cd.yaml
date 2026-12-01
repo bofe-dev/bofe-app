@@ -1,0 +1,51 @@
+name: CD
+
+on:
+    push:
+        tags:
+            - "v*"
+
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+jobs:
+    build_web:
+        environment:
+            name: production-web
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-leptos
+            - uses: ./.github/actions/setup-node
+            - run: cargo leptos build --release
+              env:
+                  APP_ID: ${{ secrets.APP_ID }}
+                  APP_JWE_SECRET: ${{ secrets. APP_JWE_SECRET }}
+                  APP_JWT_SECRET: ${{ secrets. APP_JWT_SECRET }}
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: bofe_app_web_build
+                  path: |
+                      ./target/release/bofe-app
+                      ./target/release/hash.txt
+                      ./target/public
+                  retention-days: 1
+                  overwrite: true
+                  include-hidden-files: true
+
+    deploy_web:
+        needs: build_web
+        environment:
+            name: production-web
+            url: https://bofe.app
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/download-artifact@v8
+              with:
+                  name: bofe_app_web_build
+                  path: artifact/
+            - name: Run deploy script
+              run: ${{ secrets.DEPLOY_SCRIPT }}
