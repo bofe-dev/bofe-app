@@ -24,16 +24,28 @@ jobs:
                   APP_ID: ${{ secrets.APP_ID }}
                   APP_JWE_SECRET: ${{ secrets. APP_JWE_SECRET }}
                   APP_JWT_SECRET: ${{ secrets. APP_JWT_SECRET }}
+            - run: |
+                  mv ./target/release/bofe-app ./target/
+                  mv ./target/release/hash.txt ./target/
             - uses: actions/upload-artifact@v7
               with:
                   name: bofe_app_web_build
                   path: |
-                      ./target/release/bofe-app
-                      ./target/release/hash.txt
+                      ./target/bofe-app
+                      ./target/hash.txt
                       ./target/public
                   retention-days: 1
                   overwrite: true
                   include-hidden-files: true
+
+    release:
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: softprops/action-gh-release@v3
+              with:
+                  generate_release_notes: true
+                  prerelease: ${{ contains(github.ref_name, '-alpha') }}
 
     deploy_web:
         needs: build_web
