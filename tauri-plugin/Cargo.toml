@@ -1,0 +1,16 @@
+[package]
+name = "bofe-app-tauri-plugin"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+homepage.workspace = true
+repository.workspace = true
+links = "bofe-app-tauri-plugin"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+tauri = { version = "2.13.0", features = [] }
+thiserror = "2.0.21"
+
+[build-dependencies]
+tauri-plugin = { version = "2.7.2", features = ["build"] }

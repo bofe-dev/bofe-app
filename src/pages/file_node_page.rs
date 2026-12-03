@@ -56,38 +56,6 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
         _ => file_manager_context.destination_is_valid.set(false),
     });
 
-    let file_node_parents = Memo::new(move |_| {
-        let Some(Ok(file_node)) = &*file_node_resource.read() else {
-            return vec![];
-        };
-
-        let Some(mut current_parent) = file_node.parent.clone() else {
-            return vec![];
-        };
-
-        let mut parents = vec![current_parent.clone()];
-
-        while let Some(parent) = current_parent.parent {
-            parents.insert(0, *parent.clone());
-            current_parent = *parent;
-        }
-
-        parents
-    });
-    let title_text = Memo::new(move |_| {
-        let mut title = "Home > ".to_owned();
-
-        for parent in file_node_parents.read().iter() {
-            title += &format!("{} > ", parent.name);
-        }
-
-        if let Some(Ok(file_node)) = &*file_node_resource.read() {
-            title += &file_node.name;
-        }
-
-        title
-    });
-
     Effect::new(move || {
         let Some(edited_file_node) = &*file_manager_context.edited_file_node.read() else {
             return;
@@ -133,7 +101,30 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                         let file_node_url = file_node.url.clone();
                         let file_node_file_type = file_node.file_type;
                         let file_node_for_image = file_node.clone();
+                        let file_node_parents = {
+                            if let Some(mut current_parent) = file_node.parent.clone() {
+                                let mut parents = vec![current_parent.clone()];
+                                while let Some(parent) = current_parent.parent {
+                                    parents.insert(0, *parent.clone());
+                                    current_parent = *parent;
+                                }
+                                parents
+                            } else {
+                                vec![]
+                            }
+                        };
+                        let title_text = {
+                            let mut title = "Home > ".to_owned();
+                            for parent in &file_node_parents {
+                                title += &format!("{} > ", parent.name);
+                            }
+                            if let Some(Ok(file_node)) = &*file_node_resource.read() {
+                                title += &file_node.name;
+                            }
+                            title
+                        };
                         EitherOf3::A(
+
                             view! {
                                 <Title text=title_text />
 
@@ -141,7 +132,7 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                     <BreadcrumbsItem href="/">"Home"</BreadcrumbsItem>
 
                                     <For
-                                        each=move || file_node_parents.get()
+                                        each=move || file_node_parents.clone()
                                         key=|parent| parent.id.inner().to_owned()
                                         let(parent)
                                     >

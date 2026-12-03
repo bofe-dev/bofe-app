@@ -20,7 +20,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
         <nav class="navbar">
             <div class="flex-1 sm:hidden">{navbar_left_addon.run()}</div>
 
-            <div class="sm:navbar-start max-sm:navbar-center">
+            <div class="navbar-brand">
                 <div class="p-0.5" class:aura=move || loader_context.is_active()>
                     <A href="/" attr:class="btn text-xl px-[0.1rem]">
                         <BofeIcon class="h-9 w-auto" />
@@ -40,15 +40,15 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                 Either::Left(
                                     view! {
                                         <li>
-                                            <Dropdown class="dropdown-end rounded-tl-2xl rounded-bl-2xl">
-                                                <DropdownTrigger class="pl-px">
+                                            <Dropdown class="dropdown-end rounded-full">
+                                                <DropdownTrigger class="pl-0.75 h-10.5">
                                                     <div
                                                         class="avatar"
                                                         class:avatar-placeholder=user
                                                             .avatar_image_thumbnail_url
                                                             .is_none()
                                                     >
-                                                        <div class="bg-neutral-content text-neutral w-8 rounded-full">
+                                                        <div class="bg-neutral-content text-neutral w-9 rounded-full">
                                                             {if let Some(avatar_image_url) = &user
                                                                 .avatar_image_thumbnail_url
                                                             {
@@ -58,7 +58,9 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                                     },
                                                                 )
                                                             } else {
-                                                                Either::Right(view! { <span>{user.initials}</span> })
+                                                                Either::Right(
+                                                                    view! { <span class="text-lg">{user.initials}</span> },
+                                                                )
                                                             }}
                                                         </div>
                                                     </div>
@@ -69,11 +71,19 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                 <DropdownContent class="mt-6">
                                                     <ul>
                                                         <li>
-                                                            <A href=profile_href>"Profile"</A>
+                                                            <A href=profile_href>
+                                                                <lucide::UserRound />
+
+                                                                "Profile"
+                                                            </A>
                                                         </li>
 
                                                         <li>
-                                                            <A href="/settings">"Settings"</A>
+                                                            <A href="/settings">
+                                                                <lucide::Settings />
+
+                                                                "Settings"
+                                                            </A>
                                                         </li>
 
                                                         <li>
@@ -84,6 +94,8 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                                     open_logout_dialog.set(true);
                                                                 }
                                                             >
+                                                                <lucide::LogOut />
+
                                                                 "Logout"
                                                             </button>
                                                         </li>
@@ -114,11 +126,19 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                 <DropdownContent class="mt-6">
                                                     <ul>
                                                         <li>
-                                                            <A href="/login">"Login"</A>
+                                                            <A href="/login">
+                                                                <lucide::LogIn />
+
+                                                                "Login"
+                                                            </A>
                                                         </li>
 
                                                         <li>
-                                                            <A href="/register">"Register"</A>
+                                                            <A href="/register">
+                                                                <lucide::UserRoundPlus />
+
+                                                                "Register"
+                                                            </A>
                                                         </li>
                                                     </ul>
                                                 </DropdownContent>

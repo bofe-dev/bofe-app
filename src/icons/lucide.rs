@@ -484,6 +484,27 @@ pub fn LogIn() -> impl IntoView {
 }
 
 #[component]
+pub fn LogOut() -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        </svg>
+    }
+}
+
+#[component]
 pub fn PanelLeftClose(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <svg
@@ -543,6 +564,26 @@ pub fn Send() -> impl IntoView {
         >
             <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
             <path d="m21.854 2.147-10.94 10.939" />
+        </svg>
+    }
+}
+
+#[component]
+pub fn Settings() -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+            <circle cx="12" cy="12" r="3" />
         </svg>
     }
 }
@@ -760,6 +801,27 @@ pub fn ShoppingCart() -> impl IntoView {
 }
 
 #[component]
+pub fn UserRound(#[prop(optional)] class: &'static str) -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class=class
+        >
+            <circle cx="12" cy="8" r="5" />
+            <path d="M20 21a8 8 0 0 0-16 0" />
+        </svg>
+    }
+}
+
+#[component]
 pub fn UserRoundKey() -> impl IntoView {
     view! {
         <svg
@@ -783,7 +845,7 @@ pub fn UserRoundKey() -> impl IntoView {
 }
 
 #[component]
-pub fn UserRound(#[prop(optional)] class: &'static str) -> impl IntoView {
+pub fn UserRoundPlus() -> impl IntoView {
     view! {
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -795,10 +857,11 @@ pub fn UserRound(#[prop(optional)] class: &'static str) -> impl IntoView {
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class=class
         >
-            <circle cx="12" cy="8" r="5" />
-            <path d="M20 21a8 8 0 0 0-16 0" />
+            <path d="M2 21a8 8 0 0 1 13.292-6" />
+            <circle cx="10" cy="8" r="5" />
+            <path d="M19 16v6" />
+            <path d="M22 19h-6" />
         </svg>
     }
 }
