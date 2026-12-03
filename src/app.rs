@@ -89,7 +89,7 @@ pub fn App() -> impl IntoView {
 
         <ToastProvider>
             <Router>
-                <main class="m-safe">
+                <main class="mx-safe mb-safe">
                     <Routes fallback=NotFoundPage>
                         <ParentRoute path=StaticSegment("") view=FileManagerPage>
                             <Route path=StaticSegment("") view=HomePage />

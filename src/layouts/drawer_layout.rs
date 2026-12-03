@@ -26,9 +26,9 @@ pub fn DrawerLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> im
                             >
                                 {move || {
                                     if *open_drawer.read() {
-                                        Either::Left(view! { <lucide::PanelLeftClose class="size-6" /> })
+                                        Either::Left(view! { <lucide::PanelLeftClose class="size-8" /> })
                                     } else {
-                                        Either::Right(view! { <lucide::PanelLeftOpen class="size-6" /> })
+                                        Either::Right(view! { <lucide::PanelLeftOpen class="size-8" /> })
                                     }
                                 }}
                             </button>
@@ -43,7 +43,7 @@ pub fn DrawerLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> im
 
                 <div class="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
                     <button
-                        class="is-drawer-close:tooltip is-drawer-close:tooltip-right m-4"
+                        class="is-drawer-close:tooltip is-drawer-close:tooltip-right my-4 mx-3"
                         data-tip="Toggle drawer"
                         on:click=move |event| {
                             event.prevent_default();
@@ -52,9 +52,9 @@ pub fn DrawerLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> im
                     >
                         {move || {
                             if *open_drawer.read() {
-                                Either::Left(view! { <lucide::PanelLeftClose class="my-1.5 size-6" /> })
+                                Either::Left(view! { <lucide::PanelLeftClose class="size-8" /> })
                             } else {
-                                Either::Right(view! { <lucide::PanelLeftOpen class="my-1.5 size-6" /> })
+                                Either::Right(view! { <lucide::PanelLeftOpen class="size-8" /> })
                             }
                         }}
                     </button>
