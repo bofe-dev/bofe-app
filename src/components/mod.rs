@@ -9,9 +9,9 @@ mod file_node_viewer;
 mod file_nodes_grid;
 mod form_field;
 mod form_provider;
-mod otp_field;
 mod modal;
 mod move_file_node_bar;
+mod otp_field;
 mod password_field;
 mod select_field;
 mod storage_bar;
@@ -43,12 +43,12 @@ pub use form_field::FormField;
 pub use form_provider::FormProvider;
 pub use modal::{ConfirmationModal, Modal};
 pub use move_file_node_bar::MoveFileNodeBar;
+pub use otp_field::OtpField;
 pub use password_field::PasswordField;
 pub use select_field::SelectField;
 pub use storage_bar::StorageBar;
 pub use text_field::{TextField, TextFieldEvent};
 pub use toast_provider::ToastProvider;
-pub use otp_field::OtpField;
 pub use trash_confirmation_modal::TrashConfirmationModal;
 
 #[component]
