@@ -10,6 +10,10 @@ on:
 permissions:
     contents: write
 
+env:
+    API_BASE_URL: "https://api.bofe.app/"
+    APP_BASE_URL: "https://bofe.app/"
+
 jobs:
     build_web:
         environment:

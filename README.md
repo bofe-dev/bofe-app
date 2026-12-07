@@ -75,17 +75,16 @@
 
 ## Environment variables
 
-| Name                     | Type   | Default               |
-| ------------------------ | ------ | --------------------- |
-| API_BASE_URL             | String | https://api.bofe.app/ |
-| APP_BASE_URL             | String | https://bofe.app/     |
-| APP_ID                   | String |                       |
-| APP_JWE_SECRET           | String |                       |
-| APP_JWT_SECRET           | String |                       |
-| APP_ID                   | String |                       |
-| CONFIRMATION_CODE_LENGTH | Number | 6                     |
-| MAX_FILE_SIZE_BYTES      | Number | 104857600             |
-| WEBSOCKET_URL            | String | wss://api.bofe.app/   |
+| Name                     | Type   | Default                |
+| ------------------------ | ------ | ---------------------- |
+| API_BASE_URL             | String | http://127.0.0.1:8000/ |
+| APP_BASE_URL             | String | http://127.0.0.1:8080/ |
+| APP_ID                   | String |                        |
+| APP_JWE_SECRET           | String |                        |
+| APP_JWT_SECRET           | String |                        |
+| APP_ID                   | String |                        |
+| CONFIRMATION_CODE_LENGTH | Number | 6                      |
+| MAX_FILE_SIZE_BYTES      | Number | 104857600              |
 
 ## License
 
