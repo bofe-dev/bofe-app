@@ -2,7 +2,8 @@ use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
 use leptos_meta::Title;
 
-use crate::components::{FormProvider, H1, H2, Modal, TextField};
+use crate::components::{FormProvider, H1, H2, Modal, OtpField, TextField};
+use crate::constants::CONFIRMATION_CODE_LENGTH;
 use crate::graphql::mutations::{ConfirmPasswordResetMutation, SendPasswordResetConfirmationMutation};
 use crate::graphql::send_graphql_request;
 use crate::graphql::variables::{
@@ -107,7 +108,7 @@ fn PasswordResetConfirmationModal(is_open: RwSignal<bool>, confirmation_id: RwSi
             }>
                 <input type="hidden" name="id" value=confirmation_id />
 
-                <TextField id="code" label="Code" required=true />
+                <OtpField id="code" label="Code" max_length=*CONFIRMATION_CODE_LENGTH required=true />
             </FormProvider>
         </Modal>
     }

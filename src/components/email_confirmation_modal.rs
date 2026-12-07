@@ -1,12 +1,14 @@
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
 
+use crate::components::OtpField;
+use crate::constants::CONFIRMATION_CODE_LENGTH;
 use crate::graphql::mutations::{ConfirmEmailMutation, SendEmailConfirmationMutation};
 use crate::graphql::send_graphql_request;
 use crate::graphql::variables::{ConfirmEmailMutationVariables, ConfirmationParams};
 use crate::hooks::{use_graphql_action, use_toast_context, use_user_context};
 
-use super::{FormProvider, H2, Modal, TextField};
+use super::{FormProvider, H2, Modal};
 
 #[component]
 pub fn EmailConfirmationModal() -> impl IntoView {
@@ -80,7 +82,7 @@ pub fn EmailConfirmationModal() -> impl IntoView {
             }>
                 <input type="hidden" name="id" value=confirmation_id />
 
-                <TextField id="code" label="Code" required=true />
+                <OtpField id="code" label="Code" max_length=*CONFIRMATION_CODE_LENGTH required=true />
             </FormProvider>
         </Modal>
     }
