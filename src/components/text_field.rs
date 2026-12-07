@@ -14,7 +14,7 @@ pub fn TextField(
     id: &'static str,
     label: &'static str,
     #[prop(default = InputType::Text, into)] input_type: InputType,
-    #[prop(default = 255)] max_length: usize,
+    #[prop(default = 255)] max_length: u8,
     #[prop(into, optional)] max: Option<String>,
     #[prop(default = false)] required: bool,
     #[prop(into, optional)] on_input: Option<Callback<TextFieldEvent>>,
