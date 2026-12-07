@@ -29,7 +29,7 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
     token.parse().expect("Could not parse app token")
 });
 pub static APP_BASE_URL: LazyLock<Url> = LazyLock::new(|| {
-    Url::parse(option_env!("APP_BASE_URL").unwrap_or_else(|| "https://bofe.app/")).expect("Could not get APP_URL")
+    Url::parse(option_env!("APP_BASE_URL").unwrap_or_else(|| "http://127.0.0.1:8080/")).expect("Could not get APP_URL")
 });
 
 static REQUEST_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
