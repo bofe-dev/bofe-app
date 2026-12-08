@@ -4,10 +4,11 @@
     "version": "0.0.0-alpha.33",
     "identifier": "app.bofe",
     "build": {
-        "beforeDevCommand": "trunk serve --no-default-features -v --features \"csr\"",
-        "beforeBuildCommand": "trunk build --no-default-features -v --features \"csr\"",
+        "beforeDevCommand": "trunk serve --no-default-features --features \"csr\"",
+        "beforeBuildCommand": "trunk build --no-default-features --features \"csr\" --release",
         "devUrl": "http://localhost:8080",
-        "frontendDist": "../dist"
+        "frontendDist": "../dist",
+        "removeUnusedCommands": true
     },
     "app": {
         "withGlobalTauri": true,

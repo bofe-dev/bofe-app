@@ -1,5 +1,5 @@
 name: Setup Leptos
-description: Setup Leptos environment
+description: Setup Leptos
 
 runs:
     using: composite
@@ -10,8 +10,8 @@ runs:
                   ~/.cargo/
                   ~/.rustup/
                   target/
-              key: ${{ runner.os }}-cargo-{{ hashFiles('**/Cargo.lock') }}
-        - uses: cargo-bins/cargo-binstall@main
+              key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        - uses: cargo-bins/cargo-binstall@v1.29.0
         - name: Install Cargo Leptos
           shell: bash
           run: cargo binstall -y cargo-leptos@0.3.12
