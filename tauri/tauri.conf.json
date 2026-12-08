@@ -30,5 +30,19 @@
             "debugApplicationIdSuffix": ".debug"
         },
         "targets": "all"
+    },
+    "plugins": {
+        "deep-link": {
+            "mobile": [
+                {
+                    "scheme": [
+                        "http",
+                        "https"
+                    ],
+                    "host": "bofe.app",
+                    "appLink": true
+                }
+            ]
+        }
     }
 }
