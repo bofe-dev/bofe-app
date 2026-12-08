@@ -7,8 +7,9 @@ on:
 
     workflow_dispatch:
 
-permissions:
-    contents: write
+concurrency:
+    group: cd-production
+    cancel-in-progress: false
 
 env:
     API_BASE_URL: "https://api.bofe.app/"
@@ -26,8 +27,8 @@ jobs:
             - run: cargo leptos build --release
               env:
                   APP_ID: ${{ secrets.APP_ID }}
-                  APP_JWE_SECRET: ${{ secrets. APP_JWE_SECRET }}
-                  APP_JWT_SECRET: ${{ secrets. APP_JWT_SECRET }}
+                  APP_JWE_SECRET: ${{ secrets.APP_JWE_SECRET }}
+                  APP_JWT_SECRET: ${{ secrets.APP_JWT_SECRET }}
             - run: |
                   mv ./target/release/bofe-app ./target/
                   mv ./target/release/hash.txt ./target/
@@ -42,14 +43,56 @@ jobs:
                   overwrite: true
                   include-hidden-files: true
 
-    release:
+    build_android:
+        environment:
+            name: production-android
         runs-on: ubuntu-26.04
         steps:
             - uses: actions/checkout@v7
-            - uses: softprops/action-gh-release@v3
+            - uses: ./.github/actions/setup-tauri-full
+            - uses: actions/setup-java@v6
               with:
-                  generate_release_notes: true
-                  prerelease: ${{ contains(github.ref_name, '-alpha') }}
+                  distribution: temurin
+                  java-version: 25
+            - uses: android-actions/setup-android@v4
+              with:
+                  packages: platform-tools ndk;30.0.16248370 build-tools;37.0.0
+            - name: Initialize Android target and generate icons
+              run: |
+                  export NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
+                  rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+                  cargo tauri android init --ci
+                  cargo tauri icon ./tauri/icon-manifest.json
+            - name: Decode keystore file
+              run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > ./tauri/gen/android/app/keystore.jks
+            - name: Insert signingConfig into build.gradle.kts
+              run: |
+                  echo 'signingConfig = signingConfigs.create("release") {' > ./signing_config
+                  echo 'storeFile = file("keystore.jks")' >> ./signing_config
+                  echo 'storePassword = "${{ secrets.KEYSTORE_PASSWORD }}"' >> ./signing_config
+                  echo 'keyAlias = "${{ secrets.KEY_ALIAS }}"' >> ./signing_config
+                  echo 'keyPassword = "${{ secrets.KEY_PASSWORD }}"' >> ./signing_config
+                  echo '}' >> ./signing_config
+                  sed -i '/getByName("release") {/r signing_config' ./tauri/gen/android/app/build.gradle.kts
+            - run: cargo tauri android build --ci
+              env:
+                  APP_ID: ${{ secrets.APP_ID }}
+                  APP_JWE_SECRET: ${{ secrets.APP_JWE_SECRET }}
+                  APP_JWT_SECRET: ${{ secrets.APP_JWT_SECRET }}
+            - name: Rename and move outputs
+              run: |
+                  mkdir ./artifact
+                  mv ./tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk \
+                  ./artifact/bofe-app-${{ github.ref_name }}.apk
+                  mv ./tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab \
+                  ./artifact/bofe-app-${{ github.ref_name }}.aab
+                  mv ./tauri/gen/android/app/build/outputs/mapping/universalRelease/mapping.txt ./artifact/
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: bofe_app_android_build
+                  path: ./artifact
+                  retention-days: 1
+                  overwrite: true
 
     deploy_web:
         needs: build_web
@@ -65,3 +108,41 @@ jobs:
                   path: artifact/
             - name: Run deploy script
               run: ${{ secrets.DEPLOY_SCRIPT }}
+
+    publish_android_aab:
+        needs: build_android
+        environment:
+            name: production-android
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/download-artifact@v8
+              with:
+                  name: bofe_app_android_build
+                  path: artifact/
+            - uses: r0adkll/upload-google-play@v1
+              with:
+                  serviceAccountJsonPlainText: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+                  packageName: app.bofe
+                  releaseFiles: artifact/bofe-app-${{ github.ref_name }}.aab
+                  mappingFile: artifact/mapping.txt
+                  status: ${{ vars.GOOGLE_PLAY_STATUS || 'draft' }}
+                  tracks: ${{ vars.GOOGLE_PLAY_TRACKS || 'internal' }}
+                  releaseName: ${{ github.ref_name }}
+
+    release:
+        needs: [build_web, build_android]
+        permissions:
+            contents: write
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/download-artifact@v8
+              with:
+                  name: bofe_app_android_build
+                  path: artifact/
+            - uses: softprops/action-gh-release@v3
+              with:
+                  files: artifact/bofe-app-${{ github.ref_name }}.apk
+                  generate_release_notes: true
+                  prerelease: ${{ contains(github.ref_name, '-alpha') }}
