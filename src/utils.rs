@@ -4,6 +4,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use cynic::MutationBuilder;
+use jwt_simple::algorithms::A256KWKey;
 use jwt_simple::prelude::{Claims, HS256Key, MACLike};
 use leptos::server_fn::ServerFnError;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
@@ -16,13 +17,13 @@ use crate::graphql::mutations::CreateSessionMutation;
 use crate::graphql::variables::{CreateSessionMutationVariables, SessionParams};
 use crate::web_storage::{get_session, set_session};
 
+const APP_ID: &str = env!("APP_ID");
 static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
-    let id = env!("APP_ID");
     let jwt_secret_base64 = env!("APP_JWT_SECRET");
     let jwt_secret = STANDARD
         .decode(jwt_secret_base64)
         .expect("Could not decode APP_JWT_SECRET");
-    let jwt_key = HS256Key::from_bytes(&jwt_secret).with_key_id(id);
+    let jwt_key = HS256Key::from_bytes(&jwt_secret).with_key_id(APP_ID);
     let jwt_claims = Claims::create(jwt_simple::prelude::Duration::from_days(1));
     let token = jwt_key.authenticate(jwt_claims).expect("Could not create app token");
 
@@ -30,6 +31,16 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
 });
 pub static APP_BASE_URL: LazyLock<Url> = LazyLock::new(|| {
     Url::parse(option_env!("APP_BASE_URL").unwrap_or_else(|| "http://127.0.0.1:8080/")).expect("Could not get APP_URL")
+});
+static JWE_KEY: LazyLock<A256KWKey> = LazyLock::new(|| {
+    let jwe_secret_base64 = env!("APP_JWE_SECRET");
+    let jwe_secret = STANDARD
+        .decode(jwe_secret_base64)
+        .expect("Could not decode APP_JWE_SECRET");
+
+    A256KWKey::from_bytes(&jwe_secret)
+        .expect("Could not get JWE key")
+        .with_key_id(APP_ID)
 });
 
 static REQUEST_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
@@ -52,6 +63,28 @@ impl<T, E> OrRequestError<T> for Result<T, E> {
     }
 }
 
+pub trait UrlExt {
+    fn with_app_token(&self) -> Self;
+}
+
+impl UrlExt for Url {
+    fn with_app_token(&self) -> Self {
+        let mut url = self.clone();
+
+        let custom_claims = if let Ok(session) = get_session() {
+            serde_json::json!({"session_token": &session.token})
+        } else {
+            serde_json::json!({})
+        };
+
+        let claims = Claims::with_custom_claims(custom_claims, jwt_simple::prelude::Duration::from_mins(1));
+        let app_token = JWE_KEY.encrypt(claims).expect("Could not get JWE token");
+
+        url.set_query(Some(&format!("app_token={app_token}")));
+
+        url
+    }
+}
 pub async fn attempt_to_create_session(params: SessionParams) -> GraphQLResult<CreateSessionMutation> {
     let variables = CreateSessionMutationVariables { params };
     let mutation = CreateSessionMutation::build(variables);

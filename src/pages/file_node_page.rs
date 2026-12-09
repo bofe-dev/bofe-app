@@ -12,7 +12,7 @@ use crate::graphql::enums::BlobFileType;
 use crate::graphql::queries::{FileNodeQuery, FileNodesQuery};
 use crate::graphql::variables::{FileNodeVariables, FileNodesVariables};
 use crate::hooks::{use_file_manager_context, use_graphql_local_resource};
-use crate::utils::OrRequestError;
+use crate::utils::{OrRequestError, UrlExt};
 
 #[derive(Params, PartialEq)]
 struct FileNodeParams {
@@ -169,6 +169,7 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                         },
                                     )
                                 } else {
+                                    let file_node_url = file_node_url.unwrap();
                                     Either::Right(
                                         view! {
                                             <div class="mt-4">
@@ -178,7 +179,7 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                                             view! {
                                                                 <embed
                                                                     class="file-viewer-embed"
-                                                                    src=file_node_url.as_ref().unwrap().to_string()
+                                                                    src=file_node_url.with_app_token().to_string()
                                                                     type=file_node_file_type.unwrap().to_string()
                                                                 />
                                                             },
@@ -205,7 +206,7 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                                             view! {
                                                                 <video
                                                                     class="file-viewer-media"
-                                                                    src=file_node_url.as_ref().unwrap().to_string()
+                                                                    src=file_node_url.with_app_token().to_string()
                                                                     controls=true
                                                                 />
                                                             },
