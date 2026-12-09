@@ -70,7 +70,7 @@
 | Linux    | ❌     |
 | Windows  | ❌     |
 | MacOS    | ❌     |
-| Android  | ❌     |
+| Android  | ⌛     |
 | iOS      | ❌     |
 
 ## Environment variables
