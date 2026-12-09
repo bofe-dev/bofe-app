@@ -19,25 +19,27 @@ fn ToastAlert(alert_type: AlertType, children: Children, #[prop(into)] on_close:
 
     Effect::new(move || {
         spawn_local(async move {
-            sleep(50000).await;
+            sleep(5000).await;
             close().await;
         });
     });
 
     view! {
         <Alert alert_type=alert_type class="transition-all duration-250" class:opacity-1=is_hidden>
-            <span>{children()}</span>
+            <div class="flex items-center justify-between gap-4">
+                <span>{children()}</span>
 
-            <button
-                class="btn btn-sm btn-circle btn-ghost ml-4"
-                on:click=move |_| {
-                    spawn_local(async move {
-                        close().await;
-                    });
-                }
-            >
-                "✕"
-            </button>
+                <button
+                    class="btn btn-sm btn-circle btn-ghost"
+                    on:click=move |_| {
+                        spawn_local(async move {
+                            close().await;
+                        });
+                    }
+                >
+                    "✕"
+                </button>
+            </div>
         </Alert>
     }
 }

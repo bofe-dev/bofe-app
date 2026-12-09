@@ -80,28 +80,27 @@ pub fn MoveFileNodeBar() -> impl IntoView {
                         .clone()
                         .map(|file_node| {
                             view! {
-                                <div
-                                    class="alert fixed bottom-4 left-1/2 z-1000 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 shadow-lg"
-                                    role="alert"
-                                >
-                                    <lucide::Folder />
+                                <div class="move-file-node-bar" role="alert">
+                                    <div class="flex grow items-center gap-4 min-w-0">
+                                        <lucide::Folder />
 
-                                    <span>
-                                        {move || {
-                                            if !file_manager_context.destination_is_valid.get() {
-                                                format!("Navigate to a folder to move {}", file_node.name)
-                                            } else {
-                                                let destination = file_manager_context
-                                                    .destination_folder
-                                                    .get()
-                                                    .map(|folder| folder.name)
-                                                    .unwrap_or_else(|| "Home".to_owned());
-                                                format!("Move {} to {destination}?", file_node.name)
-                                            }
-                                        }}
-                                    </span>
+                                        <span class="flex-1 min-w-0 truncate">
+                                            {move || {
+                                                if !file_manager_context.destination_is_valid.get() {
+                                                    format!("Navigate to a folder to move {}", file_node.name)
+                                                } else {
+                                                    let destination = file_manager_context
+                                                        .destination_folder
+                                                        .get()
+                                                        .map(|folder| folder.name)
+                                                        .unwrap_or_else(|| "Home".to_owned());
+                                                    format!("Move {} to {destination}?", file_node.name)
+                                                }
+                                            }}
+                                        </span>
+                                    </div>
 
-                                    <div class="flex gap-2">
+                                    <div class="flex gap-2 ml-auto">
                                         <button
                                             class="btn btn-sm"
                                             on:click=move |_| {
