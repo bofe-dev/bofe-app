@@ -12,7 +12,7 @@ use crate::graphql::queries::{UserByUsernameFileNodeQuery, UserByUsernameFileNod
 use crate::graphql::variables::{UserByUsernameFileNodeVariables, UserByUsernameFileNodesVariables};
 use crate::hooks::{use_graphql_local_resource, use_graphql_resource};
 use crate::layouts::CommonLayout;
-use crate::utils::OrRequestError;
+use crate::utils::{OrRequestError, UrlExt};
 
 #[derive(Params, PartialEq)]
 struct UserFileNodeParams {
@@ -112,6 +112,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                 {if file_node.is_folder {
                                     Either::Left(view! { <UserFileNodes user=user parent_id=id /> })
                                 } else {
+                                    let file_node_url = file_node_url.unwrap();
                                     Either::Right(
                                         view! {
                                             <div class="mt-4">
@@ -121,7 +122,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                                             view! {
                                                                 <embed
                                                                     class="file-viewer-embed"
-                                                                    src=file_node_url.as_ref().unwrap().to_string()
+                                                                    src=file_node_url.with_app_token().to_string()
                                                                     type=file_node_file_type.unwrap().to_string()
                                                                 />
                                                             },
@@ -148,7 +149,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                                             view! {
                                                                 <video
                                                                     class="file-viewer-media"
-                                                                    src=file_node_url.as_ref().unwrap().to_string()
+                                                                    src=file_node_url.with_app_token().to_string()
                                                                     controls=true
                                                                 />
                                                             },
