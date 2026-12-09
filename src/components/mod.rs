@@ -66,7 +66,7 @@ pub fn Alert(
                 AlertType::Warning => EitherOf4::D(lucide::CircleAlert),
             }}
 
-            <div>{children()}</div>
+            <div class="w-full">{children()}</div>
         </div>
     }
 }

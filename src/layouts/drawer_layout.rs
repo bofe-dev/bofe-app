@@ -41,7 +41,7 @@ pub fn DrawerLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> im
             <div class="drawer-side is-drawer-close:overflow-visible">
                 <div class="drawer-overlay" on:click=move |_| open_drawer.set(false) />
 
-                <div class="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
+                <div class="drawer-items">
                     <button
                         class="is-drawer-close:tooltip is-drawer-close:tooltip-right my-4 mx-3"
                         data-tip="Toggle drawer"
