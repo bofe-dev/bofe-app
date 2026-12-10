@@ -29,6 +29,7 @@ pub fn RegisterPage() -> impl IntoView {
             <FormProvider on_action=move |form_context, params: UserParams| {
                 let navigate = navigate.clone();
                 let toast_context = toast_context.clone();
+                let user_context = user_context.clone();
                 async move {
                     let variables = CreateUserMutationVariables {
                         params: params.clone(),
@@ -42,7 +43,8 @@ pub fn RegisterPage() -> impl IntoView {
                                     password: params.password,
                                 })
                                 .await;
-                            user_context.resource.refetch();
+                            user_context.clear();
+                            user_context.refetch();
                             toast_context.success("User created successfully");
                             navigate("/", Default::default());
                         }

@@ -39,13 +39,17 @@ pub fn EditProfilePage() -> impl IntoView {
                     .get()
                     .and_then(|result| result.ok())
                     .map(|profile| {
+
                         view! {
                             <section class="my-4">
                                 <EditInformation
                                     profile=profile.clone()
-                                    on_success=move |_| {
-                                        user_context.resource.refetch();
-                                        profile_resource.refetch();
+                                    on_success={
+                                        let user_context = user_context.clone();
+                                        move |_| {
+                                            user_context.refetch();
+                                            profile_resource.refetch();
+                                        }
                                     }
                                 />
                             </section>
@@ -53,9 +57,12 @@ pub fn EditProfilePage() -> impl IntoView {
                             <section class="my-4">
                                 <EditAvatarImage
                                     profile=profile
-                                    on_success=move |_| {
-                                        user_context.resource.refetch();
-                                        profile_resource.refetch();
+                                    on_success={
+                                        let user_context = user_context.clone();
+                                        move |_| {
+                                            user_context.refetch();
+                                            profile_resource.refetch();
+                                        }
                                     }
                                 />
                             </section>

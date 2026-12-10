@@ -58,8 +58,10 @@ pub fn EmailConfirmationModal() -> impl IntoView {
 
             <FormProvider on_action={
                 let toast_context = toast_context.clone();
+                let user_context = user_context.clone();
                 move |form_context, params: ConfirmationParams| {
                     let toast_context = toast_context.clone();
+                    let user_context = user_context.clone();
                     async move {
                         let variables = ConfirmEmailMutationVariables {
                             params,
@@ -68,7 +70,7 @@ pub fn EmailConfirmationModal() -> impl IntoView {
                         let result = send_graphql_request(mutation).await;
                         match result {
                             Ok(GraphQlResponse { data: Some(ConfirmEmailMutation { confirm_email: _ }), .. }) => {
-                                user_context.resource.refetch();
+                                user_context.refetch();
                                 is_open.set(false);
                                 toast_context.success("Email confirmed successfully");
                             }

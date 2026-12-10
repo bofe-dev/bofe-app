@@ -172,7 +172,8 @@ fn LogoutConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView {
             on_accept=move |_| {
                 logout_action.dispatch(());
                 clear_session();
-                user_context.resource.refetch();
+                user_context.clear();
+                user_context.refetch();
                 toast_context.info("Session finished");
                 navigate("/login", Default::default());
             }

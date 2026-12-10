@@ -44,20 +44,8 @@ pub fn App() -> impl IntoView {
 
     let user_context = provide_user_context();
 
-    let app_loaded = RwSignal::new(false);
-    let hide_splash = Memo::new({
-        let user_context = user_context.clone();
-        move |_| *app_loaded.read() && !user_context.is_pending()
-    });
-
     let refresh_session_action = use_graphql_action(RefreshSessionMutation::build);
     let refresh_session_action_value = refresh_session_action.value();
-
-    Effect::new(move |_| {
-        if user_context.resource.read().is_some() {
-            app_loaded.set(true);
-        }
-    });
 
     Effect::new(move |_| {
         let Ok(session) = get_session() else {
@@ -127,7 +115,7 @@ pub fn App() -> impl IntoView {
             <EmailConfirmationModal />
         </ToastProvider>
 
-        <div id="splash" class="splash" class:splash-hidden=hide_splash>
+        <div id="splash" class="splash" class:splash-hidden=move || user_context.is_ready()>
             <figure>
                 <div class="splash-pulse"></div>
 
