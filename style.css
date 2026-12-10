@@ -62,7 +62,7 @@
 }
 
 @utility drawer-items {
-    @apply flex min-h-full flex-col items-start bg-base-200 pt-safe is-drawer-close:w-14 is-drawer-open:w-64;
+    @apply flex min-h-full flex-col items-start bg-base-200 py-safe is-drawer-close:w-14 is-drawer-open:w-64;
 }
 
 @utility dropdown {
@@ -238,6 +238,10 @@
     @variant focus {
         outline: none;
     }
+}
+
+@utility toast {
+    @apply bottom-safe-offset-4 z-1000;
 }
 
 @utility validator-hint {
