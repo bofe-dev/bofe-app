@@ -1,5 +1,6 @@
 mod breadcrumbs;
 mod country_field;
+mod deep_link_handler;
 mod dropdown;
 mod edit_file_node_modal;
 mod email_confirmation_modal;
@@ -32,6 +33,7 @@ use crate::{constants::VISIBILITY_LABELS, enums::AlertType};
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
 pub use country_field::CountryField;
+pub use deep_link_handler::DeepLinkHandler;
 pub use dropdown::{Dropdown, DropdownContent, DropdownTrigger};
 pub use edit_file_node_modal::EditFileNodeModal;
 pub use email_confirmation_modal::EmailConfirmationModal;
