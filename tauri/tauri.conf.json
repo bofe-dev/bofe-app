@@ -4,8 +4,8 @@
     "version": "0.0.0-alpha.34",
     "identifier": "app.bofe",
     "build": {
-        "beforeDevCommand": "trunk serve --no-default-features --features \"csr\"",
-        "beforeBuildCommand": "trunk build --no-default-features --features \"csr\" --release",
+        "beforeDevCommand": "trunk serve --no-default-features --features \"tauri\"",
+        "beforeBuildCommand": "trunk build --no-default-features --features \"tauri\" --release",
         "devUrl": "http://localhost:8080",
         "frontendDist": "../dist",
         "removeUnusedCommands": true

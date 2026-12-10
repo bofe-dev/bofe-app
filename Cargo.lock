@@ -440,6 +440,7 @@ dependencies = [
  "cynic-codegen",
  "gloo-storage",
  "gloo-timers",
+ "js-sys",
  "jwt-simple",
  "leptos",
  "leptos-use-clipboard",

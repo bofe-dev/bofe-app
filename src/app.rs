@@ -5,7 +5,7 @@ use leptos_meta::{MetaTags, Title, provide_meta_context};
 use leptos_router::components::{ParentRoute, Route, Router, Routes};
 use leptos_router::{StaticSegment, path};
 
-use crate::components::{EmailConfirmationModal, ToastProvider};
+use crate::components::{DeepLinkHandler, EmailConfirmationModal, ToastProvider};
 use crate::graphql::mutations::RefreshSessionMutation;
 use crate::hooks::{provide_loader_context, provide_user_context, use_graphql_action};
 use crate::icons::BofeIcon;
@@ -77,6 +77,8 @@ pub fn App() -> impl IntoView {
 
         <ToastProvider>
             <Router>
+                <DeepLinkHandler />
+
                 <main class="mx-safe mb-safe">
                     <Routes fallback=NotFoundPage>
                         <ParentRoute path=StaticSegment("") view=FileManagerPage>
