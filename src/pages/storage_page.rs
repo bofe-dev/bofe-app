@@ -32,11 +32,14 @@ pub fn StoragePage() -> impl IntoView {
     let user_context = use_user_context();
     let file_manager_context = use_file_manager_context();
 
-    Effect::new(move || {
-        user_context.resource.refetch();
-        file_manager_context.moving_file_node.set(None);
-        file_manager_context.destination_folder.set(None);
-        file_manager_context.destination_is_valid.set(false);
+    Effect::new({
+        let user_context = user_context.clone();
+        move || {
+            user_context.refetch();
+            file_manager_context.moving_file_node.set(None);
+            file_manager_context.destination_folder.set(None);
+            file_manager_context.destination_is_valid.set(false);
+        }
     });
 
     view! {
@@ -301,7 +304,7 @@ fn UpdateSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) -
         match result {
             Ok(GraphQlResponse { data: Some(_), .. }) => {
                 is_open.set(false);
-                user_context.resource.refetch();
+                user_context.refetch();
                 toast_context.success("Subscription updated successfully");
             }
             Ok(GraphQlResponse {
@@ -412,7 +415,7 @@ fn RestoreSubscriptionConfirmationModal(is_open: RwSignal<bool>) -> impl IntoVie
 
         match result {
             Ok(GraphQlResponse { data: Some(_), .. }) => {
-                user_context.resource.refetch();
+                user_context.refetch();
                 toast_context.success("Subscription restored successfully");
             }
             Ok(GraphQlResponse {
@@ -447,25 +450,28 @@ fn CancelSubscriptionConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView
     let cancel_action = use_graphql_action(CancelPolarSubscriptionMutation::build);
     let cancel_action_value = cancel_action.value();
 
-    Effect::new(move || {
-        let Some(ref result) = *cancel_action_value.read() else {
-            return;
-        };
+    Effect::new({
+        let user_context = user_context.clone();
+        move || {
+            let Some(ref result) = *cancel_action_value.read() else {
+                return;
+            };
 
-        match result {
-            Ok(GraphQlResponse { data: Some(_), .. }) => {
-                user_context.resource.refetch();
-                toast_context.success("Subscription canceled successfully");
+            match result {
+                Ok(GraphQlResponse { data: Some(_), .. }) => {
+                    user_context.refetch();
+                    toast_context.success("Subscription canceled successfully");
+                }
+                Ok(GraphQlResponse {
+                    errors: Some(errors), ..
+                }) => {
+                    toast_context.error(errors.first().map_or_else(
+                        || "Failed to cancel subscription".to_owned(),
+                        |error| error.message.clone(),
+                    ));
+                }
+                _ => toast_context.error("Failed to cancel subscription"),
             }
-            Ok(GraphQlResponse {
-                errors: Some(errors), ..
-            }) => {
-                toast_context.error(errors.first().map_or_else(
-                    || "Failed to cancel subscription".to_owned(),
-                    |error| error.message.clone(),
-                ));
-            }
-            _ => toast_context.error("Failed to cancel subscription"),
         }
     });
 

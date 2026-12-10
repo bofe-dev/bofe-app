@@ -107,7 +107,7 @@ fn ChangeEmailPasswordModal(
                         let result = send_graphql_request(mutation).await;
                         match result {
                             Ok(GraphQlResponse { data: Some(_), .. }) => {
-                                user_context.resource.refetch();
+                                user_context.refetch();
                                 on_success.run(());
                                 is_open.set(false);
                                 toast_context.success("Email updated successfully");
