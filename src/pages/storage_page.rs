@@ -33,6 +33,7 @@ pub fn StoragePage() -> impl IntoView {
     let file_manager_context = use_file_manager_context();
 
     Effect::new(move || {
+        user_context.resource.refetch();
         file_manager_context.moving_file_node.set(None);
         file_manager_context.destination_folder.set(None);
         file_manager_context.destination_is_valid.set(false);

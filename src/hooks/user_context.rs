@@ -1,5 +1,8 @@
 use cynic::QueryBuilder;
 use leptos::prelude::*;
+use leptos_use_document_visibility::use_document_visibility;
+use leptos_use_interval_fn::{Pausable, use_interval_fn};
+use web_sys::VisibilityState;
 
 use crate::graphql::fragments::CurrentUserFragment;
 use crate::graphql::queries::CurrentUserQuery;
@@ -32,6 +35,32 @@ pub fn provide_user_context() -> UserContext {
 
             response.data.or_request_error()?.current_user.or_request_error()
         },
+    );
+
+    let Pausable { pause, resume, .. } = use_interval_fn(
+        move || {
+            resource.refetch();
+        },
+        300000,
+    );
+
+    let visibility = use_document_visibility();
+
+    Effect::watch(
+        move || *visibility.read(),
+        move |current, previous, _| {
+            if previous.is_none() {
+                return;
+            }
+
+            if current == &VisibilityState::Visible {
+                resource.refetch();
+                resume();
+            } else {
+                pause();
+            }
+        },
+        false,
     );
 
     let user_context = UserContext { resource, is_pending };

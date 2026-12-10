@@ -443,6 +443,8 @@ dependencies = [
  "jwt-simple",
  "leptos",
  "leptos-use-clipboard",
+ "leptos-use-document-visibility",
+ "leptos-use-interval-fn",
  "leptos_axum",
  "leptos_meta",
  "leptos_router",
@@ -3112,6 +3114,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "leptos-use-document-visibility"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f410d46acadc0ee4043cbf3397ada241af7ee28955966813e23de96b77b7a6ed"
+dependencies = [
+ "cfg-if",
+ "leptos",
+ "leptos-use-event-listener",
+ "web-sys",
+]
+
+[[package]]
 name = "leptos-use-element"
 version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3157,6 +3171,19 @@ dependencies = [
  "default-struct-builder",
  "leptos",
  "leptos-use-now",
+ "send_wrapper",
+ "sendwrap-fn",
+]
+
+[[package]]
+name = "leptos-use-interval-fn"
+version = "0.20.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "30da49a18b6db3eeb2ad3a7c0861599696d0a671a5b3d93e8f06a47a9f3e3e3e"
+dependencies = [
+ "default-struct-builder",
+ "leptos",
+ "leptos-use-filters",
  "send_wrapper",
  "sendwrap-fn",
 ]

@@ -38,6 +38,8 @@ leptos_axum = { version = "0.8.10", optional = true }
 leptos_meta = "0.8.7"
 leptos_router = "0.8.17"
 leptos-use-clipboard = "0.20.0"
+leptos-use-document-visibility = "0.20.0"
+leptos-use-interval-fn = "0.20.1"
 reqwest = { version = "0.13.5", features = ["json", "multipart"] }
 rust_iso3166 = "0.2.0"
 send_wrapper = { version = "0.6.0", features = ["futures"] }
@@ -61,6 +63,8 @@ ssr = [
     "leptos_meta/ssr",
     "leptos_router/ssr",
     "leptos-use-clipboard/ssr",
+    "leptos-use-document-visibility/ssr",
+    "leptos-use-interval-fn/ssr",
 ]
 csr = ["leptos/csr", "dep:console_error_panic_hook"]
 
