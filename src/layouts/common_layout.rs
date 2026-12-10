@@ -153,7 +153,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
             </div>
         </nav>
 
-        <main class="main">{children()}</main>
+        <main class="main pb-safe">{children()}</main>
 
         <LogoutConfirmationModal is_open=open_logout_dialog />
     }
