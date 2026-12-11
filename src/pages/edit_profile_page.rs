@@ -7,7 +7,7 @@ use strum::IntoEnumIterator;
 use web_sys::{File, FileList};
 
 use crate::components::{CountryField, FormProvider, H1, H2, InputFileHidden, SelectField, TextField};
-use crate::constants::ACCEPTED_IMAGE_TYPES;
+use crate::constants::RASTER_IMAGE_TYPES;
 use crate::enums::InputType;
 use crate::graphql::enums::LanguageCode;
 use crate::graphql::fragments::UserProfileFragment;
@@ -173,7 +173,7 @@ pub fn EditAvatarImage(profile: UserProfileFragment, #[prop(into)] on_success: C
             <div class="flex gap-3">
                 <label role="button" class="cursor-pointer">
                     <InputFileHidden
-                        accepted_types=ACCEPTED_IMAGE_TYPES
+                        accepted_types=RASTER_IMAGE_TYPES
                         disabled=upload_action.pending()
                         on_select=move |file_list: FileList| {
                             upload_action.dispatch(file_list.get(0));
@@ -206,7 +206,7 @@ pub fn EditAvatarImage(profile: UserProfileFragment, #[prop(into)] on_success: C
                 <div class="flex flex-col gap-2">
                     <label role="button" class="btn btn-primary" class:btn-disabled=upload_action.pending()>
                         <InputFileHidden
-                            accepted_types=ACCEPTED_IMAGE_TYPES
+                            accepted_types=RASTER_IMAGE_TYPES
                             disabled=upload_action.pending()
                             on_select=move |file_list: FileList| {
                                 upload_action.dispatch(file_list.get(0));

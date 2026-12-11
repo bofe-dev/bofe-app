@@ -113,7 +113,11 @@ where
                                 <div>
                                     {match file_type {
                                         BlobFileType::ApplicationPdf => EitherOf4::A(lucide::FileText),
-                                        BlobFileType::ImageGif
+                                        BlobFileType::ImageApng
+                                        | BlobFileType::ImageAvif
+                                        | BlobFileType::ImageBmp
+                                        | BlobFileType::ImageGif
+                                        | BlobFileType::ImageIco
                                         | BlobFileType::ImageJpeg
                                         | BlobFileType::ImagePng
                                         | BlobFileType::ImageSvgXml

@@ -128,7 +128,11 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                                             },
                                                         )
                                                     }
-                                                    BlobFileType::ImageGif
+                                                    BlobFileType::ImageApng
+                                                    | BlobFileType::ImageAvif
+                                                    | BlobFileType::ImageBmp
+                                                    | BlobFileType::ImageGif
+                                                    | BlobFileType::ImageIco
                                                     | BlobFileType::ImageJpeg
                                                     | BlobFileType::ImagePng
                                                     | BlobFileType::ImageSvgXml
