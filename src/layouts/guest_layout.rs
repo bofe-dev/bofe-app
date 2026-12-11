@@ -14,7 +14,7 @@ pub fn GuestLayout(children: Children) -> impl IntoView {
 
     Effect::new(move || {
         if !user_context.is_pending()
-            && let Some(Ok(_)) = *user_context.resource.read()
+            && let Some(Ok(Some(_))) = *user_context.resource.read()
         {
             toast_context.warning("You are already logged in");
             navigate("/", Default::default());
