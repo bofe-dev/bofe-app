@@ -19,6 +19,7 @@ jobs:
               run: |
                   cargo clippy --features ssr -- -D warnings
                   cargo clippy --features csr -- -D warnings
+                  cargo clippy --features tauri -- -D warnings
             - name: Check with cargo-fmt
               run: cargo fmt --all --check
             - name: Check with leptosfmt

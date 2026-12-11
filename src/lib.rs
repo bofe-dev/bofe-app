@@ -13,6 +13,9 @@ mod pages;
 mod utils;
 mod web_storage;
 
+#[cfg(feature = "tauri")]
+mod tauri_client;
+
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn hydrate() {

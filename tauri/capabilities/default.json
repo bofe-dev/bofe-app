@@ -1,14 +1,15 @@
 {
-    "$schema": "../gen/schemas/mobile-schema.json",
-    "identifier": "default",
-    "windows": [
-        "main"
-    ],
-    "platforms": [
-        "android"
-    ],
-    "permissions": [
-        "core:event:default",
-        "deep-link:default"
-    ]
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "windows": [
+    "main"
+  ],
+  "platforms": [
+    "android"
+  ],
+  "permissions": [
+    "core:event:default",
+    "deep-link:default",
+    "opener:default"
+  ]
 }
