@@ -34,7 +34,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                 <ul class="menu menu-horizontal">
                     <Transition>
                         {move || {
-                            if let Some(Ok(user)) = user_context.resource.get() {
+                            if let Some(Ok(Some(user))) = user_context.resource.get() {
                                 let at_username = format!("@{}", user.username);
                                 let profile_href = format!("/u/{}", user.username);
                                 Either::Left(

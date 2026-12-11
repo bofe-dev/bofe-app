@@ -12,7 +12,7 @@ use super::use_graphql_local_resource;
 
 #[derive(Clone)]
 pub struct UserContext {
-    pub resource: LocalResource<RequestResult<CurrentUserFragment>>,
+    pub resource: LocalResource<RequestResult<Option<CurrentUserFragment>>>,
     is_pending: ReadSignal<bool>,
 }
 
@@ -22,7 +22,10 @@ impl UserContext {
     }
 
     pub fn is_ready(&self) -> bool {
-        self.resource.read().is_some()
+        self.resource
+            .read()
+            .as_ref()
+            .is_some_and(|result| result.as_ref().is_ok())
     }
 
     pub fn is_pending(&self) -> bool {
@@ -45,7 +48,7 @@ pub fn provide_user_context() -> UserContext {
         move |response| {
             set_is_pending.set(false);
 
-            response.data.or_request_error()?.current_user.or_request_error()
+            Ok(response.data.or_request_error()?.current_user)
         },
     );
 

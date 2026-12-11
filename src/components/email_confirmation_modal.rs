@@ -17,8 +17,9 @@ pub fn EmailConfirmationModal() -> impl IntoView {
     let email_is_confirmed = Memo::new(move |_| {
         user_context.resource.with(|result| {
             result
-                .clone()
-                .and_then(|result| result.ok())
+                .as_ref()
+                .and_then(|result| result.as_ref().ok())
+                .flatten()
                 .map(|user| user.email_is_verified)
         })
     });

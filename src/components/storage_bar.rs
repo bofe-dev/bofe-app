@@ -15,6 +15,7 @@ pub fn StorageBar(#[prop(optional)] class: &'static str) -> impl IntoView {
                         result
                             .as_ref()
                             .and_then(|result| result.as_ref().ok())
+                            .flatten()
                             .map(|user| {
                                 let max = user.total_space.as_u64().max(1);
                                 let value = user.used_space.as_u64().min(max);

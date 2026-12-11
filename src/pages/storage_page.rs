@@ -62,6 +62,7 @@ pub fn StoragePage() -> impl IntoView {
                                 result
                                     .as_ref()
                                     .and_then(|result| result.as_ref().ok())
+                                    .flatten()
                                     .map(|user| view! { <SubscriptionSection user=user.clone() /> })
                             })
                     }}

@@ -15,7 +15,7 @@ pub fn UserLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> impl
     let loader_context = use_loader_context();
     Effect::new(move || {
         if !user_context.is_pending()
-            && let Some(Err(_)) = *user_context.resource.read()
+            && let Some(Ok(None)) = *user_context.resource.read()
         {
             toast_context.warning("You are not logged in".to_owned());
             set_redirect_to(&format!(
