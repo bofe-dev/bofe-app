@@ -2,7 +2,6 @@ use bytesize::ByteSize;
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::either::EitherOf3;
 use leptos::ev::Targeted;
-use leptos::leptos_dom::helpers::window;
 use leptos::prelude::*;
 use leptos_meta::Title;
 use web_sys::{Event, HtmlInputElement};
@@ -116,7 +115,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                     </p>
 
                     <p class="mt-4">
-                        "When you exceed your free quota, you'll be charged ≈ $ "
+                        "When you exceed your free quota, you'll be charged ≈ "
                         <b>{get_monthly_price(user.total_space, user.free_quota, user.price_byte_hour.clone())}</b>
                     </p>
 
@@ -136,7 +135,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                         <button
                             class="btn btn-error"
                             role="button"
-                            disabled=user.polar_subscription_is_cancelable
+                            disabled=!user.polar_subscription_is_cancelable
                             on:click=move |_| {
                                 open_cancel_modal.set(true);
                             }
@@ -152,7 +151,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
             EitherOf3::C(
                 view! {
                     <p class="mt-4">
-                        "Upgrade it up now up to " <b>{user.max_quota.as_gib() as u32} " GiB"</b>
+                        "Upgrade now up to " <b>{user.max_quota.as_gib() as u32} " GiB"</b>
                         ". And pay just what you use."
                     </p>
 
@@ -192,12 +191,26 @@ fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) 
 
         match result {
             Ok(GraphQlResponse { data: Some(data), .. }) => {
-                if window()
-                    .location()
-                    .set_href(data.create_polar_checkout_for_subscription.url.as_str())
-                    .is_err()
-                {
+                let checkout_session_url = data.create_polar_checkout_for_subscription.url.as_str();
+
+                #[cfg(not(feature = "tauri"))]
+                if window().location().set_href(checkout_session_url).is_err() {
                     toast_context.error("Could not open the checkout page");
+                }
+
+                #[cfg(feature = "tauri")]
+                {
+                    let checkout_session_url = checkout_session_url.to_owned();
+                    let toast_context = toast_context.clone();
+
+                    leptos::task::spawn_local(async move {
+                        if crate::tauri_client::opener::open_url(&checkout_session_url, Some("inAppBrowser"))
+                            .await
+                            .is_err()
+                        {
+                            toast_context.error("Could not open the checkout page");
+                        }
+                    });
                 }
             }
             Ok(_) | Err(_) => toast_context.error("Could not create a checkout session"),

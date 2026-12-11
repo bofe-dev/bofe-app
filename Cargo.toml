@@ -24,6 +24,7 @@ crate-type = ["cdylib", "rlib"]
 cynic-codegen = "3.14.0"
 
 [dependencies]
+anyhow = { version = "1.0.105", optional = true }
 axum = { version = "0.8.9", optional = true }
 base64 = "0.23.1"
 bytesize = { version = "2.7.0", features = ["serde"] }
@@ -68,7 +69,7 @@ ssr = [
     "leptos-use-interval-fn/ssr",
 ]
 csr = ["dep:console_error_panic_hook", "dep:wasm-bindgen", "leptos/csr"]
-tauri = ["dep:js-sys", "csr"]
+tauri = ["dep:anyhow", "dep:js-sys", "csr"]
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

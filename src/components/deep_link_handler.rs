@@ -7,10 +7,9 @@ use url::Url;
 use leptos::task::spawn_local;
 #[cfg(feature = "tauri")]
 use leptos_router::{NavigateOptions, hooks::use_navigate};
+
 #[cfg(feature = "tauri")]
-use wasm_bindgen::{JsCast, prelude::*};
-#[cfg(feature = "tauri")]
-use wasm_bindgen_futures::JsFuture;
+use crate::tauri_client;
 
 /// Opens the path carried by a deep link in the app router.
 ///
@@ -25,23 +24,21 @@ pub fn DeepLinkHandler() -> impl IntoView {
         let navigate = navigate.clone();
 
         spawn_local(async move {
-            if let Ok(url) = JsFuture::from(tauri::current_deep_link()).await
-                && let Some(url) = url.as_string()
+            if let Ok(urls) = tauri_client::deep_link::get_current().await
+                && let Some(url) = urls.first()
             {
-                navigate_from_deep_link(&navigate, &url);
+                navigate_from_deep_link(&navigate, url);
             }
 
-            let callback = Closure::<dyn FnMut(String)>::new({
+            let _ = tauri_client::deep_link::on_open_url({
                 let navigate = navigate.clone();
-                move |url: String| navigate_from_deep_link(&navigate, &url)
-            });
-
-            if JsFuture::from(tauri::on_open_deep_link(callback.as_ref().unchecked_ref()))
-                .await
-                .is_ok()
-            {
-                callback.forget();
-            }
+                move |urls| {
+                    if let Some(url) = urls.first() {
+                        navigate_from_deep_link(&navigate, url);
+                    }
+                }
+            })
+            .await;
         });
     });
 }
@@ -51,11 +48,15 @@ pub fn DeepLinkHandler() -> impl IntoView {
 #[component]
 pub fn DeepLinkHandler() -> impl IntoView {}
 
+/// Host configured under `plugins.deep-link.mobile` in `tauri.conf.json`.
+#[cfg(any(feature = "tauri", test))]
+const DEEP_LINK_HOST: &str = "bofe.app";
+
 #[cfg(any(feature = "tauri", test))]
 fn path_from_deep_link(url: &str) -> Option<String> {
     let url = Url::parse(url).ok()?;
 
-    if url.host_str() != Some("bofe.app") {
+    if url.host_str() != Some(DEEP_LINK_HOST) {
         return None;
     }
 
@@ -76,42 +77,6 @@ fn navigate_from_deep_link(navigate: &impl Fn(&str, NavigateOptions), url: &str)
     }
 }
 
-#[cfg(feature = "tauri")]
-mod tauri {
-    use wasm_bindgen::prelude::*;
-
-    #[wasm_bindgen(inline_js = r#"
-const inTauri = () => typeof window !== "undefined" && "__TAURI__" in window;
-
-export function currentDeepLink() {
-    if (!inTauri()) {
-        return Promise.resolve(null);
-    }
-
-    return window.__TAURI__.deepLink.getCurrent().then((urls) => (urls && urls[0]) || null);
-}
-
-export function onOpenDeepLink(callback) {
-    if (!inTauri()) {
-        return Promise.resolve();
-    }
-
-    return window.__TAURI__.deepLink.onOpenUrl((urls) => {
-        if (urls && urls[0]) {
-            callback(urls[0]);
-        }
-    });
-}
-"#)]
-    extern "C" {
-        #[wasm_bindgen(js_name = currentDeepLink)]
-        pub fn current_deep_link() -> js_sys::Promise;
-
-        #[wasm_bindgen(js_name = onOpenDeepLink)]
-        pub fn on_open_deep_link(callback: &js_sys::Function) -> js_sys::Promise;
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::path_from_deep_link;
@@ -127,7 +92,7 @@ mod tests {
     #[test]
     fn path_from_deep_link_preserves_query_string() {
         assert_eq!(
-            path_from_deep_link("https://bofe.app/u/javier/f/7a3f0c1e-3b9d-4b0a-9f2e-5c1d9a8b7c6d?app_token=abc"),
+            path_from_deep_link("https://bofe.app/u/javier/f/7a3f0c1e-3b9d-4b0a-9f2e-5c1d9a8b7c6d?app_token=abc",),
             Some("/u/javier/f/7a3f0c1e-3b9d-4b0a-9f2e-5c1d9a8b7c6d?app_token=abc".to_owned()),
         );
     }
@@ -135,6 +100,11 @@ mod tests {
     #[test]
     fn path_from_deep_link_rejects_other_hosts() {
         assert_eq!(path_from_deep_link("https://example.com/f/7a3f0c1e"), None);
+    }
+
+    #[test]
+    fn path_from_deep_link_returns_root_path() {
+        assert_eq!(path_from_deep_link("https://bofe.app"), Some("/".to_owned()));
     }
 
     #[test]

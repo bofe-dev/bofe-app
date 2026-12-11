@@ -5,7 +5,8 @@ use leptos_meta::Title;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
-use crate::components::{Alert, CountryField, FormProvider, H1, PasswordField, TextField};
+use crate::components::{Alert, CountryField, ExternalLink, FormProvider, H1, PasswordField, TextField};
+use crate::constants::{PRIVACY_URL, TERMS_URL};
 use crate::enums::InputType;
 use crate::graphql::mutations::CreateUserMutation;
 use crate::graphql::send_graphql_request;
@@ -77,11 +78,8 @@ pub fn RegisterPage() -> impl IntoView {
 
                 <Alert class="mt-4 mb-2">
                     "By submitting this form, you are declaring that you accept our "
-                    <a class="link" href="https://about.bofe.app/terms" target="_blank">
-                        "Terms of Service"
-                    </a> " and " <a class="link" href="https://about.bofe.app/privacy" target="_blank">
-                        "Privacy Policy"
-                    </a> "."
+                    <ExternalLink href=TERMS_URL>"Terms of Service"</ExternalLink> " and "
+                    <ExternalLink href=PRIVACY_URL>"Privacy Policy"</ExternalLink> "."
                 </Alert>
             </FormProvider>
 

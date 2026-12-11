@@ -20,9 +20,11 @@ impl UserContext {
     pub fn clear(&self) {
         self.resource.set(None)
     }
+
     pub fn is_ready(&self) -> bool {
         self.resource.read().is_some()
     }
+
     pub fn is_pending(&self) -> bool {
         *self.is_pending.read()
     }

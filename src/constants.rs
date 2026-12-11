@@ -28,3 +28,6 @@ pub static VISIBILITY_LABELS: LazyLock<HashMap<FileNodeVisibility, &str>> = Lazy
         (FileNodeVisibility::Private, "Private"),
     ])
 });
+
+pub const PRIVACY_URL: &str = "https://about.bofe.app/privacy";
+pub const TERMS_URL: &str = "https://about.bofe.app/terms";
