@@ -11,8 +11,16 @@ pub use country_code::CountryCode;
 pub enum BlobFileType {
     #[strum(serialize = "application/pdf")]
     ApplicationPdf,
+    #[strum(serialize = "image/apng")]
+    ImageApng,
+    #[strum(serialize = "image/avif")]
+    ImageAvif,
+    #[strum(serialize = "image/bmp")]
+    ImageBmp,
     #[strum(serialize = "image/gif")]
     ImageGif,
+    #[strum(serialize = "image/vnd.microsoft.icon")]
+    ImageIco,
     #[strum(serialize = "image/jpeg")]
     ImageJpeg,
     #[strum(serialize = "image/png")]
