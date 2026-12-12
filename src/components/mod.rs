@@ -27,9 +27,10 @@ use leptos_meta::Title;
 use strum::IntoEnumIterator;
 use web_sys::FileList;
 
+use crate::constants::{COPYRIGHT, PRIVACY_URL, TERMS_URL};
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::FileNodePreviewFragment;
-use crate::icons::lucide;
+use crate::icons::{BofeIcon, lucide};
 use crate::{constants::VISIBILITY_LABELS, enums::AlertType};
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
@@ -56,6 +57,37 @@ pub use toast_provider::ToastProvider;
 pub use trash_confirmation_modal::TrashConfirmationModal;
 
 #[component]
+pub fn AboutModal(is_open: RwSignal<bool>) -> impl IntoView {
+    view! {
+        <Modal class="flex flex-col gap-4 items-center" is_open=is_open>
+            <div>
+                <BofeIcon class="h-24 w-auto" />
+
+                <div class="font-bold text-2xl text-center mt-1">"Bofe"</div>
+            </div>
+
+            <div class="text-center text-sm opacity-75">
+                <p>"Version: "{env!("CARGO_PKG_VERSION")}</p>
+            </div>
+
+            <div>
+                <ExternalLink href=TERMS_URL>"Terms of Service"</ExternalLink>
+
+                <span class="opacity-50">" | "</span>
+
+                <ExternalLink href=PRIVACY_URL>"Privacy Policy"</ExternalLink>
+
+                <span class="opacity-50">" | "</span>
+
+                <ExternalLink href=env!("CARGO_PKG_REPOSITORY")>"Source code"</ExternalLink>
+            </div>
+
+           <div class="opacity-75">{COPYRIGHT}</div>
+        </Modal>
+    }
+}
+
+#[component]
 pub fn Alert(
     #[prop(default = AlertType::Info)] alert_type: AlertType,
     #[prop(optional)] class: &'static str,
@@ -65,7 +97,7 @@ pub fn Alert(
         <div class=format!("alert alert-{alert_type} {class}") role="alert">
             {match alert_type {
                 AlertType::Error => EitherOf4::A(lucide::CircleX),
-                AlertType::Info => EitherOf4::B(lucide::Info),
+                AlertType::Info => EitherOf4::B(view! { <lucide::Info /> }),
                 AlertType::Success => EitherOf4::C(lucide::CircleCheck),
                 AlertType::Warning => EitherOf4::D(lucide::CircleAlert),
             }}
