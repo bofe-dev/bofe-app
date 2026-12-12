@@ -82,7 +82,7 @@ pub fn AboutModal(is_open: RwSignal<bool>) -> impl IntoView {
                 <ExternalLink href=env!("CARGO_PKG_REPOSITORY")>"Source code"</ExternalLink>
             </div>
 
-           <div class="opacity-75">{COPYRIGHT}</div>
+            <div class="opacity-75">{COPYRIGHT}</div>
         </Modal>
     }
 }

@@ -52,8 +52,8 @@ pub fn FileManagerPage() -> impl IntoView {
                         class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                         data-tip="About"
                         on:click=move |_| {
-                        open_about_modal.set(true);
-                    }
+                            open_about_modal.set(true);
+                        }
                     >
                         <lucide::Info class="my-1.5 size-5" />
 
