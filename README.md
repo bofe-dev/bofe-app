@@ -48,6 +48,7 @@
 - [x] Upload files
 - [x] Create folders
 - [ ] Upload folders
+- [x] Download files
 - [x] Browse files and folders with breadcrumbs
 - [x] Preview supported images, PDFs, text, and videos
 - [x] Rename, move, and change visibility of files and folders
@@ -55,7 +56,7 @@
 - [x] Browse user profiles and copy links to files
 - [x] Register, sign in, reset passwords, and verify email addresses
 - [x] Edit profiles, avatars, passwords, and email addresses
-- [x] View storage usage and subscription details
+- [x] View storage usage and manage your subscription
 
 ### Build Requirements
 
@@ -70,7 +71,7 @@
 | Linux    | ❌     |
 | Windows  | ❌     |
 | MacOS    | ❌     |
-| Android  | ⌛     |
+| Android  | ✅     |
 | iOS      | ❌     |
 
 ## Environment variables
@@ -82,7 +83,6 @@
 | APP_ID                   | String |                        |
 | APP_JWE_SECRET           | String |                        |
 | APP_JWT_SECRET           | String |                        |
-| APP_ID                   | String |                        |
 | CONFIRMATION_CODE_LENGTH | Number | 6                      |
 | MAX_FILE_SIZE_BYTES      | Number | 104857600              |
 
