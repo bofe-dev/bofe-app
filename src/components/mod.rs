@@ -40,7 +40,7 @@ pub use edit_file_node_modal::EditFileNodeModal;
 pub use email_confirmation_modal::EmailConfirmationModal;
 pub use external_link::ExternalLink;
 pub use file_node_menu_items::{FileNodeMenuItems, UserFileNodeMenuItems};
-pub use file_node_menubar::FileNodeMenubar;
+pub use file_node_menubar::{FileNodeMenubar, UserFileNodeMenubar};
 pub use file_node_viewer::{FileNodeImageViewer, FileNodeThumbnailViewer};
 pub use file_nodes_grid::FileNodesGrid;
 pub use form_field::FormField;

@@ -30,6 +30,13 @@ pub struct FileNodeQuery {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot", variables = "FileNodeVariables")]
+pub struct FileNodeUrlQuery {
+    #[arguments(id: $id)]
+    pub file_node: Option<FileNodeUrlFragment>,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "QueryRoot", variables = "FileNodesVariables")]
 pub struct FileNodesQuery {
     #[arguments(parentId: $parent_id)]
@@ -68,4 +75,11 @@ pub struct UserByUsernameFileNodesQuery {
 pub struct UserByUsernameFileNodeQuery {
     #[arguments(username: $username)]
     pub user_by_username: UserFileNodeFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot", variables = "UserByUsernameFileNodeVariables")]
+pub struct UserByUsernameFileNodeUrlQuery {
+    #[arguments(username: $username)]
+    pub user_by_username: UserFileNodeUrlFragment,
 }

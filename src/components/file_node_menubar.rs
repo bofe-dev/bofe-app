@@ -4,8 +4,8 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use web_sys::FileList;
 
-use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, InputFileHidden};
-use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
+use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, InputFileHidden, UserFileNodeMenuItems};
+use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment, UserFileNodeFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
 use crate::graphql::scalars::Upload;
 use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutationVariables};
@@ -246,5 +246,33 @@ fn UploadFilesModal(
                 </div>
             </For>
         </Modal>
+    }
+}
+
+#[component]
+pub fn UserFileNodeMenubar(user: UserFileNodeFragment) -> impl IntoView {
+    view! {
+        <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
+            <li role="menuitem">
+                <UserFileNodeDropdown user=user />
+            </li>
+        </ul>
+    }
+}
+
+#[component]
+fn UserFileNodeDropdown(user: UserFileNodeFragment) -> impl IntoView {
+    view! {
+        <Dropdown class="dropdown-end">
+            <button class="btn btn-sm btn-outline btn-square">
+                <lucide::EllipsisVertical />
+            </button>
+
+            <DropdownContent class="mt-3">
+                <ul>
+                    <UserFileNodeMenuItems user=user.clone() file_node=user.file_node />
+                </ul>
+            </DropdownContent>
+        </Dropdown>
     }
 }
