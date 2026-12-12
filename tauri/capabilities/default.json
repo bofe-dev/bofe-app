@@ -19,6 +19,10 @@
                     "app": "inAppBrowser"
                 },
                 {
+                    "url": "https://github.com/bofe-dev/bofe-app",
+                    "app": "inAppBrowser"
+                },
+                {
                     "url": "https://polar.sh/*",
                     "app": "inAppBrowser"
                 },

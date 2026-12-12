@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::{A, Outlet};
 
-use crate::components::{EditFileNodeModal, MoveFileNodeBar, StorageBar, TrashConfirmationModal};
+use crate::components::{AboutModal, EditFileNodeModal, MoveFileNodeBar, StorageBar, TrashConfirmationModal};
 use crate::hooks::FileManagerContext;
 use crate::icons::lucide;
 use crate::layouts::UserLayout;
@@ -9,6 +9,8 @@ use crate::layouts::UserLayout;
 #[component]
 pub fn FileManagerPage() -> impl IntoView {
     provide_context(FileManagerContext::new());
+
+    let open_about_modal = RwSignal::new(false);
 
     view! {
         <UserLayout drawer_side=move || {
@@ -44,6 +46,20 @@ pub fn FileManagerPage() -> impl IntoView {
                         </div>
                     </A>
                 </li>
+
+                <li>
+                    <button
+                        class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                        data-tip="About"
+                        on:click=move |_| {
+                            open_about_modal.set(true);
+                        }
+                    >
+                        <lucide::Info class="my-1.5 size-5" />
+
+                        <span class="is-drawer-close:hidden">"About"</span>
+                    </button>
+                </li>
             }
         }>
             <Outlet />
@@ -53,6 +69,8 @@ pub fn FileManagerPage() -> impl IntoView {
             <MoveFileNodeBar />
 
             <TrashConfirmationModal />
+
+            <AboutModal is_open=open_about_modal />
         </UserLayout>
     }
 }
