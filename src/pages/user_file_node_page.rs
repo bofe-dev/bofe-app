@@ -109,6 +109,8 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                     <BreadcrumbsItem href="#">{file_node_name.clone()}</BreadcrumbsItem>
                                 </Breadcrumbs>
 
+                                <UserFileNodeMenubar user=user.clone() />
+
                                 {if file_node.is_folder {
                                     Either::Left(view! { <UserFileNodes user=user parent_id=id /> })
                                 } else {

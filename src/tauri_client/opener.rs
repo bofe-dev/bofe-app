@@ -1,7 +1,6 @@
 use wasm_bindgen_futures::JsFuture;
 
 /// Opens `url` with `open_with` when given, or with the user's default handler otherwise.
-#[allow(dead_code)]
 pub async fn open_url(url: &str, open_with: Option<&str>) -> anyhow::Result<()> {
     JsFuture::from(internal::open_url(url, open_with))
         .await

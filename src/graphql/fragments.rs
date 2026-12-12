@@ -76,6 +76,7 @@ pub struct FileNodePreviewFragment {
     pub id: Id,
     pub name: String,
     pub visibility: FileNodeVisibility,
+    pub is_file: bool,
     pub is_folder: bool,
     pub thumbnail_url: Option<Url>,
     pub file_type: Option<BlobFileType>,
@@ -88,6 +89,7 @@ impl From<&FileNodeFragment> for FileNodePreviewFragment {
             id: value.id.clone(),
             name: value.name.clone(),
             visibility: value.visibility,
+            is_file: value.is_file,
             is_folder: value.is_folder,
             thumbnail_url: value.thumbnail_url.clone(),
             file_type: value.file_type,
@@ -108,6 +110,7 @@ impl From<&FileNodeParentFragment> for FileNodePreviewFragment {
             id: value.id.clone(),
             name: value.name.clone(),
             visibility: value.visibility,
+            is_file: false,
             is_folder: true,
             thumbnail_url: None,
             file_type: None,
@@ -120,6 +123,16 @@ impl From<FileNodeParentFragment> for FileNodePreviewFragment {
     fn from(value: FileNodeParentFragment) -> Self {
         Self::from(&value)
     }
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "FileNodeObject")]
+pub struct FileNodeUrlFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    #[cfg(feature = "tauri")]
+    pub name: String,
+    pub url: Option<Url>,
 }
 
 #[derive(QueryFragment, Clone, Serialize)]
@@ -152,6 +165,15 @@ pub struct UserFileNodeFragment {
     pub display_name: String,
     #[arguments(id: $id)]
     pub file_node: FileNodeFragment,
+}
+
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "UserObject", variables = "UserByUsernameFileNodeVariables")]
+pub struct UserFileNodeUrlFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    #[arguments(id: $id)]
+    pub file_node: FileNodeUrlFragment,
 }
 
 #[derive(QueryFragment)]

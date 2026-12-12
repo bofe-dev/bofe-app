@@ -77,10 +77,15 @@ impl UrlExt for Url {
             serde_json::json!({})
         };
 
-        let claims = Claims::with_custom_claims(custom_claims, jwt_simple::prelude::Duration::from_mins(1));
+        let claims = Claims::with_custom_claims(custom_claims, jwt_simple::prelude::Duration::from_secs(30));
         let app_token = JWE_KEY.encrypt(claims).expect("Could not get JWE token");
 
-        url.set_query(Some(&format!("app_token={app_token}")));
+        let query = format!(
+            "app_token={app_token}{}",
+            self.query().map_or_default(|q| format!("&{q}"))
+        );
+
+        url.set_query(Some(&query));
 
         url
     }

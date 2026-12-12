@@ -1,16 +1,50 @@
+use cynic::{GraphQlResponse, QueryBuilder};
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 use leptos_use_clipboard::{UseClipboardReturn, use_clipboard};
+use web_sys::MouseEvent;
 
-use crate::graphql::fragments::{FileNodePreviewFragment, UserFragment};
+use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeUrlFragment, UserFragment};
+use crate::graphql::queries::{FileNodeUrlQuery, UserByUsernameFileNodeUrlQuery};
+use crate::graphql::variables::{FileNodeVariables, UserByUsernameFileNodeVariables};
+use crate::graphql::{IdExt, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_toast_context};
 use crate::icons::lucide;
-use crate::utils::APP_BASE_URL;
+use crate::utils::{APP_BASE_URL, UrlExt};
+
+#[cfg(feature = "tauri")]
+use crate::tauri_client;
 
 #[component]
 pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
 
     view! {
+        <li>
+            <DownloadButton on_click={
+                let file_node_id = file_node.id.into_uuid();
+                move |_| {
+                    let query = FileNodeUrlQuery::build(FileNodeVariables {
+                        id: file_node_id,
+                    });
+                    spawn_local(async move {
+                        let result = send_graphql_request(query).await;
+                        if let Ok(
+                            GraphQlResponse { data: Some(FileNodeUrlQuery { file_node: Some(file_node), .. }), .. },
+                        ) = result && let Some(mut file_node_url) = file_node.url
+                        {
+                            file_node_url.set_query(Some("download=true"));
+                            #[cfg(feature = "tauri")]
+                            let _ = tauri_client::download(file_node_url.with_app_token().as_str(), &file_node.name)
+                                .await;
+                            #[cfg(not(feature = "tauri"))]
+                            let _ = window().location().set_href(file_node_url.with_app_token().as_str());
+                        }
+                    });
+                }
+            } />
+        </li>
+
         <li>
             <button
                 role="button"
@@ -85,6 +119,43 @@ pub fn UserFileNodeMenuItems(
     });
 
     view! {
+        <Show when=move || file_node.is_file>
+            <li>
+                <DownloadButton on_click={
+                    let username = user.username.clone();
+                    let file_node_id = file_node.id.into_uuid();
+                    move |_| {
+                        let query = UserByUsernameFileNodeUrlQuery::build(UserByUsernameFileNodeVariables {
+                            username: username.clone(),
+                            id: file_node_id,
+                        });
+                        spawn_local(async move {
+                            let result = send_graphql_request(query).await;
+                            if let Ok(
+                                GraphQlResponse {
+                                    data: Some(
+                                        UserByUsernameFileNodeUrlQuery {
+                                            user_by_username: UserFileNodeUrlFragment { file_node, .. },
+                                            ..
+                                        },
+                                    ),
+                                    ..
+                                },
+                            ) = result && let Some(mut file_node_url) = file_node.url
+                            {
+                                file_node_url.set_query(Some("download=true"));
+                                #[cfg(feature = "tauri")]
+                                let _ = tauri_client::download(file_node_url.with_app_token().as_str(), &file_node.name)
+                                    .await;
+                                #[cfg(not(feature = "tauri"))]
+                                let _ = window().location().set_href(file_node_url.with_app_token().as_str());
+                            }
+                        });
+                    }
+                } />
+            </li>
+        </Show>
+
         <Show when=move || is_supported.get()>
             <li>
                 <button
@@ -103,5 +174,22 @@ pub fn UserFileNodeMenuItems(
                 </button>
             </li>
         </Show>
+    }
+}
+
+#[component]
+fn DownloadButton(#[prop(into)] on_click: Callback<MouseEvent>) -> impl IntoView {
+    view! {
+        <button
+            role="button"
+            on:click=move |event| {
+                event.prevent_default();
+                on_click.run(event);
+            }
+        >
+            <lucide::Download />
+
+            "Download"
+        </button>
     }
 }
