@@ -130,7 +130,6 @@ impl From<FileNodeParentFragment> for FileNodePreviewFragment {
 pub struct FileNodeUrlFragment {
     #[allow(dead_code)]
     pub id: Id,
-    #[cfg(feature = "tauri")]
     pub name: String,
     pub url: Option<Url>,
 }

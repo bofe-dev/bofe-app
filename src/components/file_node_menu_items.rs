@@ -2,6 +2,7 @@ use cynic::{GraphQlResponse, QueryBuilder};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_use_clipboard::{UseClipboardReturn, use_clipboard};
+use url::Url;
 use web_sys::MouseEvent;
 
 use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeUrlFragment, UserFragment};
@@ -15,15 +16,29 @@ use crate::utils::{APP_BASE_URL, UrlExt};
 #[cfg(feature = "tauri")]
 use crate::tauri_client;
 
+#[cfg(feature = "tauri")]
+async fn download_file_node(mut file_node_url: Url, file_name: &str) {
+    file_node_url.set_query(Some("download=true"));
+
+    let _ = tauri_client::download(file_node_url.with_app_token().as_str(), file_name).await;
+}
+
+#[cfg(not(feature = "tauri"))]
+async fn download_file_node(mut file_node_url: Url, _file_name: &str) {
+    file_node_url.set_query(Some("download=true"));
+
+    let _ = window().location().set_href(file_node_url.with_app_token().as_str());
+}
+
 #[component]
 pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
+    let file_node_id = file_node.id.into_uuid();
 
     view! {
-        <li>
-            <DownloadButton on_click={
-                let file_node_id = file_node.id.into_uuid();
-                move |_| {
+        <Show when=move || file_node.is_file>
+            <li>
+                <DownloadButton on_click=move |_| {
                     let query = FileNodeUrlQuery::build(FileNodeVariables {
                         id: file_node_id,
                     });
@@ -31,19 +46,14 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
                         let result = send_graphql_request(query).await;
                         if let Ok(
                             GraphQlResponse { data: Some(FileNodeUrlQuery { file_node: Some(file_node), .. }), .. },
-                        ) = result && let Some(mut file_node_url) = file_node.url
+                        ) = result && let Some(file_node_url) = file_node.url
                         {
-                            file_node_url.set_query(Some("download=true"));
-                            #[cfg(feature = "tauri")]
-                            let _ = tauri_client::download(file_node_url.with_app_token().as_str(), &file_node.name)
-                                .await;
-                            #[cfg(not(feature = "tauri"))]
-                            let _ = window().location().set_href(file_node_url.with_app_token().as_str());
+                            download_file_node(file_node_url, &file_node.name).await;
                         }
                     });
-                }
-            } />
-        </li>
+                } />
+            </li>
+        </Show>
 
         <li>
             <button
@@ -141,14 +151,9 @@ pub fn UserFileNodeMenuItems(
                                     ),
                                     ..
                                 },
-                            ) = result && let Some(mut file_node_url) = file_node.url
+                            ) = result && let Some(file_node_url) = file_node.url
                             {
-                                file_node_url.set_query(Some("download=true"));
-                                #[cfg(feature = "tauri")]
-                                let _ = tauri_client::download(file_node_url.with_app_token().as_str(), &file_node.name)
-                                    .await;
-                                #[cfg(not(feature = "tauri"))]
-                                let _ = window().location().set_href(file_node_url.with_app_token().as_str());
+                                download_file_node(file_node_url, &file_node.name).await;
                             }
                         });
                     }
