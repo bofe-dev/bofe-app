@@ -1,4 +1,3 @@
-use chrono::Local;
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
 use leptos_meta::Title;
@@ -13,7 +12,7 @@ use crate::graphql::send_graphql_request;
 use crate::graphql::variables::{CreateUserMutationVariables, SessionParams, UserParams};
 use crate::hooks::{use_toast_context, use_user_context};
 use crate::layouts::GuestLayout;
-use crate::utils::attempt_to_create_session;
+use crate::utils::{attempt_to_create_session, current_local_date};
 
 #[component]
 pub fn RegisterPage() -> impl IntoView {
@@ -70,7 +69,7 @@ pub fn RegisterPage() -> impl IntoView {
                     id="birthdate"
                     label="Birthdate"
                     input_type=InputType::Date
-                    max=Local::now().date_naive().to_string()
+                    max=current_local_date()
                     required=true
                 />
 

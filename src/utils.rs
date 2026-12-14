@@ -9,6 +9,7 @@ use jwt_simple::prelude::{Claims, HS256Key, MACLike};
 use leptos::server_fn::ServerFnError;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use reqwest::{Client, IntoUrl, RequestBuilder};
+use time::OffsetDateTime;
 use url::Url;
 
 use crate::constants::HEADER_NAME_X_APP_TOKEN;
@@ -130,6 +131,13 @@ pub async fn sleep(millis: u64) {
     let duration = Duration::from_millis(millis);
 
     gloo_timers::future::sleep(duration).await;
+}
+
+pub fn current_local_date() -> String {
+    OffsetDateTime::now_local()
+        .unwrap_or_else(|_| OffsetDateTime::now_utc())
+        .date()
+        .to_string()
 }
 
 pub fn get_request_builder<U>(url: U, extra_headers: Option<HeaderMap<HeaderValue>>) -> RequestBuilder

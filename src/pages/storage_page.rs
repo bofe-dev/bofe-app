@@ -86,7 +86,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
         <p class="mt-4">"You have "<b>{user.total_space.as_gib() as u32} " GiB"</b> " of total space."</p>
 
         {if user.polar_subscription_is_active && user.polar_subscription_is_canceled
-            && let Some(ends_at) = user.polar_subscription_ends_at
+            && let Some(ref ends_at) = user.polar_subscription_ends_at
         {
             EitherOf3::A(
                 view! {

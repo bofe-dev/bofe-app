@@ -12,7 +12,7 @@ const graphQLMocks = {
     ByteSize: () => 10 * 1024 * 1024,
     DateTime: () => "2026-11-06T22:10:00.000Z",
     Money: () => "10.00 USD",
-    NaiveDate: () => "2026-11-06",
+    Date: () => "2026-11-06",
 };
 const graphQLMockStore = createMockStore({
     schema: graphQLSchema,

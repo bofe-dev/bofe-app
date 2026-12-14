@@ -27,12 +27,12 @@ use web_sys::js_sys::Uint8Array;
 use send_wrapper::SendWrapper;
 
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
-use crate::graphql::scalars::{Money, Upload};
+use crate::graphql::scalars::{Date, DateTime, Money, Upload};
 use crate::utils::{OrRequestError, RequestResult, post_request_builder};
 use crate::web_storage::clear_session;
 
-cynic::impl_scalar!(chrono::DateTime<chrono::Utc>, schema::DateTime);
-cynic::impl_scalar!(chrono::NaiveDate, schema::NaiveDate);
+cynic::impl_scalar!(DateTime, schema::DateTime);
+cynic::impl_scalar!(Date, schema::Date);
 cynic::impl_scalar!(bytesize::ByteSize, schema::ByteSize);
 cynic::impl_scalar!(Money, schema::Money);
 cynic::impl_scalar!(Upload, schema::Upload);
