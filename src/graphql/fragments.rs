@@ -1,12 +1,11 @@
 use bytesize::ByteSize;
-use chrono::{DateTime, NaiveDate, Utc};
 use cynic::{Id, QueryFragment};
 use serde::Serialize;
 use url::Url;
 
 use super::enums::{BlobFileType, CountryCode, FileNodeVisibility, LanguageCode, PolarCheckoutSessionStatus};
 use super::variables::{UserByUsernameFileNodeVariablesFields, UserByUsernameFileNodesVariablesFields};
-use super::{Money, schema};
+use super::{Date, DateTime, Money, schema};
 
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "ConfirmationObject")]
@@ -34,7 +33,7 @@ pub struct CurrentUserFragment {
     pub polar_subscription_is_active: bool,
     pub polar_subscription_is_canceled: bool,
     pub polar_subscription_is_cancelable: bool,
-    pub polar_subscription_ends_at: Option<DateTime<Utc>>,
+    pub polar_subscription_ends_at: Option<DateTime>,
 }
 
 #[derive(QueryFragment, Clone, Serialize, PartialEq)]
@@ -148,9 +147,9 @@ pub struct PolarCheckoutSessionFragment {
 pub struct SessionFragment {
     pub id: Id,
     pub token: String,
-    pub expires_at: DateTime<Utc>,
-    pub refreshed_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub expires_at: DateTime,
+    pub refreshed_at: Option<DateTime>,
+    pub created_at: DateTime,
 }
 
 #[derive(QueryFragment, Clone, Serialize)]
@@ -230,7 +229,7 @@ pub struct UserProfileFragment {
     pub initials: String,
     pub full_name: String,
     pub display_name: String,
-    pub birthdate: NaiveDate,
+    pub birthdate: Date,
     pub language_code: LanguageCode,
     pub country_code: CountryCode,
     pub avatar_image_thumbnail_url: Option<Url>,

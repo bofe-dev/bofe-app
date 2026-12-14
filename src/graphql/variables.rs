@@ -1,11 +1,10 @@
 use bytesize::ByteSize;
-use chrono::NaiveDate;
 use cynic::{InputObject, QueryVariables};
 use serde::Deserialize;
 use uuid::Uuid;
 
 use super::enums::{CountryCode, FileNodeVisibility, LanguageCode};
-use super::{Upload, schema};
+use super::{Date, Upload, schema};
 
 #[derive(QueryVariables)]
 pub struct ConfirmEmailMutationVariables {
@@ -138,7 +137,7 @@ pub struct UpdatePasswordParams {
 pub struct UpdateProfileParams {
     pub full_name: String,
     pub display_name: String,
-    pub birthdate: NaiveDate,
+    pub birthdate: Date,
     pub language_code: LanguageCode,
     pub country_code: CountryCode,
 }
@@ -177,7 +176,7 @@ pub struct UserParams {
     pub email: String,
     pub password: String,
     pub full_name: String,
-    pub birthdate: NaiveDate,
+    pub birthdate: Date,
     pub language_code: LanguageCode,
     pub country_code: CountryCode,
 }

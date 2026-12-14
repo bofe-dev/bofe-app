@@ -1,4 +1,3 @@
-use chrono::Local;
 use cynic::{GraphQlResponse, MutationBuilder, QueryBuilder};
 use leptos::either::EitherOf3;
 use leptos::prelude::*;
@@ -18,7 +17,7 @@ use crate::graphql::variables::*;
 use crate::graphql::{send_graphql_multipart_request, send_graphql_request};
 use crate::hooks::{use_action_with_loader, use_graphql_local_resource, use_toast_context, use_user_context};
 use crate::icons::lucide;
-use crate::utils::OrRequestError;
+use crate::utils::{OrRequestError, current_local_date};
 
 #[component]
 pub fn EditProfilePage() -> impl IntoView {
@@ -111,7 +110,7 @@ fn EditInformation(profile: UserProfileFragment, #[prop(into)] on_success: Callb
                 id="birthdate"
                 label="Birthdate"
                 input_type=InputType::Date
-                max=Local::now().date_naive().to_string()
+                max=current_local_date()
                 required=true
                 value=profile.birthdate.to_string()
             />

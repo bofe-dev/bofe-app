@@ -1,9 +1,10 @@
-use chrono::{Duration, Utc};
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
 use leptos_meta::{MetaTags, Title, provide_meta_context};
 use leptos_router::components::{ParentRoute, Route, Router, Routes};
 use leptos_router::{StaticSegment, path};
+use time::Duration;
+use time::OffsetDateTime;
 
 use crate::components::{DeepLinkHandler, EmailConfirmationModal, ToastProvider};
 use crate::graphql::mutations::RefreshSessionMutation;
@@ -54,7 +55,7 @@ pub fn App() -> impl IntoView {
 
         let last_refresh = session.refreshed_at.unwrap_or(session.created_at);
 
-        if Utc::now() - last_refresh > Duration::days(1) {
+        if OffsetDateTime::now_utc() - last_refresh.0 > Duration::days(1) {
             refresh_session_action.dispatch(());
         }
     });
