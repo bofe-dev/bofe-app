@@ -1,93 +1,9 @@
-[workspace]
-resolver = "3"
-members = ["./", "./tauri", "./tauri-plugin"]
-
-[workspace.package]
-version = "0.0.0-alpha.35"
-edition = "2024"
-authors = ["Javier E. <jaedns@gmail.com>"]
-homepage = "https://bofe.app"
-repository = "https://github.com/bofe-dev/bofe-app"
-
 [package]
 name = "bofe-app"
 version.workspace = true
 edition.workspace = true
-authors.workspace = true
 homepage.workspace = true
 repository.workspace = true
-
-[lib]
-crate-type = ["cdylib", "rlib"]
-
-[build-dependencies]
-cynic-codegen = "3.14.0"
-
-[dependencies]
-anyhow = { version = "1.0.105", optional = true }
-axum = { version = "0.8.9", optional = true }
-base64 = "0.23.1"
-bytesize = { version = "2.7.0", features = ["serde"] }
-console_error_panic_hook = { version = "0.1", optional = true }
-cynic = { version = "3.14.0", features = ["http-reqwest"] }
-gloo-storage = "0.4.1"
-gloo-timers = { version = "0.4.1", features = ["futures"] }
-js-sys = { version = "0.3.107", optional = true }
-jwt-simple = "0.15.1"
-leptos = "0.8.23"
-leptos_axum = { version = "0.8.10", optional = true }
-leptos_meta = "0.8.7"
-leptos_router = "0.8.17"
-leptos-use-clipboard = "0.20.0"
-leptos-use-document-visibility = "0.20.0"
-leptos-use-interval-fn = "0.20.1"
-reqwest = { version = "0.13.5", features = ["json", "multipart"] }
-rust_iso3166 = "0.2.0"
-send_wrapper = { version = "0.6.0", features = ["futures"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-strum = { version = "0.28.0", features = ["derive"] }
-time = { version = "0.3.55", features = [
-    "formatting",
-    "parsing",
-    "serde",
-    "wasm-bindgen",
-] }
-tokio = { version = "1.54.1", optional = true, features = ["rt-multi-thread"] }
-url = { version = "2.5.9", features = ["serde"] }
-uuid = { version = "1.29.3", features = ["serde"] }
-wasm-bindgen = { version = "0.2.130", optional = true }
-wasm-bindgen-futures = "0.4.80"
-web-sys = { version = "0.3.107", features = ["File", "FileList"] }
-
-[features]
-hydrate = ["leptos/hydrate", "dep:console_error_panic_hook", "dep:wasm-bindgen"]
-ssr = [
-    "dep:axum",
-    "dep:tokio",
-    "dep:leptos_axum",
-    "leptos/ssr",
-    "leptos_meta/ssr",
-    "leptos_router/ssr",
-    "leptos-use-clipboard/ssr",
-    "leptos-use-document-visibility/ssr",
-    "leptos-use-interval-fn/ssr",
-]
-csr = ["dep:console_error_panic_hook", "dep:wasm-bindgen", "leptos/csr"]
-tauri = ["dep:anyhow", "dep:js-sys", "csr"]
-
-# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
-[profile.release]
-codegen-units = 1
-lto = true
-opt-level = 3
-panic = "abort"
-strip = true
-
-# Defines a size-optimized profile for the WASM bundle in release mode
-[profile.wasm-release]
-inherits = "release"
-opt-level = 'z'
 
 [package.metadata.leptos]
 # The name used by wasm-bindgen/cargo-leptos for the JS/WASM bundle. Defaults to the crate name
@@ -118,7 +34,7 @@ reload-port = 8081
 end2end-cmd = "npx playwright test"
 end2end-dir = "end2end"
 
-#  The browserlist query used for optimizing the CSS.
+# The browserlist query used for optimizing the CSS.
 browserquery = "defaults"
 
 # The environment Leptos will run in, usually either "DEV" or "PROD"
@@ -163,3 +79,93 @@ hash-file-name = "hash.txt"
 #
 # Optional, Activates the tailwind build
 tailwind-input-file = "style.css"
+
+[features]
+csr = ["dep:console_error_panic_hook", "dep:wasm-bindgen", "leptos/csr"]
+hydrate = ["dep:console_error_panic_hook", "dep:wasm-bindgen", "leptos/hydrate"]
+ssr = [
+  "dep:axum",
+  "dep:leptos_axum",
+  "dep:tokio",
+  "leptos_meta/ssr",
+  "leptos_router/ssr",
+  "leptos-use-clipboard/ssr",
+  "leptos-use-document-visibility/ssr",
+  "leptos-use-interval-fn/ssr",
+  "leptos/ssr",
+]
+tauri = ["dep:anyhow", "dep:js-sys", "csr"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = { version = "1.0.105", optional = true }
+axum = { version = "0.8.9", optional = true }
+base64 = "0.23.1"
+bytesize = { version = "2.9.0", features = ["serde"] }
+console_error_panic_hook = { version = "0.1.7", optional = true }
+cynic = { version = "3.14.0", features = ["http-reqwest"] }
+gloo-storage = "0.4.1"
+gloo-timers = { version = "0.4.1", features = ["futures"] }
+js-sys = { version = "0.3.107", optional = true }
+jwt-simple = "0.15.3"
+leptos = "0.8.23"
+leptos_axum = { version = "0.8.10", optional = true }
+leptos_meta = "0.8.7"
+leptos_router = "0.8.17"
+leptos-use-clipboard = "0.20.0"
+leptos-use-document-visibility = "0.20.0"
+leptos-use-interval-fn = "0.20.1"
+reqwest = { version = "0.13.5", features = ["json", "multipart"] }
+rust_iso3166 = "0.2.0"
+send_wrapper = { version = "0.6.0", features = ["futures"] }
+serde.workspace = true
+serde_json.workspace = true
+strum = { version = "0.28.0", features = ["derive"] }
+time = {
+  version = "0.3.55",
+  features = [
+    "formatting",
+    "parsing",
+    "serde",
+    "wasm-bindgen",
+  ]
+}
+tokio = { version = "1.54.1", features = ["rt-multi-thread"], optional = true }
+url = { version = "2.5.9", features = ["serde"] }
+uuid = { version = "1.29.3", features = ["serde"] }
+wasm-bindgen = { version = "0.2.130", optional = true }
+wasm-bindgen-futures = "0.4.80"
+web-sys = { version = "0.3.107", features = ["File", "FileList"] }
+
+[build-dependencies]
+cynic-codegen = "3.14.0"
+
+[workspace]
+resolver = "3"
+members = ["./", "./tauri", "./tauri-plugin"]
+
+[workspace.package]
+version = "0.0.0-alpha.35"
+edition = "2024"
+homepage = "https://bofe.app"
+repository = "https://github.com/bofe-dev/bofe-app"
+
+[workspace.dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = "2.13.1"
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+opt-level = 3
+strip = true
+lto = true
+panic = "abort"
+codegen-units = 1
+
+# Defines a size-optimized profile for the WASM bundle in release mode
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
