@@ -12,9 +12,9 @@ runs:
                   target/
               key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
         - uses: cargo-bins/cargo-binstall@v1.29.0
-        - name: Install Cargo Leptos
+        - name: Install Cargo Leptos & Leptosfmt
           shell: bash
-          run: cargo binstall -y cargo-leptos@0.3.12
+          run: cargo binstall -y cargo-leptos@0.3.13 leptosfmt@0.1.34
         - name: Add additional Rustup targets
           shell: bash
           run: rustup target add wasm32-unknown-unknown
