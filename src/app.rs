@@ -1,6 +1,6 @@
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
-use leptos_meta::{MetaTags, Title, provide_meta_context};
+use leptos_meta::{Html, MetaTags, Title, provide_meta_context};
 use leptos_router::components::{ParentRoute, Route, Router, Routes};
 use leptos_router::{StaticSegment, path};
 use time::Duration;
@@ -67,6 +67,8 @@ pub fn App() -> impl IntoView {
     });
 
     view! {
+        <Html attr:lang="en" attr:dir="ltr" attr:data-theme="dark" />
+
         // sets the document title
         <Title formatter=|page_title: String| {
             format!(

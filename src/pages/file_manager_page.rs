@@ -1,16 +1,29 @@
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 use leptos_router::components::{A, Outlet};
 
 use crate::components::{AboutModal, EditFileNodeModal, MoveFileNodeBar, StorageBar, TrashConfirmationModal};
 use crate::hooks::FileManagerContext;
 use crate::icons::lucide;
 use crate::layouts::UserLayout;
+use crate::utils::sleep;
 
 #[component]
 pub fn FileManagerPage() -> impl IntoView {
-    provide_context(FileManagerContext::new());
+    let file_manager_context = FileManagerContext::new();
+
+    provide_context(file_manager_context.clone());
 
     let open_about_modal = RwSignal::new(false);
+
+    Effect::new(move || {
+        if !file_manager_context.created_file_nodes.read().is_empty() {
+            spawn_local(async move {
+                sleep(250).await;
+                file_manager_context.created_file_nodes.write().clear();
+            });
+        }
+    });
 
     view! {
         <UserLayout drawer_side=move || {

@@ -26,6 +26,7 @@ pub fn HomePage() -> impl IntoView {
         if file_manager_context.edited_file_node.read().is_some()
             || file_manager_context.moved_file_node.read().is_some()
             || file_manager_context.trashed_file_node.read().is_some()
+            || !file_manager_context.created_file_nodes.read().is_empty()
         {
             file_nodes_resource.refetch();
         }
@@ -38,7 +39,7 @@ pub fn HomePage() -> impl IntoView {
             <BreadcrumbsItem href="#">"Home"</BreadcrumbsItem>
         </Breadcrumbs>
 
-        <FileNodeMenubar on_change=move |_| file_nodes_resource.refetch() />
+        <FileNodeMenubar />
 
         <FileNodesGrid
             resource=file_nodes_resource

@@ -19,7 +19,6 @@ use super::{FileNodeVisibilityField, FormProvider, H2, Modal, TextField};
 #[component]
 pub fn FileNodeMenubar(
     #[prop(optional)] resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
-    #[prop(into)] on_change: Callback<()>,
 ) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
     let file_node = Memo::new(move |_| {
@@ -39,7 +38,7 @@ pub fn FileNodeMenubar(
     let (pending_file_list, set_pending_file_list) = signal(None);
 
     view! {
-        <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
+        <ul class="menu menu-horizontal file-node-menubar" role="menu">
             <Show when=move || !*is_file.read()>
                 <li role="menuitem">
                     <button
@@ -94,14 +93,13 @@ pub fn FileNodeMenubar(
             }}
         </ul>
 
-        <NewFolderModal is_open=open_new_folder_modal parent_resource=resource on_success=on_change />
+        <NewFolderModal is_open=open_new_folder_modal parent_resource=resource />
 
         <UploadFilesModal
             parent_resource=resource
             file_list=pending_file_list
             on_close=move |_| {
                 set_pending_file_list.set(None);
-                on_change.run(());
             }
         />
     }
@@ -117,7 +115,7 @@ fn FileNodeDropdown(file_node: FileNodeFragment) -> impl IntoView {
                 <lucide::EllipsisVertical />
             </button>
 
-            <DropdownContent class="mt-3">
+            <DropdownContent class="mt-5">
                 <ul>
                     <FileNodeMenuItems file_node=file_node />
                 </ul>
@@ -130,8 +128,8 @@ fn FileNodeDropdown(file_node: FileNodeFragment) -> impl IntoView {
 fn NewFolderModal(
     is_open: RwSignal<bool>,
     parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
-    #[prop(into)] on_success: Callback<()>,
 ) -> impl IntoView {
+    let file_manager_context = use_file_manager_context();
     let toast_context = use_toast_context();
     let parent: Memo<Option<FileNodePreviewFragment>> = Memo::new(move |_| {
         parent_resource
@@ -154,8 +152,8 @@ fn NewFolderModal(
                         let mutation = CreateFolderMutation::build(variables);
                         let result = send_graphql_request(mutation).await;
                         match result {
-                            Ok(GraphQlResponse { data: Some(_), .. }) => {
-                                on_success.run(());
+                            Ok(GraphQlResponse { data: Some(CreateFolderMutation { create_folder }), .. }) => {
+                                file_manager_context.created_file_nodes.set(vec![create_folder]);
                                 toast_context.success("Folder created successfully");
                                 is_open.set(false);
                             }
@@ -186,6 +184,7 @@ fn UploadFilesModal(
     file_list: ReadSignal<Option<FileList>>,
     #[prop(into)] on_close: Callback<()>,
 ) -> impl IntoView {
+    let file_manager_context = use_file_manager_context();
     let is_open = RwSignal::new(false);
     let pending_files = Memo::new(move |_| {
         file_list
@@ -197,7 +196,7 @@ fn UploadFilesModal(
             })
             .unwrap_or_default()
     });
-    let uploads_result = RwSignal::new(vec![]);
+    let upload_results = RwSignal::new(vec![]);
 
     Effect::new(move || {
         if pending_files.read().is_empty() {
@@ -215,16 +214,25 @@ fn UploadFilesModal(
                 None
             };
 
+            let mut results = vec![];
+
             for (_, file) in pending_files.read_untracked().iter() {
                 let variables = UploadFileMutationVariables {
                     parent_id,
                     file: Upload,
                 };
                 let mutation = UploadFileMutation::build(variables);
-                let result = send_graphql_multipart_request(mutation, vec![("file", file.clone())]).await;
 
-                uploads_result.write().push(result);
+                results.push(send_graphql_multipart_request(mutation, vec![("file", file.clone())]).await);
             }
+
+            let created_file_nodes = results
+                .iter()
+                .filter_map(|result| result.as_ref().ok()?.data.as_ref().map(|data| data.upload_file.clone()))
+                .collect();
+
+            file_manager_context.created_file_nodes.set(created_file_nodes);
+            upload_results.set(results);
         });
     });
 
@@ -237,7 +245,7 @@ fn UploadFilesModal(
                     <div class="card-body flex-row justify-between">
                         <div class="font-bold">{file.name()}</div>
 
-                        {move || match uploads_result.read().get(index as usize) {
+                        {move || match upload_results.read().get(index as usize) {
                             Some(Ok(_)) => EitherOf3::A(lucide::Check),
                             Some(Err(_)) => EitherOf3::B(lucide::TriangleAlert),
                             _ => EitherOf3::C(view! { <div class="loading loading-spinner" /> }),
@@ -252,7 +260,7 @@ fn UploadFilesModal(
 #[component]
 pub fn UserFileNodeMenubar(user: UserFileNodeFragment) -> impl IntoView {
     view! {
-        <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
+        <ul class="menu menu-horizontal file-node-menubar" role="menu">
             <li role="menuitem">
                 <UserFileNodeDropdown user=user />
             </li>
@@ -268,7 +276,7 @@ fn UserFileNodeDropdown(user: UserFileNodeFragment) -> impl IntoView {
                 <lucide::EllipsisVertical />
             </button>
 
-            <DropdownContent class="mt-3">
+            <DropdownContent class="mt-5">
                 <ul>
                     <UserFileNodeMenuItems user=user.clone() file_node=user.file_node />
                 </ul>

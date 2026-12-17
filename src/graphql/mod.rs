@@ -28,7 +28,7 @@ use send_wrapper::SendWrapper;
 
 use crate::constants::HEADER_VALUE_APPLICATION_JSON;
 use crate::graphql::scalars::{Date, DateTime, Money, Upload};
-use crate::utils::{OrRequestError, RequestResult, post_request_builder};
+use crate::utils::{OrRequestError, RequestResult, api_post_request_builder};
 use crate::web_storage::clear_session;
 
 cynic::impl_scalar!(DateTime, schema::DateTime);
@@ -93,9 +93,8 @@ impl IdExt for Id {
 }
 
 pub fn graphql_request_builder() -> RequestBuilder {
-    let extra_headers = HeaderMap::from_iter([(ACCEPT, HEADER_VALUE_APPLICATION_JSON)]);
-
-    post_request_builder(GRAPHQL_API_URL.clone(), Some(extra_headers))
+    api_post_request_builder(GRAPHQL_API_URL.clone())
+        .headers(HeaderMap::from_iter([(ACCEPT, HEADER_VALUE_APPLICATION_JSON)]))
 }
 
 pub async fn send_graphql_request<Q, V>(operation: Operation<Q, V>) -> GraphQLResult<Q>
@@ -111,10 +110,8 @@ where
     let result = request_builder.await;
 
     if let Err(CynicReqwestError::ErrorResponse(status_code, _)) = result
-        && status_code == StatusCode::UNAUTHORIZED
+        && [StatusCode::FORBIDDEN, StatusCode::UNAUTHORIZED].contains(&status_code)
     {
-        clear_session();
-
         let _ = window().location().reload();
     }
 

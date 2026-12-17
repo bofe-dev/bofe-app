@@ -5,13 +5,14 @@ use leptos_use_clipboard::{UseClipboardReturn, use_clipboard};
 use url::Url;
 use web_sys::MouseEvent;
 
+use crate::constants::APP_BASE_URL;
 use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeUrlFragment, UserFragment};
 use crate::graphql::queries::{FileNodeUrlQuery, UserByUsernameFileNodeUrlQuery};
 use crate::graphql::variables::{FileNodeVariables, UserByUsernameFileNodeVariables};
 use crate::graphql::{IdExt, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_toast_context};
 use crate::icons::lucide;
-use crate::utils::{APP_BASE_URL, UrlExt};
+use crate::utils::UrlExt;
 
 #[cfg(feature = "tauri")]
 use crate::tauri_client;

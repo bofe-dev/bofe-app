@@ -316,6 +316,8 @@ type FileNodeObject {
 	user: UserObject!
 	parent: FileNodeObject
 	name: String!
+	nameWithoutExtension: String!
+	extension: String
 	url: Url
 	thumbnailUrl(width: Int! = 256, height: Int! = 256): Url
 	visibility: FileNodeVisibility!

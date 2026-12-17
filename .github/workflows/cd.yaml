@@ -14,6 +14,7 @@ concurrency:
 env:
     API_BASE_URL: "https://api.bofe.app/"
     APP_BASE_URL: "https://bofe.app/"
+    APPLETS_INDEX_URL: "https://applets.bofe.app/index.json"
 
 jobs:
     build_web:

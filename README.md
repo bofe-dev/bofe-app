@@ -83,6 +83,7 @@
 | APP_ID                   | String |                        |
 | APP_JWE_SECRET           | String |                        |
 | APP_JWT_SECRET           | String |                        |
+| APPLETS_INDEX_URL        | String |                        |
 | CONFIRMATION_CODE_LENGTH | Number | 6                      |
 | MAX_FILE_SIZE_BYTES      | Number | 104857600              |
 
