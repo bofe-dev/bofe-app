@@ -43,7 +43,7 @@ pub fn TrashPage() -> impl IntoView {
             <BreadcrumbsItem href="#">"Trash"</BreadcrumbsItem>
         </Breadcrumbs>
 
-        <ul class="menu menu-horizontal bg-base-200 rounded-box w-full justify-end" role="menu">
+        <ul class="menu menu-horizontal file-node-menubar" role="menu">
 
             <li role="menuitem">
                 <button
