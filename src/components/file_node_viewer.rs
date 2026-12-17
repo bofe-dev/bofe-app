@@ -52,9 +52,7 @@ impl Applet {
         let mut applet_url = APPLETS_INDEX_URL.as_ref().unwrap().clone();
 
         applet_url.set_path(&self.path);
-        applet_url
-            .query_pairs_mut()
-            .append_pair("file_url", &file_url.to_string());
+        applet_url.query_pairs_mut().append_pair("file_url", file_url.as_ref());
 
         applet_url
     }
