@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "bofe-app"
-version = "0.0.0-alpha.35"
+version = "0.0.0-alpha.36"
 dependencies = [
  "anyhow",
  "axum",
@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "bofe-app-tauri"
-version = "0.0.0-alpha.35"
+version = "0.0.0-alpha.36"
 dependencies = [
  "bofe-app-tauri-plugin",
  "serde",
@@ -574,7 +574,7 @@ dependencies = [
 
 [[package]]
 name = "bofe-app-tauri-plugin"
-version = "0.0.0-alpha.35"
+version = "0.0.0-alpha.36"
 dependencies = [
  "serde",
  "tauri",
