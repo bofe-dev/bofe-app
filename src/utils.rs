@@ -8,7 +8,7 @@ use jwt_simple::algorithms::A256KWKey;
 use jwt_simple::prelude::{Claims, HS256Key, MACLike};
 use leptos::server_fn::ServerFnError;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
-use reqwest::{Client, IntoUrl, RequestBuilder};
+use reqwest::{Client, ClientBuilder, IntoUrl, RequestBuilder};
 use time::OffsetDateTime;
 use url::Url;
 
@@ -30,9 +30,6 @@ static APP_TOKEN: LazyLock<HeaderValue> = LazyLock::new(|| {
 
     token.parse().expect("Could not parse app token")
 });
-pub static APP_BASE_URL: LazyLock<Url> = LazyLock::new(|| {
-    Url::parse(option_env!("APP_BASE_URL").unwrap_or_else(|| "http://127.0.0.1:8080/")).expect("Could not get APP_URL")
-});
 static JWE_KEY: LazyLock<A256KWKey> = LazyLock::new(|| {
     let jwe_secret_base64 = env!("APP_JWE_SECRET");
     let jwe_secret = STANDARD
@@ -44,6 +41,12 @@ static JWE_KEY: LazyLock<A256KWKey> = LazyLock::new(|| {
         .with_key_id(APP_ID)
 });
 
+static API_REQUEST_CLIENT: LazyLock<Client> = LazyLock::new(|| {
+    ClientBuilder::new()
+        .default_headers(HeaderMap::from_iter([(HEADER_NAME_X_APP_TOKEN, APP_TOKEN.clone())]))
+        .build()
+        .expect("Could no get API_REQUEST_CLIENT")
+});
 static REQUEST_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
 
 pub type RequestResult<T> = Result<T, ServerFnError>;
@@ -106,14 +109,8 @@ pub async fn attempt_to_create_session(params: SessionParams) -> GraphQLResult<C
     Ok(response)
 }
 
-fn header_map(extra_headers: Option<HeaderMap>) -> HeaderMap {
-    let mut headers = if let Some(extra_headers) = extra_headers {
-        extra_headers
-    } else {
-        HeaderMap::new()
-    };
-
-    headers.insert(HEADER_NAME_X_APP_TOKEN, APP_TOKEN.clone());
+fn api_auth_header_map() -> HeaderMap {
+    let mut headers = HeaderMap::new();
 
     if let Ok(session) = get_session() {
         headers.insert(
@@ -140,16 +137,23 @@ pub fn current_local_date() -> String {
         .to_string()
 }
 
-pub fn get_request_builder<U>(url: U, extra_headers: Option<HeaderMap<HeaderValue>>) -> RequestBuilder
+pub fn api_get_request_builder<U>(url: U) -> RequestBuilder
 where
     U: IntoUrl,
 {
-    REQUEST_CLIENT.get(url).headers(header_map(extra_headers))
+    API_REQUEST_CLIENT.get(url).headers(api_auth_header_map())
 }
 
-pub fn post_request_builder<U>(url: U, extra_headers: Option<HeaderMap<HeaderValue>>) -> RequestBuilder
+pub fn api_post_request_builder<U>(url: U) -> RequestBuilder
 where
     U: IntoUrl,
 {
-    REQUEST_CLIENT.post(url).headers(header_map(extra_headers))
+    API_REQUEST_CLIENT.post(url).headers(api_auth_header_map())
+}
+
+pub fn get_request_builder<U>(url: U) -> RequestBuilder
+where
+    U: IntoUrl,
+{
+    REQUEST_CLIENT.get(url)
 }

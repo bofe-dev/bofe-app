@@ -6,13 +6,12 @@ use leptos_router::{hooks::use_params, params::Params};
 use uuid::Uuid;
 
 use crate::components::*;
-use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::UserFileNodeFragment;
 use crate::graphql::queries::{UserByUsernameFileNodeQuery, UserByUsernameFileNodesQuery};
 use crate::graphql::variables::{UserByUsernameFileNodeVariables, UserByUsernameFileNodesVariables};
 use crate::hooks::{use_graphql_local_resource, use_graphql_resource};
 use crate::layouts::CommonLayout;
-use crate::utils::{OrRequestError, UrlExt};
+use crate::utils::OrRequestError;
 
 #[derive(Params, PartialEq)]
 struct UserFileNodeParams {
@@ -62,9 +61,6 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                         let parents_username = username.clone();
                         let file_node = &user.file_node;
                         let file_node_name = file_node.name.clone();
-                        let file_node_url = file_node.url.clone();
-                        let file_node_file_type = file_node.file_type;
-                        let file_node_for_image = file_node.clone();
                         let file_node_parents = {
                             if let Some(mut current_parent) = user.file_node.parent.clone() {
                                 let mut parents = vec![current_parent.clone()];
@@ -111,61 +107,13 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
 
                                 <UserFileNodeMenubar user=user.clone() />
 
-                                {if file_node.is_folder {
-                                    Either::Left(view! { <UserFileNodes user=user parent_id=id /> })
-                                } else {
-                                    let file_node_url = file_node_url.unwrap();
-                                    Either::Right(
-                                        view! {
-                                            <div class="mt-4">
-                                                {match file_node_file_type.unwrap() {
-                                                    BlobFileType::ApplicationPdf | BlobFileType::TextPlain => {
-                                                        EitherOf3::A(
-                                                            view! {
-                                                                <embed
-                                                                    class="file-viewer-embed"
-                                                                    src=file_node_url.with_app_token().to_string()
-                                                                    type=file_node_file_type.unwrap().to_string()
-                                                                />
-                                                            },
-                                                        )
-                                                    }
-                                                    BlobFileType::ImageApng
-                                                    | BlobFileType::ImageAvif
-                                                    | BlobFileType::ImageBmp
-                                                    | BlobFileType::ImageGif
-                                                    | BlobFileType::ImageIco
-                                                    | BlobFileType::ImageJpeg
-                                                    | BlobFileType::ImagePng
-                                                    | BlobFileType::ImageSvgXml
-                                                    | BlobFileType::ImageWebp => {
-                                                        EitherOf3::B(
-                                                            view! {
-                                                                <FileNodeImageViewer
-                                                                    class="file-viewer-media"
-                                                                    file_node=file_node_for_image.clone()
-                                                                />
-                                                            },
-                                                        )
-                                                    }
-                                                    BlobFileType::VideoMp4
-                                                    | BlobFileType::VideoOgg
-                                                    | BlobFileType::VideoWebm => {
-                                                        EitherOf3::C(
-                                                            view! {
-                                                                <video
-                                                                    class="file-viewer-media"
-                                                                    src=file_node_url.with_app_token().to_string()
-                                                                    controls=true
-                                                                />
-                                                            },
-                                                        )
-                                                    }
-                                                }}
-                                            </div>
-                                        },
-                                    )
-                                }}
+                                <FileNodeViewer
+                                    file_node=file_node.clone()
+                                    folder_viewer_fn=move |_file_node| {
+                                        view! { <UserFolderViewer user=user.clone() parent_id=id /> }
+                                    }
+                                />
+
                             },
                         )
                     }
@@ -178,7 +126,7 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
 }
 
 #[component]
-fn UserFileNodes(user: UserFileNodeFragment, parent_id: Uuid) -> impl IntoView {
+fn UserFolderViewer(user: UserFileNodeFragment, parent_id: Uuid) -> impl IntoView {
     let user_file_nodes_resource = use_graphql_local_resource(
         {
             let username = user.username.clone();

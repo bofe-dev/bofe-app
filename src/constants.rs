@@ -2,9 +2,17 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use reqwest::header::{HeaderName, HeaderValue};
+use url::Url;
 
 use crate::graphql::enums::{BlobFileType, FileNodeVisibility};
 
+pub static APP_BASE_URL: LazyLock<Url> = LazyLock::new(|| {
+    Url::parse(option_env!("APP_BASE_URL").unwrap_or_else(|| "http://127.0.0.1:8080/"))
+        .expect("Could not parse APP_URL")
+});
+pub static APPLETS_INDEX_URL: LazyLock<Option<Url>> = LazyLock::new(|| {
+    option_env!("APPLETS_INDEX_URL").map(|value| Url::parse(value).expect("Could not parse APPLETS_INDEX_URLS"))
+});
 pub static CONFIRMATION_CODE_LENGTH: LazyLock<u8> =
     LazyLock::new(|| option_env!("CONFIRMATION_CODE_LENGTH").map_or(6, |value| value.parse().unwrap_or(6)));
 

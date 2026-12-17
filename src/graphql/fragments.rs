@@ -41,7 +41,7 @@ pub struct CurrentUserFragment {
 pub struct FileNodeFragment {
     pub id: Id,
     pub name: String,
-    #[allow(dead_code)]
+    pub extension: Option<String>,
     pub visibility: FileNodeVisibility,
     pub is_file: bool,
     pub is_folder: bool,
@@ -52,7 +52,7 @@ pub struct FileNodeFragment {
     pub parent: Option<FileNodeParentFragment>,
 }
 
-#[derive(QueryFragment)]
+#[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "FileNodeObject")]
 pub struct FileNodeIdFragment {
     #[allow(dead_code)]

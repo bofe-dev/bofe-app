@@ -30,7 +30,6 @@ pub struct ConfirmPasswordResetMutation {
 #[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "CreateFolderMutationVariables")]
 pub struct CreateFolderMutation {
-    #[allow(dead_code)]
     #[arguments(params: $params)]
     pub create_folder: FileNodeIdFragment,
 }
@@ -184,7 +183,7 @@ pub struct UploadAvatarImageMutation {
     pub upload_avatar_image: UserIdFragment,
 }
 
-#[derive(QueryFragment)]
+#[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "MutationRoot", variables = "UploadFileMutationVariables")]
 pub struct UploadFileMutation {
     #[allow(dead_code)]
