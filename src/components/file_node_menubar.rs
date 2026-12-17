@@ -38,7 +38,7 @@ pub fn FileNodeMenubar(
     let (pending_file_list, set_pending_file_list) = signal(None);
 
     view! {
-        <ul class="file-node-menubar" role="menu">
+        <ul class="menu menu-horizontal file-node-menubar" role="menu">
             <Show when=move || !*is_file.read()>
                 <li role="menuitem">
                     <button
@@ -115,7 +115,7 @@ fn FileNodeDropdown(file_node: FileNodeFragment) -> impl IntoView {
                 <lucide::EllipsisVertical />
             </button>
 
-            <DropdownContent class="mt-3">
+            <DropdownContent class="mt-5">
                 <ul>
                     <FileNodeMenuItems file_node=file_node />
                 </ul>
@@ -260,7 +260,7 @@ fn UploadFilesModal(
 #[component]
 pub fn UserFileNodeMenubar(user: UserFileNodeFragment) -> impl IntoView {
     view! {
-        <ul class="file-node-menubar" role="menu">
+        <ul class="menu menu-horizontal file-node-menubar" role="menu">
             <li role="menuitem">
                 <UserFileNodeDropdown user=user />
             </li>
@@ -276,7 +276,7 @@ fn UserFileNodeDropdown(user: UserFileNodeFragment) -> impl IntoView {
                 <lucide::EllipsisVertical />
             </button>
 
-            <DropdownContent class="mt-3">
+            <DropdownContent class="mt-5">
                 <ul>
                     <UserFileNodeMenuItems user=user.clone() file_node=user.file_node />
                 </ul>

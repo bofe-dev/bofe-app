@@ -182,7 +182,9 @@ where
                                 }
                                 None => {
                                     EitherOf3::C(
-                                        view! { <div class="text-center my-6">"No applet found for this file type."</div> },
+                                        view! {
+                                            <div class="text-center my-6">"No applet found for this file type."</div>
+                                        },
                                     )
                                 }
                             }
