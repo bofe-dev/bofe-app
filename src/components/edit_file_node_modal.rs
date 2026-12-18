@@ -1,13 +1,11 @@
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
 use crate::components::{FileNodeVisibilityField, FormProvider, H2, Modal, TextField};
 use crate::graphql::mutations::UpdateFileNodeMutation;
 use crate::graphql::variables::UpdateFileNodeMutationVariables;
 use crate::graphql::{IdExt, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_toast_context};
-use crate::utils::sleep;
 
 #[component]
 pub fn EditFileNodeModal() -> impl IntoView {
@@ -22,15 +20,6 @@ pub fn EditFileNodeModal() -> impl IntoView {
 
     Effect::new(move || {
         is_open.set(editing_file_node.read().is_some());
-    });
-
-    Effect::new(move || {
-        if file_manager_context.edited_file_node.read().is_some() {
-            spawn_local(async move {
-                sleep(250).await;
-                file_manager_context.edited_file_node.set(None);
-            });
-        }
     });
 
     view! {

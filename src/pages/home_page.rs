@@ -22,13 +22,12 @@ pub fn HomePage() -> impl IntoView {
         file_manager_context.destination_is_valid.set(true);
     });
 
-    Effect::new(move |_| {
-        if file_manager_context.edited_file_node.read().is_some()
-            || file_manager_context.moved_file_node.read().is_some()
-            || file_manager_context.trashed_file_node.read().is_some()
-            || !file_manager_context.created_file_nodes.read().is_empty()
-        {
-            file_nodes_resource.refetch();
+    Effect::new({
+        let file_manager_context = file_manager_context.clone();
+        move |_| {
+            if file_manager_context.has_changed() {
+                file_nodes_resource.refetch();
+            }
         }
     });
 

@@ -1,12 +1,10 @@
 use cynic::{GraphQlResponse, MutationBuilder};
 use leptos::prelude::*;
-use wasm_bindgen_futures::spawn_local;
 
 use crate::graphql::IdExt;
 use crate::graphql::mutations::MoveFileNodeToTrashMutation;
 use crate::graphql::variables::FileNodeVariables;
 use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context};
-use crate::utils::sleep;
 
 use super::ConfirmationModal;
 
@@ -44,15 +42,6 @@ pub fn TrashConfirmationModal() -> impl IntoView {
                 }
                 _ => {}
             }
-        }
-    });
-
-    Effect::new(move || {
-        if file_manager_context.trashed_file_node.read().is_some() {
-            spawn_local(async move {
-                sleep(250).await;
-                file_manager_context.trashed_file_node.set(None);
-            });
         }
     });
 
