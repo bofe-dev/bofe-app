@@ -255,7 +255,9 @@ fn UploadFilesModal(
 
                         {move || match upload_results.read().get(index as usize) {
                             Some(Ok(GraphQlResponse { data: Some(_), .. })) => EitherOf3::A(lucide::Check),
-                            Some(Ok(GraphQlResponse { errors: Some(_), .. })) | Some(Err(_)) => EitherOf3::B(lucide::TriangleAlert),
+                            Some(Ok(GraphQlResponse { errors: Some(_), .. })) | Some(Err(_)) => {
+                                EitherOf3::B(lucide::TriangleAlert)
+                            }
                             _ => EitherOf3::C(view! { <div class="loading loading-spinner" /> }),
                         }}
                     </div>
