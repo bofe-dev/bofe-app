@@ -150,6 +150,8 @@ pub fn EmptyTrashConfirmationModal(is_open: RwSignal<bool>, #[prop(into)] on_suc
                 }
                 _ => {}
             }
+
+            is_open.set(false);
         }
     });
 
@@ -198,6 +200,8 @@ pub fn RestoreConfirmationModal(
                 }
                 _ => {}
             }
+
+            is_open.set(false);
         }
     });
 
@@ -251,6 +255,8 @@ pub fn DeleteConfirmationModal(
                 }
                 _ => {}
             }
+
+            is_open.set(false);
         }
     });
 
