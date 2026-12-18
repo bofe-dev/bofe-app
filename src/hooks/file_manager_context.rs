@@ -1,10 +1,10 @@
 use leptos::prelude::*;
 
-use crate::graphql::fragments::{FileNodeIdFragment, FileNodePreviewFragment};
+use crate::graphql::fragments::FileNodePreviewFragment;
 
 #[derive(Clone)]
 pub struct FileManagerContext {
-    pub created_file_nodes: RwSignal<Vec<FileNodeIdFragment>>,
+    pub created_file_nodes: RwSignal<Vec<FileNodePreviewFragment>>,
     pub editing_file_node: RwSignal<Option<FileNodePreviewFragment>>,
     pub edited_file_node: RwSignal<Option<FileNodePreviewFragment>>,
     pub moving_file_node: RwSignal<Option<FileNodePreviewFragment>>,
@@ -32,6 +32,13 @@ impl FileManagerContext {
 
     pub fn disable_actions(&self) -> bool {
         self.moving_file_node.read().is_some()
+    }
+
+    pub fn has_changed(&self) -> bool {
+        !self.created_file_nodes.read().is_empty()
+            || self.edited_file_node.read().is_some()
+            || self.moved_file_node.read().is_some()
+            || self.trashed_file_node.read().is_some()
     }
 }
 

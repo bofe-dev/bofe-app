@@ -1,7 +1,6 @@
 use cynic::GraphQlResponse;
 use cynic::MutationBuilder;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
 use crate::graphql::IdExt;
 use crate::graphql::fragments::FileNodePreviewFragment;
@@ -9,7 +8,6 @@ use crate::graphql::mutations::UpdateFileNodeParentMutation;
 use crate::graphql::variables::UpdateFileNodeParentMutationVariables;
 use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context};
 use crate::icons::lucide;
-use crate::utils::sleep;
 
 #[component]
 pub fn MoveFileNodeBar() -> impl IntoView {
@@ -52,11 +50,6 @@ pub fn MoveFileNodeBar() -> impl IntoView {
                             .set(Some(update_file_node_parent.clone()));
                         file_manager_context.moving_file_node.set(None);
                         toast_context.success("Moved successfully");
-
-                        spawn_local(async move {
-                            sleep(250).await;
-                            file_manager_context.moved_file_node.set(None);
-                        });
                     }
                     Ok(GraphQlResponse { errors, .. }) => {
                         let message = errors
