@@ -197,6 +197,7 @@ fn UploadFilesModal(
             .unwrap_or_default()
     });
     let upload_results = RwSignal::new(vec![]);
+    let is_closable = Memo::new(move |_| pending_files.read().len() <= upload_results.read().len());
 
     Effect::new(move || {
         if pending_files.read().is_empty() {
@@ -237,7 +238,14 @@ fn UploadFilesModal(
     });
 
     view! {
-        <Modal is_open=is_open on_close=on_close>
+        <Modal
+            is_open=is_open
+            is_closable=false
+            on_close=move |_| {
+                upload_results.set(vec![]);
+                on_close.run(())
+            }
+        >
             <H2>"Uploading files"</H2>
 
             <For each=move || pending_files.get() key=|(index, _)| *index let((index, file))>
@@ -246,13 +254,28 @@ fn UploadFilesModal(
                         <div class="font-bold">{file.name()}</div>
 
                         {move || match upload_results.read().get(index as usize) {
-                            Some(Ok(_)) => EitherOf3::A(lucide::Check),
-                            Some(Err(_)) => EitherOf3::B(lucide::TriangleAlert),
+                            Some(Ok(GraphQlResponse { data: Some(_), .. })) => EitherOf3::A(lucide::Check),
+                            Some(Ok(GraphQlResponse { errors: Some(_), .. })) | Some(Err(_)) => EitherOf3::B(lucide::TriangleAlert),
                             _ => EitherOf3::C(view! { <div class="loading loading-spinner" /> }),
                         }}
                     </div>
                 </div>
             </For>
+
+            <div class="modal-action">
+                <button
+                    class="btn"
+                    disabled=move || !*is_closable.read()
+                    on:click=move |event| {
+                        event.prevent_default();
+                        if *is_closable.read_untracked() {
+                            is_open.set(false);
+                        }
+                    }
+                >
+                    "Close"
+                </button>
+            </div>
         </Modal>
     }
 }

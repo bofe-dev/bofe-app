@@ -442,6 +442,8 @@ fn RestoreSubscriptionConfirmationModal(is_open: RwSignal<bool>) -> impl IntoVie
             }
             _ => toast_context.error("Failed to restore subscription"),
         }
+
+        is_open.set(false);
     });
 
     view! {
@@ -486,6 +488,8 @@ fn CancelSubscriptionConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView
                 }
                 _ => toast_context.error("Failed to cancel subscription"),
             }
+
+            is_open.set(false);
         }
     });
 

@@ -1,5 +1,6 @@
 use std::sync::LazyLock;
 
+use leptos::either::Either;
 use leptos::ev::{keydown, popstate};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -9,27 +10,49 @@ use crate::utils::sleep;
 
 static STATE_MODAL_OPEN: LazyLock<JsValue> = LazyLock::new(|| JsValue::from_str("modal_open"));
 
+fn push_history_state() {
+    if let Ok(history) = window().history()
+        && history.state() != Ok(STATE_MODAL_OPEN.clone())
+    {
+        let _ = history.push_state(&STATE_MODAL_OPEN, "");
+    }
+}
+
 #[component]
 pub fn ConfirmationModal(
     is_open: RwSignal<bool>,
     #[prop(into)] on_accept: Callback<()>,
     #[prop(into, optional)] on_cancel: Option<Callback<()>>,
+    #[prop(into, optional)] on_close: Option<Callback<()>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let children_store = StoredValue::new(children);
+    let is_accepted = RwSignal::new(false);
 
     view! {
-        <Modal is_closable=false is_open>
+        <Modal
+            is_closable=false
+            is_open
+            on_close=move |_| {
+                is_accepted.set(false);
+                if let Some(on_close) = on_close {
+                    on_close.run(())
+                }
+            }
+        >
             <div>{children_store.read_value()()}</div>
 
             <div class="modal-action">
                 <button
                     class="btn"
+                    disabled=is_accepted
                     on:click=move |event| {
                         event.prevent_default();
-                        is_open.set(false);
-                        if let Some(on_cancel) = on_cancel {
-                            on_cancel.run(());
+                        if !*is_accepted.read_untracked() {
+                            is_open.set(false);
+                            if let Some(on_cancel) = on_cancel {
+                                on_cancel.run(());
+                            }
                         }
                     }
                 >
@@ -38,13 +61,23 @@ pub fn ConfirmationModal(
 
                 <button
                     class="btn btn-primary"
+                    disabled=is_accepted
                     on:click=move |event| {
                         event.prevent_default();
-                        is_open.set(false);
-                        on_accept.run(());
+                        if !*is_accepted.read_untracked() {
+                            is_accepted.set(true);
+                            on_accept.run(());
+                        }
                     }
                 >
-                    "Accept"
+                    {move || {
+                        if *is_accepted.read_untracked() {
+                            Either::Left(view! { <span class="loading loading-spinner" /> })
+                        } else {
+                            Either::Right("Accept")
+                        }
+                    }}
+
                 </button>
             </div>
         </Modal>
@@ -62,12 +95,6 @@ pub fn Modal(
 ) -> impl IntoView {
     let is_mounted = RwSignal::new(*is_open.read_untracked());
     let children_store = StoredValue::new(children);
-
-    let push_history_state = || {
-        if let Ok(history) = window().history() {
-            let _ = history.push_state(&STATE_MODAL_OPEN, "");
-        }
-    };
 
     Effect::watch(
         move || (*is_open.read(), *is_mounted.read()),

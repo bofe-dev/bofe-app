@@ -176,6 +176,7 @@ fn LogoutConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView {
                 user_context.refetch();
                 toast_context.info("Session finished");
                 navigate("/login", Default::default());
+                is_open.set(false);
             }
         >
             "Are you sure you want to logout?"

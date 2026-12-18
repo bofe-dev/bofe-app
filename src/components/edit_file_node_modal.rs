@@ -12,15 +12,27 @@ pub fn EditFileNodeModal() -> impl IntoView {
     let file_manager_context = use_file_manager_context();
     let toast_context = use_toast_context();
     let is_open = RwSignal::new(false);
-    let editing_file_node = Memo::new(move |_| file_manager_context.editing_file_node.get());
-    let parent =
-        Memo::new(move |_| editing_file_node.with(|f| f.as_ref().and_then(|f| f.parent.clone()).map(|p| p.into())));
-
-    let is_folder = Memo::new(move |_| editing_file_node.with(|f| f.as_ref().map(|f| f.is_folder).unwrap_or_default()));
-
-    Effect::new(move || {
-        is_open.set(editing_file_node.read().is_some());
+    let parent = Memo::new(move |_| {
+        file_manager_context
+            .editing_file_node
+            .with(|f| f.as_ref().and_then(|f| f.parent.clone()).map(|p| p.into()))
     });
+
+    let is_folder = Memo::new(move |_| {
+        file_manager_context
+            .editing_file_node
+            .with(|f| f.as_ref().map(|f| f.is_folder).unwrap_or_default())
+    });
+
+    Effect::watch(
+        move || file_manager_context.editing_file_node.get(),
+        move |editing_file_node, _, _| {
+            if editing_file_node.is_some() {
+                is_open.set(true);
+            }
+        },
+        true,
+    );
 
     view! {
         <Modal
@@ -37,7 +49,9 @@ pub fn EditFileNodeModal() -> impl IntoView {
                 move |form_context, params| {
                     let file_manager_context = file_manager_context.clone();
                     let toast_context = toast_context.clone();
-                    let id = editing_file_node.with_untracked(|f| f.as_ref().unwrap().id.into_uuid());
+                    let id = file_manager_context
+                        .editing_file_node
+                        .with_untracked(|f| f.as_ref().unwrap().id.into_uuid());
                     async move {
                         let variables = UpdateFileNodeMutationVariables {
                             id,
@@ -47,8 +61,10 @@ pub fn EditFileNodeModal() -> impl IntoView {
                         let result = send_graphql_request(mutation).await;
                         match result {
                             Ok(GraphQlResponse { data: Some(_), .. }) => {
-                                file_manager_context.edited_file_node.set(editing_file_node.get_untracked());
-                                file_manager_context.editing_file_node.set(None);
+                                is_open.set(false);
+                                file_manager_context
+                                    .edited_file_node
+                                    .set(file_manager_context.editing_file_node.get_untracked());
                                 toast_context
                                     .success(
                                         format!(
@@ -77,10 +93,10 @@ pub fn EditFileNodeModal() -> impl IntoView {
                     id="name"
                     label="Name"
                     required=true
-                    value=move || editing_file_node.with(|f| f.as_ref().map(|f| f.name.clone()))
+                    value=move || file_manager_context.editing_file_node.with(|f| f.as_ref().map(|f| f.name.clone()))
                 />
 
-                <FileNodeVisibilityField file_node=editing_file_node parent=parent />
+                <FileNodeVisibilityField file_node=file_manager_context.editing_file_node parent=parent />
             </FormProvider>
         </Modal>
     }
