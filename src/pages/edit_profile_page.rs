@@ -6,7 +6,7 @@ use strum::IntoEnumIterator;
 use web_sys::{File, FileList};
 
 use crate::components::{CountryField, FormProvider, H1, H2, InputFileHidden, SelectField, TextField};
-use crate::constants::RASTER_IMAGE_TYPES;
+use crate::constants::{MAX_FILE_SIZE_BYTES, RASTER_IMAGE_TYPES};
 use crate::enums::InputType;
 use crate::graphql::enums::LanguageCode;
 use crate::graphql::fragments::UserProfileFragment;
@@ -146,6 +146,11 @@ pub fn EditAvatarImage(profile: UserProfileFragment, #[prop(into)] on_success: C
             };
 
             async move {
+                if files.iter().any(|(_, file)| file.size() > *MAX_FILE_SIZE_BYTES as f64) {
+                    toast_context.error("File exceeds the maximum allowed size");
+                    return;
+                }
+
                 let result = if !files.is_empty() {
                     let mutation = UploadAvatarImageMutation::build(variables);
                     send_graphql_multipart_request(mutation, files).await

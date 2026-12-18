@@ -15,6 +15,8 @@ pub static APPLETS_INDEX_URL: LazyLock<Option<Url>> = LazyLock::new(|| {
 });
 pub static CONFIRMATION_CODE_LENGTH: LazyLock<u8> =
     LazyLock::new(|| option_env!("CONFIRMATION_CODE_LENGTH").map_or(6, |value| value.parse().unwrap_or(6)));
+pub static MAX_FILE_SIZE_BYTES: LazyLock<u32> =
+    LazyLock::new(|| option_env!("MAX_FILE_SIZE_BYTES").map_or(104857600, |value| value.parse().unwrap_or(104857600)));
 
 pub const HEADER_NAME_X_APP_TOKEN: HeaderName = HeaderName::from_static("x-app-token");
 pub const HEADER_VALUE_APPLICATION_JSON: HeaderValue = HeaderValue::from_static("application/json");

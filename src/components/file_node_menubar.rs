@@ -5,6 +5,7 @@ use leptos::task::spawn_local;
 use web_sys::FileList;
 
 use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, InputFileHidden, UserFileNodeMenuItems};
+use crate::constants::MAX_FILE_SIZE_BYTES;
 use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment, UserFileNodeFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
 use crate::graphql::scalars::Upload;
@@ -217,14 +218,22 @@ fn UploadFilesModal(
 
             let mut results = vec![];
 
-            for (_, file) in pending_files.read_untracked().iter() {
+            for (_, file) in pending_files.get_untracked().into_iter() {
+                if file.size() > *MAX_FILE_SIZE_BYTES as f64 {
+                    results.push(Err(ServerFnError::Request(
+                        "File exceeds the maximum allowed size".to_owned(),
+                    )));
+
+                    continue;
+                }
+
                 let variables = UploadFileMutationVariables {
                     parent_id,
                     file: Upload,
                 };
                 let mutation = UploadFileMutation::build(variables);
 
-                results.push(send_graphql_multipart_request(mutation, vec![("file", file.clone())]).await);
+                results.push(send_graphql_multipart_request(mutation, vec![("file", file)]).await);
             }
 
             let created_file_nodes = results
