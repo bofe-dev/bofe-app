@@ -147,7 +147,7 @@ resolver = "3"
 members = ["./", "./tauri", "./tauri-plugin"]
 
 [workspace.package]
-version = "0.0.0-alpha.36"
+version = "0.0.0-alpha.37"
 edition = "2024"
 homepage = "https://bofe.app"
 repository = "https://github.com/bofe-dev/bofe-app"

@@ -413,6 +413,7 @@ type QueryRoot {
 	fileNodes(parentId: UUID): [FileNodeObject!]!
 	fileNode(id: UUID!): FileNodeObject!
 	polarCheckoutSession(id: UUID!): PolarCheckoutSessionObject!
+	searchFileNodes(query: String!): [FileNodeObject!]!
 	trashedFileNodes: [FileNodeObject!]!
 	userByUsername(username: String!): UserObject!
 }
