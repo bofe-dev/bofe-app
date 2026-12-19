@@ -3,7 +3,7 @@ use cynic::{Id, QueryFragment};
 use serde::Serialize;
 use url::Url;
 
-use super::enums::{BlobFileType, CountryCode, FileNodeVisibility, LanguageCode, PolarCheckoutSessionStatus};
+use super::enums::{BlobFileType, BlobKind, CountryCode, FileNodeVisibility, LanguageCode, PolarCheckoutSessionStatus};
 use super::variables::{UserByUsernameFileNodeVariablesFields, UserByUsernameFileNodesVariablesFields};
 use super::{Date, DateTime, Money, schema};
 
@@ -48,7 +48,8 @@ pub struct FileNodeFragment {
     #[arguments(width: 1024, height: 1024)]
     pub thumbnail_url: Option<Url>,
     pub url: Option<Url>,
-    pub file_type: Option<BlobFileType>,
+    pub blob_file_type: Option<BlobFileType>,
+    pub blob_kind: Option<BlobKind>,
     pub parent: Option<FileNodeParentFragment>,
 }
 
@@ -78,7 +79,8 @@ pub struct FileNodePreviewFragment {
     pub is_file: bool,
     pub is_folder: bool,
     pub thumbnail_url: Option<Url>,
-    pub file_type: Option<BlobFileType>,
+    pub blob_file_type: Option<BlobFileType>,
+    pub blob_kind: Option<BlobKind>,
     pub parent: Option<FileNodeParentFragment>,
 }
 
@@ -91,7 +93,8 @@ impl From<&FileNodeFragment> for FileNodePreviewFragment {
             is_file: value.is_file,
             is_folder: value.is_folder,
             thumbnail_url: value.thumbnail_url.clone(),
-            file_type: value.file_type,
+            blob_file_type: value.blob_file_type,
+            blob_kind: value.blob_kind,
             parent: value.parent.clone(),
         }
     }
@@ -112,7 +115,8 @@ impl From<&FileNodeParentFragment> for FileNodePreviewFragment {
             is_file: false,
             is_folder: true,
             thumbnail_url: None,
-            file_type: None,
+            blob_file_type: None,
+            blob_kind: None,
             parent: value.parent.clone().map(|p| *p),
         }
     }

@@ -1,18 +1,37 @@
 enum BlobFileType {
 	APPLICATION_PDF
+	AUDIO_AAC
+	AUDIO_FLAC
+	AUDIO_MP4
+	AUDIO_MPEG
+	AUDIO_OGG
+	AUDIO_OPUS
+	AUDIO_VND_WAVE
+	AUDIO_XM4A
 	IMAGE_APNG
 	IMAGE_AVIF
 	IMAGE_BMP
 	IMAGE_GIF
 	IMAGE_ICO
 	IMAGE_JPEG
+	IMAGE_JXL
 	IMAGE_PNG
 	IMAGE_SVG_XML
 	IMAGE_WEBP
 	TEXT_PLAIN
 	VIDEO_MP4
 	VIDEO_OGG
+	VIDEO_QUICKTIME
 	VIDEO_WEBM
+	VIDEO_XM4V
+}
+
+enum BlobKind {
+	AUDIO
+	DOCUMENT
+	IMAGE
+	TEXT
+	VIDEO
 }
 
 scalar ByteSize
@@ -321,7 +340,9 @@ type FileNodeObject {
 	url: Url
 	thumbnailUrl(width: Int! = 256, height: Int! = 256): Url
 	visibility: FileNodeVisibility!
-	fileType: BlobFileType
+	fileType: BlobFileType @deprecated(reason: "Use blobFileType instead.")
+	blobFileType: BlobFileType
+	blobKind: BlobKind
 	isFile: Boolean!
 	isFolder: Boolean!
 	createdAt: DateTime!
@@ -523,6 +544,10 @@ input UserParams {
 	countryCode: CountryCode!
 }
 
+"""
+Marks an element of a GraphQL schema as no longer supported.
+"""
+directive @deprecated(reason: String = "No longer supported") on FIELD_DEFINITION | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION | ENUM_VALUE
 """
 Directs the executor to include this field or fragment only when the `if` argument is true.
 """

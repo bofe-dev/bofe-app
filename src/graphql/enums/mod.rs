@@ -1,3 +1,4 @@
+mod blob_file_type;
 mod country_code;
 
 use cynic::Enum;
@@ -5,39 +6,8 @@ use leptos::attr::IntoAttributeValue;
 
 use super::schema;
 
+pub use blob_file_type::{BlobFileType, BlobKind};
 pub use country_code::CountryCode;
-
-#[derive(Enum, strum::Display, strum::EnumIter, Clone, Copy, PartialEq)]
-pub enum BlobFileType {
-    #[strum(serialize = "application/pdf")]
-    ApplicationPdf,
-    #[strum(serialize = "image/apng")]
-    ImageApng,
-    #[strum(serialize = "image/avif")]
-    ImageAvif,
-    #[strum(serialize = "image/bmp")]
-    ImageBmp,
-    #[strum(serialize = "image/gif")]
-    ImageGif,
-    #[strum(serialize = "image/vnd.microsoft.icon")]
-    ImageIco,
-    #[strum(serialize = "image/jpeg")]
-    ImageJpeg,
-    #[strum(serialize = "image/png")]
-    ImagePng,
-    #[strum(serialize = "image/svg+xml")]
-    ImageSvgXml,
-    #[strum(serialize = "image/webp")]
-    ImageWebp,
-    #[strum(serialize = "text/plain")]
-    TextPlain,
-    #[strum(serialize = "video/mp4")]
-    VideoMp4,
-    #[strum(serialize = "video/ogg")]
-    VideoOgg,
-    #[strum(serialize = "video/webm")]
-    VideoWebm,
-}
 
 #[derive(Enum, strum::Display, Clone, Copy, Eq, Hash, PartialEq)]
 #[strum(serialize_all = "SCREAMING_SNAKE_CASE")]

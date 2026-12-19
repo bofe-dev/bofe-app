@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use leptos::either::{EitherOf3, EitherOf4};
+use leptos::either::{EitherOf3, EitherOf5};
 use leptos::prelude::*;
 use leptos_router::components::{A, ToHref};
 
 use crate::constants::VISIBILITY_LABELS;
-use crate::graphql::enums::{BlobFileType, FileNodeVisibility};
+use crate::graphql::enums::{BlobKind, FileNodeVisibility};
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::icons::lucide;
 use crate::utils::RequestResult;
@@ -106,26 +106,17 @@ where
 
                 <div class="flex w-full gap-2">
                     {file_node
-                        .file_type
+                        .blob_kind
                         .as_ref()
-                        .map(|file_type| {
+                        .map(|blob_kind| {
                             view! {
                                 <div>
-                                    {match file_type {
-                                        BlobFileType::ApplicationPdf => EitherOf4::A(lucide::FileText),
-                                        BlobFileType::ImageApng
-                                        | BlobFileType::ImageAvif
-                                        | BlobFileType::ImageBmp
-                                        | BlobFileType::ImageGif
-                                        | BlobFileType::ImageIco
-                                        | BlobFileType::ImageJpeg
-                                        | BlobFileType::ImagePng
-                                        | BlobFileType::ImageSvgXml
-                                        | BlobFileType::ImageWebp => EitherOf4::B(lucide::FileImage),
-                                        BlobFileType::TextPlain => EitherOf4::C(lucide::File),
-                                        BlobFileType::VideoMp4 | BlobFileType::VideoOgg | BlobFileType::VideoWebm => {
-                                            EitherOf4::D(lucide::FilePlay)
-                                        }
+                                    {match blob_kind {
+                                        BlobKind::Audio => EitherOf5::C(lucide::FileMusic),
+                                        BlobKind::Document => EitherOf5::A(lucide::FileText),
+                                        BlobKind::Image => EitherOf5::B(lucide::FileImage),
+                                        BlobKind::Text => EitherOf5::D(lucide::File),
+                                        BlobKind::Video => EitherOf5::E(lucide::FilePlay),
                                     }}
                                 </div>
                             }
@@ -139,7 +130,7 @@ where
 
                     <p>
                         "Type: "
-                        {file_node.file_type.map(|t| t.to_string()).unwrap_or_else(|| "Folder".to_owned()).clone()}
+                        {file_node.blob_file_type.map(|t| t.to_string()).unwrap_or_else(|| "Folder".to_owned()).clone()}
                     </p>
                 </div>
             </A>

@@ -38,6 +38,24 @@ test.describe("file node page when user is authenticated", () => {
         await moveBar.getByRole("button", { name: "Cancel" }).click();
         await expect(moveBar).toBeHidden();
     });
+
+    test("should render an audio player for an audio file", async ({ page }) => {
+        await initGraphQLHandler(page, {
+            resolvers: () => ({
+                FileNodeObject: {
+                    fileType: () => "AUDIO_MP4",
+                    thumbnailUrl: () => null,
+                },
+            }),
+        });
+        await page.goto(`/f/${faker.string.uuid()}`);
+        await waitForSplash(page);
+
+        const audio = page.locator("audio.file-viewer-media");
+        await expect(audio).toHaveCount(1);
+        await expect(audio).toHaveAttribute("controls", "");
+        await expect(audio).toHaveAttribute("src", /app_token=/);
+    });
 });
 
 test.describe("file node page when user is unauthenticated", () => {
