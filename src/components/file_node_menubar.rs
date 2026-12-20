@@ -15,7 +15,7 @@ use crate::hooks::{use_file_manager_context, use_toast_context};
 use crate::icons::lucide;
 use crate::utils::RequestResult;
 
-use super::{FileNodeVisibilityField, FormProvider, H2, Modal, TextField};
+use super::{FileNodeVisibilityField, FormProvider, H2, Menubar, Modal, TextField};
 
 #[component]
 pub fn FileNodeMenubar(
@@ -39,7 +39,7 @@ pub fn FileNodeMenubar(
     let (pending_file_list, set_pending_file_list) = signal(None);
 
     view! {
-        <ul class="menu menu-horizontal file-node-menubar" role="menu">
+        <Menubar class="justify-end">
             <Show when=move || !*is_file.read()>
                 <li role="menuitem">
                     <button
@@ -92,7 +92,7 @@ pub fn FileNodeMenubar(
                             })
                     })
             }}
-        </ul>
+        </Menubar>
 
         <NewFolderModal is_open=open_new_folder_modal parent_resource=resource />
 
@@ -294,11 +294,11 @@ fn UploadFilesModal(
 #[component]
 pub fn UserFileNodeMenubar(user: UserFileNodeFragment) -> impl IntoView {
     view! {
-        <ul class="menu menu-horizontal file-node-menubar" role="menu">
+        <Menubar class="justify-end">
             <li role="menuitem">
                 <UserFileNodeDropdown user=user />
             </li>
-        </ul>
+        </Menubar>
     }
 }
 

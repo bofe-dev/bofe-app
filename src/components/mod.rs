@@ -166,6 +166,15 @@ pub fn InputFileHidden(
 }
 
 #[component]
+pub fn Menubar(#[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
+    view! {
+        <ul class=format!("menu menu-horizontal menubar {class}") role="menu">
+            {children()}
+        </ul>
+    }
+}
+
+#[component]
 pub fn NotFound() -> impl IntoView {
     view! {
         <Title text="Page not found" />

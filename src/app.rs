@@ -89,6 +89,8 @@ pub fn App() -> impl IntoView {
 
                             <Route path=path!("/f/:id") view=FileNodePage />
 
+                            <Route path=StaticSegment("search") view=SearchPage />
+
                             <Route path=StaticSegment("trash") view=TrashPage />
 
                             <Route path=StaticSegment("storage") view=StoragePage />

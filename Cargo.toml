@@ -117,6 +117,7 @@ leptos_router = "0.8.17"
 leptos-use-clipboard = "0.20.0"
 leptos-use-document-visibility = "0.20.0"
 leptos-use-interval-fn = "0.20.1"
+leptos-use-signal-debounce-throttle = "0.20.0"
 reqwest = { version = "0.13.5", features = ["json", "multipart"] }
 rust_iso3166 = "0.2.0"
 send_wrapper = { version = "0.6.0", features = ["futures"] }

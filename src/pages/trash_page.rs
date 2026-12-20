@@ -2,7 +2,7 @@ use cynic::{GraphQlResponse, MutationBuilder, QueryBuilder};
 use leptos::prelude::*;
 use leptos_meta::Title;
 
-use crate::components::{Breadcrumbs, BreadcrumbsItem, ConfirmationModal, FileNodesGrid};
+use crate::components::{Breadcrumbs, BreadcrumbsItem, ConfirmationModal, FileNodesGrid, Menubar};
 use crate::graphql::IdExt;
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::graphql::mutations::{DeleteFileNodeMutation, EmptyTrashMutation, RestoreFileNodeFromTrashMutation};
@@ -30,6 +30,8 @@ pub fn TrashPage() -> impl IntoView {
     let restoring_file_node = RwSignal::new(None);
     let deleting_file_node = RwSignal::new(None);
 
+    let empty_trash_disabled_context = file_manager_context.clone();
+
     Effect::new(move || {
         file_manager_context.moving_file_node.set(None);
         file_manager_context.destination_folder.set(None);
@@ -43,15 +45,11 @@ pub fn TrashPage() -> impl IntoView {
             <BreadcrumbsItem href="#">"Trash"</BreadcrumbsItem>
         </Breadcrumbs>
 
-        <ul class="menu menu-horizontal file-node-menubar" role="menu">
-
+        <Menubar class="justify-end">
             <li role="menuitem">
                 <button
                     role="button"
-                    disabled={
-                        let file_manager_context = file_manager_context.clone();
-                        move || is_empty.get() || file_manager_context.disable_actions()
-                    }
+                    disabled=move || is_empty.get() || empty_trash_disabled_context.disable_actions()
                     on:click=move |event| {
                         event.prevent_default();
                         open_empty_trash_modal.set(true);
@@ -62,10 +60,13 @@ pub fn TrashPage() -> impl IntoView {
                     <span class="max-sm:hidden">"Empty trash"</span>
                 </button>
             </li>
-        </ul>
+        </Menubar>
 
         <FileNodesGrid
-            disable_dropdowns=move || file_manager_context.disable_actions()
+            disable_dropdowns={
+                let file_manager_context = file_manager_context.clone();
+                move || file_manager_context.disable_actions()
+            }
             disable_links=true
             href_fn=move |_| "#"
             menu_items_fn=move |file_node| {

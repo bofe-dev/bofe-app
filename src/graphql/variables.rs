@@ -48,6 +48,11 @@ pub struct FileNodesVariables {
     pub parent_id: Option<Uuid>,
 }
 
+#[derive(QueryVariables)]
+pub struct SearchFileNodesVariables {
+    pub query: String,
+}
+
 #[derive(QueryVariables, Clone)]
 pub struct PolarCheckoutSessionVariables {
     pub id: Uuid,

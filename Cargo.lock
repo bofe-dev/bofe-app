@@ -541,6 +541,7 @@ dependencies = [
  "leptos-use-clipboard",
  "leptos-use-document-visibility",
  "leptos-use-interval-fn",
+ "leptos-use-signal-debounce-throttle",
  "leptos_axum",
  "leptos_meta",
  "leptos_router",
@@ -3209,6 +3210,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "leptos-use-fn-debounce-throttle"
+version = "0.20.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "afc5d3f02cbc211e47f8f5bc822c54fb0f16d6206051233c4647c3d49bb555b3"
+dependencies = [
+ "leptos",
+ "leptos-use-filters",
+]
+
+[[package]]
 name = "leptos-use-interval-fn"
 version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3230,6 +3241,18 @@ dependencies = [
  "cfg-if",
  "js-sys",
  "leptos",
+]
+
+[[package]]
+name = "leptos-use-signal-debounce-throttle"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "63f9dacad69077dfd6bd3649e6072b1ccd6d3a3c12019d353f5a62b708dcc9c1"
+dependencies = [
+ "leptos",
+ "leptos-use-filters",
+ "leptos-use-fn-debounce-throttle",
+ "paste",
 ]
 
 [[package]]
