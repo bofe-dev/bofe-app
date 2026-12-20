@@ -43,6 +43,13 @@ pub struct FileNodesQuery {
     pub file_nodes: Vec<FileNodePreviewFragment>,
 }
 
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot", variables = "SearchFileNodesVariables")]
+pub struct SearchFileNodesQuery {
+    #[arguments(query: $query)]
+    pub search_file_nodes: Vec<FileNodePreviewFragment>,
+}
+
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "QueryRoot", variables = "PolarCheckoutSessionVariables")]
 pub struct PolarCheckoutSessionQuery {

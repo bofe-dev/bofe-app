@@ -82,6 +82,18 @@ pub fn FileManagerPage() -> impl IntoView {
                 <li>
                     <A
                         attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                        attr:data-tip="Search"
+                        href="/search"
+                    >
+                        <lucide::Search class="my-1.5 size-5" />
+
+                        <span class="is-drawer-close:hidden">"Search"</span>
+                    </A>
+                </li>
+
+                <li>
+                    <A
+                        attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                         attr:data-tip="Trash"
                         href="/trash"
                     >

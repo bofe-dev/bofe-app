@@ -30,7 +30,7 @@ test.describe("file node page when user is authenticated", () => {
         await page.goto(`/f/${faker.string.uuid()}`);
         await waitForSplash(page);
 
-        await page.locator(".file-node-menubar button.btn-square").click();
+        await page.locator(".menubar button.btn-square").click();
         await page.getByRole("button", { name: "Move", exact: true }).click();
 
         const moveBar = page.getByRole("alert");

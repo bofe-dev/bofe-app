@@ -240,7 +240,7 @@ test.describe("file manager modals", () => {
         await page.locator(`.file-nodes-grid a[href="/f/${fixture.nestedFolderId}"]`).click();
         await expect(page).toHaveURL(`/f/${fixture.nestedFolderId}`);
 
-        await page.locator(".file-node-menubar .dropdown > button").click();
+        await page.locator(".menubar .dropdown > button").click();
         await page.getByRole("button", { name: "Move to trash", exact: true }).click();
         await page.locator("dialog.modal-open").getByRole("button", { name: "Accept", exact: true }).click();
 
