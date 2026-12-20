@@ -1,13 +1,13 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use leptos::either::{EitherOf3, EitherOf5};
+use leptos::either::{EitherOf3, EitherOf6};
 use leptos::prelude::*;
 use reqwest::header::CONTENT_TYPE;
 use serde::{Deserialize, Serialize};
 use url::Url;
 
 use crate::constants::APPLETS_INDEX_URL;
-use crate::graphql::enums::BlobFileType;
+use crate::graphql::enums::{BlobFileType, BlobKind};
 use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment};
 use crate::hooks::use_local_resource_with_loader;
 use crate::icons::lucide;
@@ -117,9 +117,23 @@ where
     });
 
     view! {
-        {match file_node.file_type {
-            Some(BlobFileType::TextPlain) => {
-                EitherOf5::A(
+        {match file_node.blob_kind {
+            Some(BlobKind::Audio) => {
+                EitherOf6::C(
+                    view! {
+                        <audio
+                            class="file-viewer-media"
+                            src=file_node.url.unwrap().with_app_token().to_string()
+                            controls=true
+                        />
+                    },
+                )
+            }
+            Some(BlobKind::Image) => {
+                EitherOf6::B(view! { <ImageViewer class="file-viewer-media" url=Some(file_node.url.unwrap()) /> })
+            }
+            Some(BlobKind::Text) => {
+                EitherOf6::A(
                     view! {
                         <embed
                             class="file-viewer-embed"
@@ -129,19 +143,8 @@ where
                     },
                 )
             }
-            Some(BlobFileType::ImageApng)
-            | Some(BlobFileType::ImageAvif)
-            | Some(BlobFileType::ImageBmp)
-            | Some(BlobFileType::ImageGif)
-            | Some(BlobFileType::ImageIco)
-            | Some(BlobFileType::ImageJpeg)
-            | Some(BlobFileType::ImagePng)
-            | Some(BlobFileType::ImageSvgXml)
-            | Some(BlobFileType::ImageWebp) => {
-                EitherOf5::B(view! { <ImageViewer class="file-viewer-media" url=Some(file_node.url.unwrap()) /> })
-            }
-            Some(BlobFileType::VideoMp4) | Some(BlobFileType::VideoOgg) | Some(BlobFileType::VideoWebm) => {
-                EitherOf5::C(
+            Some(BlobKind::Video) => {
+                EitherOf6::D(
                     view! {
                         <video
                             class="file-viewer-media"
@@ -151,10 +154,11 @@ where
                     },
                 )
             }
-            Some(file_type) => {
+            Some(_) => {
+                let file_type = file_node.blob_file_type.unwrap();
                 let extension = file_node.extension.clone().unwrap_or_default();
                 let file_url = file_node.url.as_ref().map(|url| url.clone().with_app_token());
-                EitherOf5::D(
+                EitherOf6::E(
                     view! {
                         {move || {
                             let resource = applets_list_resource.read();
@@ -192,7 +196,7 @@ where
                     },
                 )
             }
-            None => EitherOf5::E(folder_viewer_fn(file_node)),
+            None => EitherOf6::F(folder_viewer_fn(file_node)),
         }}
 
     }

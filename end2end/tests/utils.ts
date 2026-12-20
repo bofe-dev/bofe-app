@@ -29,7 +29,8 @@ const graphQLResolvers: GraphQLMockResolvers = (store) => ({
         isFile: (root) => !root.isFolder,
         url: (root) => (root.isFolder ? null : faker.image.url()),
         thumbnailUrl: (root) => (root.isFolder ? null : faker.image.url()),
-        fileType: (root) => (root.isFolder ? null : "IMAGE_JPEG"),
+        blobFileType: (root) => (root.isFolder ? null : "IMAGE_JPEG"),
+        blobKind: (root) => (root.isFolder ? null : "IMAGE"),
     },
 });
 

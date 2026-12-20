@@ -26,7 +26,8 @@ async function mockFileManagerGraphQL(page: Page) {
         isFolder: true,
         thumbnailUrl: null,
         url: null,
-        fileType: null,
+        blobFileType: null,
+        blobKind: null,
         parent: null,
     };
 
@@ -39,7 +40,8 @@ async function mockFileManagerGraphQL(page: Page) {
         isFolder: true,
         thumbnailUrl: null,
         url: null,
-        fileType: null,
+        blobFileType: null,
+        blobKind: null,
         parent,
     };
 
@@ -52,7 +54,8 @@ async function mockFileManagerGraphQL(page: Page) {
         isFolder: false,
         thumbnailUrl: null,
         url: null,
-        fileType: "IMAGE_JPEG",
+        blobFileType: "IMAGE_JPEG",
+        blobKind: "IMAGE",
         parent,
     };
 
