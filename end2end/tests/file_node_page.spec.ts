@@ -43,7 +43,8 @@ test.describe("file node page when user is authenticated", () => {
         await initGraphQLHandler(page, {
             resolvers: () => ({
                 FileNodeObject: {
-                    fileType: () => "AUDIO_MP4",
+                    blobFileType: () => "AUDIO_MP4",
+                    blobKind: () => "AUDIO",
                     thumbnailUrl: () => null,
                 },
             }),
