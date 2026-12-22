@@ -32,7 +32,6 @@ pub fn StoragePage() -> impl IntoView {
     let file_manager_context = use_file_manager_context();
 
     Effect::new({
-        let user_context = user_context.clone();
         move || {
             user_context.refetch();
             file_manager_context.moving_file_node.set(None);
@@ -101,7 +100,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                             open_restore_modal.set(true);
                         }
                     >
-                        <lucide::StarPlus />
+                        <lucide::Crown />
 
                         "Restore your subscription"
                     </button>
@@ -128,7 +127,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                                 open_update_modal.set(true);
                             }
                         >
-                            <lucide::StarPlus />
+                            <lucide::Crown />
 
                             "Update your subscription"
                         </button>
@@ -141,7 +140,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                                 open_cancel_modal.set(true);
                             }
                         >
-                            <lucide::StarX />
+                            <lucide::X />
 
                             "Cancel your subscription"
                         </button>
@@ -163,7 +162,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                             open_upgrade_modal.set(true);
                         }
                     >
-                        <lucide::StarPlus />
+                        <lucide::Crown />
 
                         "Upgrade your subscription"
                     </button>
@@ -202,7 +201,6 @@ fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) 
                 #[cfg(feature = "tauri")]
                 {
                     let checkout_session_url = checkout_session_url.to_owned();
-                    let toast_context = toast_context.clone();
 
                     leptos::task::spawn_local(async move {
                         if crate::tauri_client::opener::open_url(&checkout_session_url, Some("inAppBrowser"))
@@ -405,7 +403,7 @@ fn UpdateSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) -
                             });
                     }
                 >
-                    <lucide::StarPlus />
+                    <lucide::Crown />
 
                     "Update subscription"
                 </button>
@@ -466,31 +464,28 @@ fn CancelSubscriptionConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView
     let cancel_action = use_graphql_action(CancelPolarSubscriptionMutation::build);
     let cancel_action_value = cancel_action.value();
 
-    Effect::new({
-        let user_context = user_context.clone();
-        move || {
-            let Some(ref result) = *cancel_action_value.read() else {
-                return;
-            };
+    Effect::new(move || {
+        let Some(ref result) = *cancel_action_value.read() else {
+            return;
+        };
 
-            match result {
-                Ok(GraphQlResponse { data: Some(_), .. }) => {
-                    user_context.refetch();
-                    toast_context.success("Subscription canceled successfully");
-                }
-                Ok(GraphQlResponse {
-                    errors: Some(errors), ..
-                }) => {
-                    toast_context.error(errors.first().map_or_else(
-                        || "Failed to cancel subscription".to_owned(),
-                        |error| error.message.clone(),
-                    ));
-                }
-                _ => toast_context.error("Failed to cancel subscription"),
+        match result {
+            Ok(GraphQlResponse { data: Some(_), .. }) => {
+                user_context.refetch();
+                toast_context.success("Subscription canceled successfully");
             }
-
-            is_open.set(false);
+            Ok(GraphQlResponse {
+                errors: Some(errors), ..
+            }) => {
+                toast_context.error(errors.first().map_or_else(
+                    || "Failed to cancel subscription".to_owned(),
+                    |error| error.message.clone(),
+                ));
+            }
+            _ => toast_context.error("Failed to cancel subscription"),
         }
+
+        is_open.set(false);
     });
 
     view! {

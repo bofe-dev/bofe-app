@@ -89,41 +89,35 @@ fn ChangeEmailPasswordModal(
         <Modal is_open>
             <H2>"Confirm with password"</H2>
 
-            <FormProvider on_action={
-                let toast_context = toast_context.clone();
-                let user_context = user_context.clone();
-                move |form_context, params: PasswordFormParams| {
-                    let toast_context = toast_context.clone();
-                    let user_context = user_context.clone();
-                    async move {
-                        let Some(parent_form) = parent_form.get_untracked() else {
-                            return;
-                        };
-                        let variables = UpdateEmailMutationVariables {
-                            password: params.password,
-                            params: parent_form.1,
-                        };
-                        let mutation = UpdateEmailMutation::build(variables);
-                        let result = send_graphql_request(mutation).await;
-                        match result {
-                            Ok(GraphQlResponse { data: Some(_), .. }) => {
-                                user_context.refetch();
-                                on_success.run(());
-                                is_open.set(false);
-                                toast_context.success("Email updated successfully");
-                            }
-                            Ok(GraphQlResponse { errors: Some(errors), .. }) => {
-                                if let Some(error) = errors.first() && let Some(extensions) = &error.extensions
-                                    && extensions.get_param_error("email").is_some()
-                                {
-                                    parent_form.0.register_graphql_errors(errors);
-                                    is_open.set(false);
-                                } else {
-                                    form_context.register_graphql_errors(errors);
-                                }
-                            }
-                            _ => form_context.set_error("Failed to update email"),
+            <FormProvider on_action=move |form_context, params: PasswordFormParams| {
+                async move {
+                    let Some(parent_form) = parent_form.get_untracked() else {
+                        return;
+                    };
+                    let variables = UpdateEmailMutationVariables {
+                        password: params.password,
+                        params: parent_form.1,
+                    };
+                    let mutation = UpdateEmailMutation::build(variables);
+                    let result = send_graphql_request(mutation).await;
+                    match result {
+                        Ok(GraphQlResponse { data: Some(_), .. }) => {
+                            user_context.refetch();
+                            on_success.run(());
+                            is_open.set(false);
+                            toast_context.success("Email updated successfully");
                         }
+                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                            if let Some(error) = errors.first() && let Some(extensions) = &error.extensions
+                                && extensions.get_param_error("email").is_some()
+                            {
+                                parent_form.0.register_graphql_errors(errors);
+                                is_open.set(false);
+                            } else {
+                                form_context.register_graphql_errors(errors);
+                            }
+                        }
+                        _ => form_context.set_error("Failed to update email"),
                     }
                 }
             }>

@@ -25,8 +25,6 @@ pub fn LoginPage() -> impl IntoView {
 
             <FormProvider on_action=move |form_context, params: SessionParams| {
                 let navigate = navigate.clone();
-                let toast_context = toast_context.clone();
-                let user_context = user_context.clone();
                 async move {
                     let result = attempt_to_create_session(params).await;
                     match result {

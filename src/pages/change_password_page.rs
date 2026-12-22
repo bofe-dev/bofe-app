@@ -18,7 +18,6 @@ pub fn ChangePasswordPage() -> impl IntoView {
         <H1>"Change password"</H1>
 
         <FormProvider on_action=move |form_context, params: UpdatePasswordParams| {
-            let toast_context = toast_context.clone();
             async move {
                 let variables = UpdatePasswordMutationVariables {
                     params,

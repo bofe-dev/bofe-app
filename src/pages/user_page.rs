@@ -47,7 +47,7 @@ fn UserByUsername(username: String) -> impl IntoView {
         |response| Ok(response.data.or_request_error()?.user_by_username),
         true,
     );
-    let file_nodes_resource = use_graphql_local_resource(
+    let user_file_nodes_resource = use_graphql_local_resource(
         {
             let username = username.clone();
             move || {
@@ -76,13 +76,21 @@ fn UserByUsername(username: String) -> impl IntoView {
 
                                 <FileNodesGrid
                                     disable_dropdowns=false
-                                    resource=file_nodes_resource
+                                    resource=user_file_nodes_resource
                                     href_fn={
                                         let username = user.username.clone();
                                         move |file_node| { format!("/u/{}/f/{}", username, file_node.id.inner()) }
                                     }
                                     menu_items_fn=move |file_node| {
-                                        view! { <UserFileNodeMenuItems user=user.clone() file_node=file_node /> }
+                                        view! {
+                                            <UserFileNodeMenuItems
+                                                user=user.clone()
+                                                file_node=file_node
+                                                on_update=move |_| {
+                                                    user_file_nodes_resource.refetch();
+                                                }
+                                            />
+                                        }
                                     }
                                 />
                             },

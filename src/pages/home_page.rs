@@ -17,18 +17,21 @@ pub fn HomePage() -> impl IntoView {
         |response| Ok(response.data.or_request_error()?.file_nodes),
     );
 
+    file_manager_context.set_on_refresh_file_nodes(move || {
+        file_nodes_resource.refetch();
+    });
+
+    file_manager_context.set_on_trashed_file_node(move |_| {
+        file_nodes_resource.refetch();
+    });
+
+    file_manager_context.set_on_updated_file_node(move |_| {
+        file_nodes_resource.refetch();
+    });
+
     Effect::new(move |_| {
         file_manager_context.destination_folder.set(None);
         file_manager_context.destination_is_valid.set(true);
-    });
-
-    Effect::new({
-        let file_manager_context = file_manager_context.clone();
-        move |_| {
-            if file_manager_context.has_changed() {
-                file_nodes_resource.refetch();
-            }
-        }
     });
 
     view! {

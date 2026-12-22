@@ -43,12 +43,9 @@ pub fn EditProfilePage() -> impl IntoView {
                             <section class="my-4">
                                 <EditInformation
                                     profile=profile.clone()
-                                    on_success={
-                                        let user_context = user_context.clone();
-                                        move |_| {
-                                            user_context.refetch();
-                                            profile_resource.refetch();
-                                        }
+                                    on_success=move |_| {
+                                        user_context.refetch();
+                                        profile_resource.refetch();
                                     }
                                 />
                             </section>
@@ -56,12 +53,9 @@ pub fn EditProfilePage() -> impl IntoView {
                             <section class="my-4">
                                 <EditAvatarImage
                                     profile=profile
-                                    on_success={
-                                        let user_context = user_context.clone();
-                                        move |_| {
-                                            user_context.refetch();
-                                            profile_resource.refetch();
-                                        }
+                                    on_success=move |_| {
+                                        user_context.refetch();
+                                        profile_resource.refetch();
                                     }
                                 />
                             </section>
@@ -79,26 +73,22 @@ fn EditInformation(profile: UserProfileFragment, #[prop(into)] on_success: Callb
     view! {
         <H2>"User Information"</H2>
 
-        <FormProvider on_action={
-            let toast_context = toast_context.clone();
-            move |form_context, params: UpdateProfileParams| {
-                let toast_context = toast_context.clone();
-                async move {
-                    let variables = UpdateProfileMutationVariables {
-                        params,
-                    };
-                    let mutation = UpdateProfileMutation::build(variables);
-                    let result = send_graphql_request(mutation).await;
-                    match result {
-                        Ok(GraphQlResponse { data: Some(_), .. }) => {
-                            on_success.run(());
-                            toast_context.success("Profile updated successfully");
-                        }
-                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
-                            form_context.register_graphql_errors(errors);
-                        }
-                        _ => form_context.set_error("Failed to update profile"),
+        <FormProvider on_action=move |form_context, params: UpdateProfileParams| {
+            async move {
+                let variables = UpdateProfileMutationVariables {
+                    params,
+                };
+                let mutation = UpdateProfileMutation::build(variables);
+                let result = send_graphql_request(mutation).await;
+                match result {
+                    Ok(GraphQlResponse { data: Some(_), .. }) => {
+                        on_success.run(());
+                        toast_context.success("Profile updated successfully");
                     }
+                    Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                        form_context.register_graphql_errors(errors);
+                    }
+                    _ => form_context.set_error("Failed to update profile"),
                 }
             }
         }>
@@ -132,10 +122,7 @@ fn EditInformation(profile: UserProfileFragment, #[prop(into)] on_success: Callb
 pub fn EditAvatarImage(profile: UserProfileFragment, #[prop(into)] on_success: Callback<()>) -> impl IntoView {
     let toast_context = use_toast_context();
     let upload_action = use_action_with_loader({
-        let toast_context = toast_context.clone();
         move |file: &Option<File>| {
-            let toast_context = toast_context.clone();
-
             let (variables, files) = if let Some(file) = file {
                 (
                     UploadAvatarImageMutationVariables { file: Some(Upload) },

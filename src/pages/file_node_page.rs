@@ -41,6 +41,24 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
         |response| response.data.and_then(|data| data.file_node).or_request_error(),
     );
 
+    file_manager_context.set_on_updated_file_node(move |file_node| {
+        if file_node.id.into_uuid() == id {
+            file_node_resource.refetch();
+        }
+    });
+
+    file_manager_context.set_on_trashed_file_node(move |file_node| {
+        if file_node.id.into_uuid() == id {
+            let parent_path = file_node
+                .parent
+                .as_ref()
+                .map(|parent| format!("/f/{}", parent.id.inner()))
+                .unwrap_or_else(|| "/".to_owned());
+
+            navigate(&parent_path, Default::default());
+        }
+    });
+
     Effect::new(move |_| match file_node_resource.read().as_ref() {
         Some(Ok(file_node)) if file_node.is_folder => {
             file_manager_context
@@ -49,32 +67,6 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
             file_manager_context.destination_is_valid.set(true);
         }
         _ => file_manager_context.destination_is_valid.set(false),
-    });
-
-    Effect::new(move || {
-        let Some(edited_file_node) = &*file_manager_context.edited_file_node.read() else {
-            return;
-        };
-
-        if edited_file_node.id.into_uuid() == id {
-            file_node_resource.refetch();
-        }
-    });
-
-    Effect::new(move || {
-        let Some(trashed_file_node) = &*file_manager_context.trashed_file_node.read() else {
-            return;
-        };
-
-        if trashed_file_node.id.into_uuid() == id {
-            let parent_path = trashed_file_node
-                .parent
-                .as_ref()
-                .map(|parent| format!("/f/{}", parent.id.inner()))
-                .unwrap_or_else(|| "/".to_owned());
-
-            navigate(&parent_path, Default::default());
-        }
     });
 
     view! {
@@ -157,30 +149,18 @@ fn FolderViewer(parent_id: Uuid) -> impl IntoView {
         |response| response.data.map(|data| data.file_nodes).or_request_error(),
     );
 
-    Effect::new(move || {
-        let Some(edited_file_node) = &*file_manager_context.edited_file_node.read() else {
-            return;
-        };
+    file_manager_context.set_on_refresh_file_nodes(move || {
+        file_nodes_resource.refetch();
+    });
 
-        if edited_file_node.id.into_uuid() != parent_id {
+    file_manager_context.set_on_trashed_file_node(move |file_node| {
+        if file_node.id.into_uuid() != parent_id {
             file_nodes_resource.refetch();
         }
     });
 
-    Effect::new(move || {
-        if !file_manager_context.created_file_nodes.read().is_empty()
-            || file_manager_context.moved_file_node.read().is_some()
-        {
-            file_nodes_resource.refetch();
-        };
-    });
-
-    Effect::new(move || {
-        let Some(trashed_file_node) = &*file_manager_context.trashed_file_node.read() else {
-            return;
-        };
-
-        if trashed_file_node.id.into_uuid() != parent_id {
+    file_manager_context.set_on_updated_file_node(move |file_node| {
+        if file_node.id.into_uuid() != parent_id {
             file_nodes_resource.refetch();
         }
     });
@@ -188,10 +168,7 @@ fn FolderViewer(parent_id: Uuid) -> impl IntoView {
     view! {
         <FileNodesGrid
             resource=file_nodes_resource
-            disable_dropdowns={
-                let file_manager_context = file_manager_context.clone();
-                move || file_manager_context.disable_actions()
-            }
+            disable_dropdowns=move || file_manager_context.disable_actions()
             href_fn=move |file_node| format!("/f/{}", file_node.id.inner())
             menu_items_fn=move |file_node| {
                 view! { <FileNodeMenuItems file_node=file_node /> }

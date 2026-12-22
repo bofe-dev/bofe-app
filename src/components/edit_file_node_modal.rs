@@ -43,48 +43,38 @@ pub fn EditFileNodeModal() -> impl IntoView {
         >
             <H2>"Edit "{move || if *is_folder.read() { "folder" } else { "file" }}</H2>
 
-            <FormProvider on_action={
-                let file_manager_context = file_manager_context.clone();
-                let toast_context = toast_context.clone();
-                move |form_context, params| {
-                    let file_manager_context = file_manager_context.clone();
-                    let toast_context = toast_context.clone();
-                    let id = file_manager_context
-                        .editing_file_node
-                        .with_untracked(|f| f.as_ref().unwrap().id.into_uuid());
-                    async move {
-                        let variables = UpdateFileNodeMutationVariables {
-                            id,
-                            params,
-                        };
-                        let mutation = UpdateFileNodeMutation::build(variables);
-                        let result = send_graphql_request(mutation).await;
-                        match result {
-                            Ok(GraphQlResponse { data: Some(_), .. }) => {
-                                is_open.set(false);
-                                file_manager_context
-                                    .edited_file_node
-                                    .set(file_manager_context.editing_file_node.get_untracked());
-                                toast_context
-                                    .success(
-                                        format!(
-                                            "{} updated successfully",
-                                            if *is_folder.read_untracked() { "Folder" } else { "File" },
-                                        ),
-                                    );
-                            }
-                            Ok(GraphQlResponse { errors: Some(errors), .. }) => {
-                                form_context.register_graphql_errors(errors);
-                            }
-                            _ => {
-                                form_context
-                                    .set_error(
-                                        &format!(
-                                            "Failed to update {}",
-                                            if *is_folder.read_untracked() { "folder" } else { "file" },
-                                        ),
-                                    )
-                            }
+            <FormProvider on_action=move |form_context, params| {
+                let id = file_manager_context.editing_file_node.with_untracked(|f| f.as_ref().unwrap().id.into_uuid());
+                async move {
+                    let variables = UpdateFileNodeMutationVariables {
+                        id,
+                        params,
+                    };
+                    let mutation = UpdateFileNodeMutation::build(variables);
+                    let result = send_graphql_request(mutation).await;
+                    match result {
+                        Ok(GraphQlResponse { data: Some(UpdateFileNodeMutation { update_file_node }), .. }) => {
+                            file_manager_context.set_updated_file_node(update_file_node);
+                            toast_context
+                                .success(
+                                    format!(
+                                        "{} updated successfully",
+                                        if *is_folder.read_untracked() { "Folder" } else { "File" },
+                                    ),
+                                );
+                            is_open.set(false);
+                        }
+                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                            form_context.register_graphql_errors(errors);
+                        }
+                        _ => {
+                            form_context
+                                .set_error(
+                                    &format!(
+                                        "Failed to update {}",
+                                        if *is_folder.read_untracked() { "folder" } else { "file" },
+                                    ),
+                                )
                         }
                     }
                 }

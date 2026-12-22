@@ -10,7 +10,7 @@ use crate::utils::{OrRequestError, RequestResult};
 
 use super::use_graphql_local_resource;
 
-#[derive(Clone)]
+#[derive(Clone, Copy)]
 pub struct UserContext {
     pub resource: LocalResource<RequestResult<Option<CurrentUserFragment>>>,
     is_pending: ReadSignal<bool>,
@@ -80,7 +80,7 @@ pub fn provide_user_context() -> UserContext {
 
     let user_context = UserContext { resource, is_pending };
 
-    provide_context(user_context.clone());
+    provide_context(user_context);
 
     user_context
 }

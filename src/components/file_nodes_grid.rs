@@ -82,6 +82,7 @@ where
 {
     let file_node_name = file_node.name.clone();
     let file_node_visibility = file_node.visibility;
+    let file_node_favorite = file_node.favorite.clone();
 
     view! {
         <div class="file-node-item">
@@ -104,7 +105,7 @@ where
                     EitherOf3::C(view! { <lucide::FileQuestionMark class="file-node-item-icon" /> })
                 }}
 
-                <div class="flex w-full gap-2">
+                <div class="flex w-full items-center gap-2">
                     {file_node
                         .blob_kind
                         .as_ref()
@@ -112,11 +113,13 @@ where
                             view! {
                                 <div>
                                     {match blob_kind {
-                                        BlobKind::Audio => EitherOf5::C(lucide::FileMusic),
-                                        BlobKind::Document => EitherOf5::A(lucide::FileText),
-                                        BlobKind::Image => EitherOf5::B(lucide::FileImage),
-                                        BlobKind::Text => EitherOf5::D(lucide::File),
-                                        BlobKind::Video => EitherOf5::E(lucide::FilePlay),
+                                        BlobKind::Audio => EitherOf5::C(view! { <lucide::FileMusic class="size-4" /> }),
+                                        BlobKind::Document => {
+                                            EitherOf5::A(view! { <lucide::FileText class="size-4" /> })
+                                        }
+                                        BlobKind::Image => EitherOf5::B(view! { <lucide::FileImage class="size-4" /> }),
+                                        BlobKind::Text => EitherOf5::D(view! { <lucide::File class="size-4" /> }),
+                                        BlobKind::Video => EitherOf5::E(view! { <lucide::FilePlay class="size-4" /> }),
                                     }}
                                 </div>
                             }
@@ -135,12 +138,16 @@ where
                 </div>
             </A>
 
-            <div class="pointer-events-none absolute top-2 left-2">
+            <div class="pointer-events-none absolute flex gap-2 top-2 left-2">
                 {match file_node_visibility {
-                    FileNodeVisibility::Public => EitherOf3::A(lucide::Globe),
-                    FileNodeVisibility::Users => EitherOf3::B(lucide::UsersRound),
-                    FileNodeVisibility::Private => EitherOf3::C(lucide::UserRoundKey),
+                    FileNodeVisibility::Public => EitherOf3::A(view! { <lucide::Globe class="size-5" /> }),
+                    FileNodeVisibility::Users => EitherOf3::B(view! { <lucide::UsersRound class="size-5" /> }),
+                    FileNodeVisibility::Private => EitherOf3::C(view! { <lucide::UserRoundKey class="size-5" /> }),
                 }}
+                {file_node_favorite
+                    .map(|_| {
+                        view! { <lucide::StarCheck class="size-5" /> }
+                    })}
             </div>
 
             <div class="absolute top-1 right-1">

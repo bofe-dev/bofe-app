@@ -1,4 +1,5 @@
-use cynic::{GraphQlResponse, QueryBuilder};
+use cynic::{GraphQlResponse, MutationBuilder, QueryBuilder};
+use leptos::either::Either;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_use_clipboard::{UseClipboardReturn, use_clipboard};
@@ -7,10 +8,14 @@ use web_sys::MouseEvent;
 
 use crate::constants::APP_BASE_URL;
 use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeUrlFragment, UserFragment};
+use crate::graphql::mutations::{CreateFavoriteMutation, DeleteFavoriteMutation};
 use crate::graphql::queries::{FileNodeUrlQuery, UserByUsernameFileNodeUrlQuery};
-use crate::graphql::variables::{FileNodeVariables, UserByUsernameFileNodeVariables};
+use crate::graphql::variables::{
+    CreateFavoriteMutationVariables, DeleteFavoriteMutationVariables, FileNodeVariables,
+    UserByUsernameFileNodeVariables,
+};
 use crate::graphql::{IdExt, send_graphql_request};
-use crate::hooks::{use_file_manager_context, use_toast_context};
+use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context};
 use crate::icons::lucide;
 use crate::utils::UrlExt;
 
@@ -55,6 +60,18 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
                 } />
             </li>
         </Show>
+
+        <li>
+            <FavoriteButton
+                file_node=file_node.clone()
+                on_update={
+                    let file_node = file_node.clone();
+                    move |_| {
+                        file_manager_context.set_updated_file_node(file_node.clone().into());
+                    }
+                }
+            />
+        </li>
 
         <li>
             <button
@@ -110,6 +127,7 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
 pub fn UserFileNodeMenuItems(
     #[prop(into)] user: UserFragment,
     #[prop(into)] file_node: FileNodePreviewFragment,
+    #[prop(into)] on_update: Callback<()>,
 ) -> impl IntoView {
     let UseClipboardReturn {
         is_supported,
@@ -118,6 +136,7 @@ pub fn UserFileNodeMenuItems(
         copy,
     } = use_clipboard();
     let toast_context = use_toast_context();
+    let file_node_id = file_node.id.into_uuid();
 
     let file_node_url = APP_BASE_URL
         .join(&format!("u/{}/f/{}", user.username, file_node.id.inner()))
@@ -134,7 +153,6 @@ pub fn UserFileNodeMenuItems(
             <li>
                 <DownloadButton on_click={
                     let username = user.username.clone();
-                    let file_node_id = file_node.id.into_uuid();
                     move |_| {
                         let query = UserByUsernameFileNodeUrlQuery::build(UserByUsernameFileNodeVariables {
                             username: username.clone(),
@@ -161,6 +179,10 @@ pub fn UserFileNodeMenuItems(
                 } />
             </li>
         </Show>
+
+        <li>
+            <FavoriteButton file_node=file_node.clone() on_update=on_update />
+        </li>
 
         <Show when=move || is_supported.get()>
             <li>
@@ -197,5 +219,105 @@ fn DownloadButton(#[prop(into)] on_click: Callback<MouseEvent>) -> impl IntoView
 
             "Download"
         </button>
+    }
+}
+
+#[component]
+fn FavoriteButton(file_node: FileNodePreviewFragment, #[prop(into)] on_update: Callback<()>) -> impl IntoView {
+    let toast_context = use_toast_context();
+    let create_favorite_action = use_graphql_action(CreateFavoriteMutation::build);
+    let create_favorite_action_value = create_favorite_action.value();
+    let delete_favorite_action = use_graphql_action(DeleteFavoriteMutation::build);
+    let delete_favorite_action_value = delete_favorite_action.value();
+
+    Effect::watch(
+        move || create_favorite_action_value.get(),
+        move |action_value, _, _| {
+            if let Some(result) = action_value {
+                match result {
+                    Ok(GraphQlResponse { data: Some(_), .. }) => {
+                        on_update.run(());
+                        toast_context.success("Added to favorites");
+                    }
+                    Ok(GraphQlResponse {
+                        errors: Some(error), ..
+                    }) => {
+                        toast_context.error(
+                            error
+                                .first()
+                                .map_or_else(|| "Failed to add to favorites".to_owned(), |e| e.message.clone()),
+                        );
+                    }
+                    Ok(_) => {}
+                    Err(error) => toast_context.error(error.to_string()),
+                }
+            }
+        },
+        false,
+    );
+
+    Effect::watch(
+        move || delete_favorite_action_value.get(),
+        move |action_value, _, _| {
+            if let Some(result) = action_value {
+                match result {
+                    Ok(GraphQlResponse { data: Some(_), .. }) => {
+                        on_update.run(());
+                        toast_context.success("Removed from favorites");
+                    }
+                    Ok(GraphQlResponse {
+                        errors: Some(error), ..
+                    }) => {
+                        toast_context.error(
+                            error
+                                .first()
+                                .map_or_else(|| "Failed to remove from favorites".to_owned(), |e| e.message.clone()),
+                        );
+                    }
+                    Ok(_) => {}
+                    Err(error) => toast_context.error(error.to_string()),
+                }
+            }
+        },
+        false,
+    );
+
+    view! {
+        <button
+            role="button"
+            on:click={
+                let favorite = file_node.favorite;
+                move |_| {
+                    if let Some(favorite) = &favorite {
+                        delete_favorite_action
+                            .dispatch(DeleteFavoriteMutationVariables {
+                                id: favorite.id.into_uuid(),
+                            });
+                    } else {
+                        create_favorite_action
+                            .dispatch(CreateFavoriteMutationVariables {
+                                file_node_id: file_node.id.into_uuid(),
+                            });
+                    }
+                }
+            }
+        >
+            {if file_node.favorite.is_some() {
+                Either::Left(
+                    view! {
+                        <lucide::StarX />
+                        "Remove from favorites"
+                    },
+                )
+            } else {
+                Either::Right(
+                    view! {
+                        <lucide::StarPlus />
+                        "Add to favorites"
+                    },
+                )
+            }}
+        </button>
+
     }
 }

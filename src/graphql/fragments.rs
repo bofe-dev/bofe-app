@@ -36,6 +36,20 @@ pub struct CurrentUserFragment {
     pub polar_subscription_ends_at: Option<DateTime>,
 }
 
+#[derive(QueryFragment)]
+#[cynic(graphql_type = "FavoriteObject")]
+pub struct FavoriteFragment {
+    #[allow(dead_code)]
+    pub id: Id,
+    pub file_node: FileNodePreviewFragment,
+}
+
+#[derive(QueryFragment, Clone, Serialize, PartialEq)]
+#[cynic(graphql_type = "FavoriteObject")]
+pub struct FavoriteIdFragment {
+    pub id: Id,
+}
+
 #[derive(QueryFragment, Clone, Serialize, PartialEq)]
 #[cynic(graphql_type = "FileNodeObject")]
 pub struct FileNodeFragment {
@@ -51,13 +65,19 @@ pub struct FileNodeFragment {
     pub blob_file_type: Option<BlobFileType>,
     pub blob_kind: Option<BlobKind>,
     pub parent: Option<FileNodeParentFragment>,
+    pub favorite: Option<FavoriteIdFragment>,
 }
 
 #[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "FileNodeObject")]
 pub struct FileNodeIdFragment {
-    #[allow(dead_code)]
     pub id: Id,
+}
+
+impl From<FileNodePreviewFragment> for FileNodeIdFragment {
+    fn from(value: FileNodePreviewFragment) -> Self {
+        Self { id: value.id }
+    }
 }
 
 #[derive(QueryFragment, Clone, Serialize, PartialEq)]
@@ -68,6 +88,7 @@ pub struct FileNodeParentFragment {
     pub visibility: FileNodeVisibility,
     #[cynic(recurse = 10)]
     pub parent: Option<Box<FileNodeParentFragment>>,
+    pub favorite: Option<FavoriteIdFragment>,
 }
 
 #[derive(QueryFragment, Clone, PartialEq, Serialize)]
@@ -82,6 +103,7 @@ pub struct FileNodePreviewFragment {
     pub blob_file_type: Option<BlobFileType>,
     pub blob_kind: Option<BlobKind>,
     pub parent: Option<FileNodeParentFragment>,
+    pub favorite: Option<FavoriteIdFragment>,
 }
 
 impl From<&FileNodeFragment> for FileNodePreviewFragment {
@@ -96,6 +118,7 @@ impl From<&FileNodeFragment> for FileNodePreviewFragment {
             blob_file_type: value.blob_file_type,
             blob_kind: value.blob_kind,
             parent: value.parent.clone(),
+            favorite: value.favorite.clone(),
         }
     }
 }
@@ -118,6 +141,7 @@ impl From<&FileNodeParentFragment> for FileNodePreviewFragment {
             blob_file_type: None,
             blob_kind: None,
             parent: value.parent.clone().map(|p| *p),
+            favorite: value.favorite.clone(),
         }
     }
 }
@@ -218,7 +242,7 @@ impl From<UserFileNodeFragment> for UserFragment {
     }
 }
 
-#[derive(QueryFragment)]
+#[derive(QueryFragment, Clone)]
 #[cynic(graphql_type = "UserObject")]
 pub struct UserIdFragment {
     #[allow(dead_code)]

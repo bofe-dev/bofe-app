@@ -2,7 +2,7 @@ use leptos::prelude::*;
 
 use crate::enums::AlertType;
 
-#[derive(Clone)]
+#[derive(Clone, Copy)]
 pub struct ToastContext(pub RwSignal<Vec<(usize, AlertType, String)>>);
 
 impl ToastContext {

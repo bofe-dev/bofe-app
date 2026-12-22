@@ -75,22 +75,22 @@ fn SearchFileNodes(query: String) -> impl IntoView {
         |response| Ok(response.data.or_request_error()?.search_file_nodes),
     );
 
-    Effect::new({
-        let file_manager_context = file_manager_context.clone();
-        move || {
-            if file_manager_context.has_changed() {
-                file_nodes_resource.refetch();
-            }
-        }
+    file_manager_context.set_on_refresh_file_nodes(move || {
+        file_nodes_resource.refetch();
+    });
+
+    file_manager_context.set_on_trashed_file_node(move |_| {
+        file_nodes_resource.refetch();
+    });
+
+    file_manager_context.set_on_updated_file_node(move |_| {
+        file_nodes_resource.refetch();
     });
 
     view! {
         <FileNodesGrid
             resource=file_nodes_resource
-            disable_dropdowns={
-                let file_manager_context = file_manager_context.clone();
-                move || file_manager_context.disable_actions()
-            }
+            disable_dropdowns=move || file_manager_context.disable_actions()
             href_fn=move |file_node| format!("/f/{}", file_node.id.inner())
             menu_items_fn=move |file_node| {
                 view! { <FileNodeMenuItems file_node=file_node /> }
