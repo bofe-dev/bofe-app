@@ -27,11 +27,20 @@ pub struct ConfirmPasswordResetMutation {
     pub confirm_password_reset: bool,
 }
 
+#[derive(QueryFragment, Clone)]
+#[cynic(graphql_type = "MutationRoot", variables = "CreateFavoriteMutationVariables")]
+pub struct CreateFavoriteMutation {
+    #[allow(dead_code)]
+    #[arguments(fileNodeId: $file_node_id)]
+    pub create_favorite: FavoriteIdFragment,
+}
+
 #[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "CreateFolderMutationVariables")]
 pub struct CreateFolderMutation {
+    #[allow(dead_code)]
     #[arguments(params: $params)]
-    pub create_folder: FileNodePreviewFragment,
+    pub create_folder: FileNodeIdFragment,
 }
 
 #[derive(QueryFragment)]
@@ -57,6 +66,14 @@ pub struct CreateUserMutation {
     #[allow(dead_code)]
     #[arguments(params: $params)]
     pub create_user: UserIdFragment,
+}
+
+#[derive(QueryFragment, Clone)]
+#[cynic(graphql_type = "MutationRoot", variables = "DeleteFavoriteMutationVariables")]
+pub struct DeleteFavoriteMutation {
+    #[allow(dead_code)]
+    #[arguments(id: $id)]
+    pub delete_favorite: bool,
 }
 
 #[derive(QueryFragment)]
@@ -139,8 +156,9 @@ pub struct UpdateFileNodeMutation {
 #[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "UpdateFileNodeParentMutationVariables")]
 pub struct UpdateFileNodeParentMutation {
+    #[allow(dead_code)]
     #[arguments(id: $id, parentId: $parent_id)]
-    pub update_file_node_parent: FileNodePreviewFragment,
+    pub update_file_node_parent: FileNodeIdFragment,
 }
 
 #[derive(QueryFragment)]
@@ -188,5 +206,5 @@ pub struct UploadAvatarImageMutation {
 pub struct UploadFileMutation {
     #[allow(dead_code)]
     #[arguments(parentId: $parent_id, file: $file)]
-    pub upload_file: FileNodePreviewFragment,
+    pub upload_file: FileNodeIdFragment,
 }

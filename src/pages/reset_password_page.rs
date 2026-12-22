@@ -25,34 +25,28 @@ pub fn ResetPasswordPage() -> impl IntoView {
 
             <H1>"Reset password"</H1>
 
-            <FormProvider on_action={
-                let toast_context = toast_context.clone();
-                move |form_context, params: ResetPasswordParams| {
-                    let toast_context = toast_context.clone();
-                    async move {
-                        let variables = SendPasswordResetConfirmationMutationVariables {
-                            params,
-                        };
-                        let mutation = SendPasswordResetConfirmationMutation::build(variables);
-                        let result = send_graphql_request(mutation).await;
-                        match result {
-                            Ok(
-                                GraphQlResponse {
-                                    data: Some(
-                                        SendPasswordResetConfirmationMutation { send_password_reset_confirmation },
-                                    ),
-                                    ..
-                                },
-                            ) => {
-                                confirmation_id.set(send_password_reset_confirmation.id.inner().to_owned());
-                                is_confirmation_modal_open.set(true);
-                                toast_context.success("Password reset code sent");
-                            }
-                            Ok(GraphQlResponse { errors: Some(errors), .. }) => {
-                                form_context.register_graphql_errors(errors);
-                            }
-                            _ => form_context.set_error("Failed to send password reset code"),
+            <FormProvider on_action=move |form_context, params: ResetPasswordParams| {
+                async move {
+                    let variables = SendPasswordResetConfirmationMutationVariables {
+                        params,
+                    };
+                    let mutation = SendPasswordResetConfirmationMutation::build(variables);
+                    let result = send_graphql_request(mutation).await;
+                    match result {
+                        Ok(
+                            GraphQlResponse {
+                                data: Some(SendPasswordResetConfirmationMutation { send_password_reset_confirmation }),
+                                ..
+                            },
+                        ) => {
+                            confirmation_id.set(send_password_reset_confirmation.id.inner().to_owned());
+                            is_confirmation_modal_open.set(true);
+                            toast_context.success("Password reset code sent");
                         }
+                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                            form_context.register_graphql_errors(errors);
+                        }
+                        _ => form_context.set_error("Failed to send password reset code"),
                     }
                 }
             }>
@@ -72,37 +66,33 @@ fn PasswordResetConfirmationModal(is_open: RwSignal<bool>, confirmation_id: RwSi
         <Modal is_open>
             <H2>"Confirm password reset"</H2>
 
-            <FormProvider on_action={
-                let toast_context = toast_context.clone();
-                move |form_context, params: ConfirmationParams| {
-                    let toast_context = toast_context.clone();
-                    async move {
-                        let variables = ConfirmPasswordResetMutationVariables {
-                            confirmation_params: params,
-                        };
-                        let mutation = ConfirmPasswordResetMutation::build(variables);
-                        let result = send_graphql_request(mutation).await;
-                        match result {
-                            Ok(
-                                GraphQlResponse {
-                                    data: Some(ConfirmPasswordResetMutation { confirm_password_reset: true }),
-                                    ..
-                                },
-                            ) => {
-                                is_open.set(false);
-                                toast_context.success("Password reset confirmed successfully");
-                            }
-                            Ok(
-                                GraphQlResponse {
-                                    data: Some(ConfirmPasswordResetMutation { confirm_password_reset: false }),
-                                    ..
-                                },
-                            ) => form_context.set_error("Invalid password reset code"),
-                            Ok(GraphQlResponse { errors: Some(errors), .. }) => {
-                                form_context.register_graphql_errors(errors);
-                            }
-                            _ => form_context.set_error("Failed to confirm password reset"),
+            <FormProvider on_action=move |form_context, params: ConfirmationParams| {
+                async move {
+                    let variables = ConfirmPasswordResetMutationVariables {
+                        confirmation_params: params,
+                    };
+                    let mutation = ConfirmPasswordResetMutation::build(variables);
+                    let result = send_graphql_request(mutation).await;
+                    match result {
+                        Ok(
+                            GraphQlResponse {
+                                data: Some(ConfirmPasswordResetMutation { confirm_password_reset: true }),
+                                ..
+                            },
+                        ) => {
+                            is_open.set(false);
+                            toast_context.success("Password reset confirmed successfully");
                         }
+                        Ok(
+                            GraphQlResponse {
+                                data: Some(ConfirmPasswordResetMutation { confirm_password_reset: false }),
+                                ..
+                            },
+                        ) => form_context.set_error("Invalid password reset code"),
+                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                            form_context.register_graphql_errors(errors);
+                        }
+                        _ => form_context.set_error("Failed to confirm password reset"),
                     }
                 }
             }>

@@ -23,6 +23,12 @@ pub struct CurrentUserProfileQuery {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "QueryRoot")]
+pub struct FavoritesQuery {
+    pub favorites: Vec<FavoriteFragment>,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "QueryRoot", variables = "FileNodeVariables")]
 pub struct FileNodeQuery {
     #[arguments(id: $id)]

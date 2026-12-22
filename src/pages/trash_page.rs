@@ -30,8 +30,6 @@ pub fn TrashPage() -> impl IntoView {
     let restoring_file_node = RwSignal::new(None);
     let deleting_file_node = RwSignal::new(None);
 
-    let empty_trash_disabled_context = file_manager_context.clone();
-
     Effect::new(move || {
         file_manager_context.moving_file_node.set(None);
         file_manager_context.destination_folder.set(None);
@@ -49,7 +47,7 @@ pub fn TrashPage() -> impl IntoView {
             <li role="menuitem">
                 <button
                     role="button"
-                    disabled=move || is_empty.get() || empty_trash_disabled_context.disable_actions()
+                    disabled=move || is_empty.get() || file_manager_context.disable_actions()
                     on:click=move |event| {
                         event.prevent_default();
                         open_empty_trash_modal.set(true);
@@ -63,10 +61,7 @@ pub fn TrashPage() -> impl IntoView {
         </Menubar>
 
         <FileNodesGrid
-            disable_dropdowns={
-                let file_manager_context = file_manager_context.clone();
-                move || file_manager_context.disable_actions()
-            }
+            disable_dropdowns=move || file_manager_context.disable_actions()
             disable_links=true
             href_fn=move |_| "#"
             menu_items_fn=move |file_node| {

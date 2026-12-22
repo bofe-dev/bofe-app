@@ -36,6 +36,8 @@ enum BlobKind {
 
 scalar ByteSize
 
+scalar ColorCode
+
 type ConfirmationObject {
 	id: ID!
 	createdAt: DateTime!
@@ -320,6 +322,12 @@ format, but it is always normalized to the UTC (Z) offset, e.g.
 """
 scalar DateTime
 
+type FavoriteObject {
+	id: ID!
+	fileNode: FileNodeObject!
+	createdAt: DateTime!
+}
+
 type FileApplicationObject {
 	id: ID!
 	name: String!
@@ -335,6 +343,7 @@ type FileNodeObject {
 	user: UserObject!
 	parent: FileNodeObject
 	name: String!
+	labels: [LabelObject!]!
 	nameWithoutExtension: String!
 	extension: String
 	url: Url
@@ -343,6 +352,7 @@ type FileNodeObject {
 	fileType: BlobFileType @deprecated(reason: "Use blobFileType instead.")
 	blobFileType: BlobFileType
 	blobKind: BlobKind
+	favorite: FavoriteObject
 	isFile: Boolean!
 	isFolder: Boolean!
 	createdAt: DateTime!
@@ -366,6 +376,7 @@ type FileSessionObject {
 input FolderParams {
 	parentId: UUID
 	name: String!
+	labelIds: [UUID!]! = []
 	visibility: FileNodeVisibility!
 }
 
@@ -373,6 +384,19 @@ type InfoObject {
 	builtAt: DateTime!
 	version: String!
 	environment: String!
+}
+
+type LabelObject {
+	id: ID!
+	name: String!
+	colorCode: ColorCode!
+	createdAt: DateTime!
+	updatedAt: DateTime
+}
+
+input LabelParams {
+	name: String!
+	colorCode: ColorCode!
 }
 
 enum LanguageCode {
@@ -386,12 +410,16 @@ type MutationRoot {
 	cancelPolarSubscription: UserObject!
 	confirmEmail(params: ConfirmationParams!): UserObject!
 	confirmPasswordReset(params: ConfirmationParams!): Boolean!
+	createFavorite(fileNodeId: UUID!): FavoriteObject!
 	createFileSession(fileApplicationId: UUID!, fileNodeId: UUID!): FileSessionObject!
 	createFolder(params: FolderParams!): FileNodeObject!
+	createLabel(params: LabelParams!): LabelObject!
 	createPolarCheckoutForSubscription(totalSpace: ByteSize!): PolarCheckoutSessionObject!
 	createSession(params: SessionParams!): SessionObject!
 	createUser(params: UserParams!): UserObject!
+	deleteFavorite(id: UUID!): Boolean!
 	deleteFileNode(id: UUID!): Boolean!
+	deleteLabel(id: UUID!): Boolean!
 	deleteSession: Boolean!
 	emptyTrash: Boolean!
 	moveFileNodeToTrash(id: UUID!): FileNodeObject!
@@ -402,6 +430,7 @@ type MutationRoot {
 	sendPasswordResetConfirmation(params: ResetPasswordParams!): ConfirmationObject!
 	updateEmail(password: String!, params: UpdateEmailParams!): UserObject!
 	updateFileNode(id: UUID!, params: UpdateFileNodeParams!): FileNodeObject!
+	updateFileNodeLabels(id: UUID!, labelIds: [UUID!]!): FileNodeObject!
 	updateFileNodeName(id: UUID!, name: String!): FileNodeObject!
 	updateFileNodeParent(id: UUID!, parentId: UUID): FileNodeObject!
 	updateFileNodeVisibility(id: UUID!, visibility: FileNodeVisibility!): FileNodeObject!
@@ -430,6 +459,8 @@ enum PolarCheckoutSessionStatus {
 type QueryRoot {
 	currentUser: UserObject
 	info: InfoObject!
+	favorites: [FavoriteObject!]!
+	labels: [LabelObject!]!
 	fileApplications(canCreate: Boolean, canUpdate: Boolean): [FileApplicationObject!]!
 	fileNodes(parentId: UUID): [FileNodeObject!]!
 	fileNode(id: UUID!): FileNodeObject!
@@ -476,6 +507,7 @@ input UpdateEmailParams {
 
 input UpdateFileNodeParams {
 	name: String!
+	labelIds: [UUID!]! = []
 	visibility: FileNodeVisibility!
 }
 

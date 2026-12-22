@@ -1,4 +1,10 @@
+mod file;
+mod star;
+
 use leptos::prelude::*;
+
+pub use file::{File, FileImage, FileMusic, FilePlay, FileQuestionMark, FileText};
+pub use star::{Star, StarCheck, StarPlus, StarX};
 
 #[component]
 pub fn BrushCleaning() -> impl IntoView {
@@ -165,6 +171,26 @@ pub fn CopySlash() -> impl IntoView {
 }
 
 #[component]
+pub fn Crown() -> impl IntoView {
+    view! {
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
+            <path d="M5 21h14" />
+        </svg>
+    }
+}
+
+#[component]
 pub fn Download() -> impl IntoView {
     view! {
         <svg
@@ -251,136 +277,6 @@ pub fn EyeOff(#[prop(optional)] class: &'static str) -> impl IntoView {
 }
 
 #[component]
-pub fn File() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-        </svg>
-    }
-}
-
-#[component]
-pub fn FileImage() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-            <circle cx="10" cy="12" r="2" />
-            <path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22" />
-        </svg>
-    }
-}
-
-#[component]
-pub fn FileMusic() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M11.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v10.35" />
-            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-            <path d="M8 20v-7l3 1.474" />
-            <circle cx="6" cy="20" r="2" />
-        </svg>
-    }
-}
-
-#[component]
-pub fn FilePlay() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-            <path d="M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z" />
-        </svg>
-    }
-}
-
-#[component]
-pub fn FileQuestionMark(#[prop(optional)] class: &'static str) -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class=class
-        >
-            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-            <path d="M12 17h.01" />
-            <path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3" />
-        </svg>
-    }
-}
-
-#[component]
-pub fn FileText() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-            <path d="M10 9H8" />
-            <path d="M16 13H8" />
-            <path d="M16 17H8" />
-        </svg>
-    }
-}
-
-#[component]
 pub fn Folder(#[prop(optional)] class: &'static str, #[prop(default = false)] is_filled: bool) -> impl IntoView {
     view! {
         <svg
@@ -443,7 +339,7 @@ pub fn FolderPlus() -> impl IntoView {
 }
 
 #[component]
-pub fn Globe() -> impl IntoView {
+pub fn Globe(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -455,6 +351,7 @@ pub fn Globe() -> impl IntoView {
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            class=class
         >
             <circle cx="12" cy="12" r="10" />
             <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
@@ -674,48 +571,6 @@ pub fn SquarePen() -> impl IntoView {
 }
 
 #[component]
-pub fn StarPlus() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M11.013 18.582 6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16l2.309-4.679a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904L20 11.5" />
-            <path d="M15 18h6" />
-            <path d="M18 15v6" />
-        </svg>
-    }
-}
-
-#[component]
-pub fn StarX() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="m15.5 15.5 5 5" />
-            <path d="m20.063 11.525 1.777-1.731a.53.53 0 0 0-.294-.905l-5.166-.755a2.1 2.1 0 0 1-1.595-1.16l-2.31-4.68a.53.53 0 0 0-.95.001L9.216 6.974a2.1 2.1 0 0 1-1.597 1.16l-5.165.755a.53.53 0 0 0-.294.906l3.736 3.637a2.1 2.1 0 0 1 .611 1.879l-.88 5.139a.53.53 0 0 0 .769.56l4.617-2.428a2.1 2.1 0 0 1 .987-.243 2 2 0 0 1 .132.004" />
-            <path d="m20.5 15.5-5 5" />
-        </svg>
-    }
-}
-
-#[component]
 pub fn Trash(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <svg
@@ -887,7 +742,7 @@ pub fn UserRound(#[prop(optional)] class: &'static str) -> impl IntoView {
 }
 
 #[component]
-pub fn UserRoundKey() -> impl IntoView {
+pub fn UserRoundKey(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -899,6 +754,7 @@ pub fn UserRoundKey() -> impl IntoView {
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            class=class
         >
             <path d="M19 11v6" />
             <path d="M19 13h2" />
@@ -932,7 +788,7 @@ pub fn UserRoundPlus() -> impl IntoView {
 }
 
 #[component]
-pub fn UsersRound() -> impl IntoView {
+pub fn UsersRound(#[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -944,6 +800,7 @@ pub fn UsersRound() -> impl IntoView {
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            class=class
         >
             <path d="M18 21a8 8 0 0 0-16 0" />
             <circle cx="10" cy="8" r="5" />

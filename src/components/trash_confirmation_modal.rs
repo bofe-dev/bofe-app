@@ -30,9 +30,10 @@ pub fn TrashConfirmationModal() -> impl IntoView {
         if let Some(Ok(value)) = &*action_value.read() {
             match value {
                 GraphQlResponse { data: Some(_), .. } => {
-                    file_manager_context
-                        .trashed_file_node
-                        .set(file_manager_context.trashing_file_node.get_untracked());
+                    if let Some(trashing_file_node) = file_manager_context.trashing_file_node.get_untracked() {
+                        file_manager_context.set_trashed_file_node(trashing_file_node);
+                    }
+
                     toast_context.success("Moved to trash successfully");
                 }
                 GraphQlResponse {

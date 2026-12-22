@@ -16,6 +16,11 @@ pub struct ConfirmPasswordResetMutationVariables {
     pub confirmation_params: ConfirmationParams,
 }
 
+#[derive(QueryVariables, Clone)]
+pub struct CreateFavoriteMutationVariables {
+    pub file_node_id: Uuid,
+}
+
 #[derive(QueryVariables)]
 #[allow(dead_code)]
 pub struct CreateFolderMutationVariables {
@@ -36,6 +41,11 @@ pub struct CreateSessionMutationVariables {
 #[derive(QueryVariables)]
 pub struct CreateUserMutationVariables {
     pub params: UserParams,
+}
+
+#[derive(QueryVariables, Clone)]
+pub struct DeleteFavoriteMutationVariables {
+    pub id: Uuid,
 }
 
 #[derive(QueryVariables, Clone)]

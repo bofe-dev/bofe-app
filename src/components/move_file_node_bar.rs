@@ -33,33 +33,22 @@ pub fn MoveFileNodeBar() -> impl IntoView {
                 .is_none_or(|folder| !is_same_or_descendant(folder, &file_node.id))
     });
 
-    Effect::new({
-        let file_manager_context = file_manager_context.clone();
-        move |_| {
-            if let Some(result) = &*move_action_value.read() {
-                match result {
-                    Ok(GraphQlResponse {
-                        data:
-                            Some(UpdateFileNodeParentMutation {
-                                update_file_node_parent,
-                            }),
-                        ..
-                    }) => {
-                        file_manager_context
-                            .moved_file_node
-                            .set(Some(update_file_node_parent.clone()));
-                        file_manager_context.moving_file_node.set(None);
-                        toast_context.success("Moved successfully");
-                    }
-                    Ok(GraphQlResponse { errors, .. }) => {
-                        let message = errors
-                            .as_ref()
-                            .and_then(|errors| errors.first())
-                            .map_or_else(|| "Failed to move item".to_owned(), |error| error.message.clone());
-                        toast_context.error(message);
-                    }
-                    Err(error) => toast_context.error(error.to_string()),
+    Effect::new(move |_| {
+        if let Some(result) = &*move_action_value.read() {
+            match result {
+                Ok(GraphQlResponse { data: Some(_), .. }) => {
+                    file_manager_context.refresh_file_nodes();
+                    file_manager_context.moving_file_node.set(None);
+                    toast_context.success("Moved successfully");
                 }
+                Ok(GraphQlResponse { errors, .. }) => {
+                    let message = errors
+                        .as_ref()
+                        .and_then(|errors| errors.first())
+                        .map_or_else(|| "Failed to move item".to_owned(), |error| error.message.clone());
+                    toast_context.error(message);
+                }
+                Err(error) => toast_context.error(error.to_string()),
             }
         }
     });

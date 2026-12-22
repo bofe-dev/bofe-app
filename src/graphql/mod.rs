@@ -48,7 +48,7 @@ static GRAPHQL_API_URL: LazyLock<Url> = LazyLock::new(|| {
 
 pub type GraphQLResult<Q> = RequestResult<GraphQlResponse<Q, GraphQLErrorExtensions>>;
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct GraphQLErrorExtensions {
     pub params: Option<serde_json::Value>,
 }
