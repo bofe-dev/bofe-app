@@ -538,6 +538,7 @@ dependencies = [
  "axum",
  "base64 0.23.1",
  "bytesize",
+ "codee",
  "console_error_panic_hook",
  "cynic",
  "cynic-codegen",
