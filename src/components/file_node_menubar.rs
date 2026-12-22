@@ -213,36 +213,41 @@ fn UploadFilesModal(
     let upload_results = RwSignal::new(vec![]);
     let is_closable = Memo::new(move |_| pending_files.read().len() <= upload_results.read().len());
 
-    Effect::new(move || {
-        if pending_files.read().is_empty() {
-            return;
-        }
-
-        is_open.set(true);
-
-        let parent_id = parent.as_ref().map(|p| p.id.into_uuid());
-        spawn_local(async move {
-            for (_, file) in pending_files.get_untracked().into_iter() {
-                if file.size() > *MAX_FILE_SIZE_BYTES as f64 {
-                    upload_results.write().push(Err(ServerFnError::Request(
-                        "File exceeds the maximum allowed size".to_owned(),
-                    )));
-
-                    continue;
-                }
-
-                let variables = UploadFileMutationVariables {
-                    parent_id,
-                    file: Upload,
-                };
-                let mutation = UploadFileMutation::build(variables);
-
-                upload_results
-                    .write()
-                    .push(send_graphql_multipart_request(mutation, vec![("file", file)]).await);
+    Effect::watch(
+        move || pending_files.get(),
+        move |pending_files, _, _| {
+            if pending_files.is_empty() {
+                return;
             }
-        });
-    });
+
+            is_open.set(true);
+
+            let parent_id = parent.as_ref().map(|p| p.id.into_uuid());
+            let pending_files = pending_files.clone();
+
+            spawn_local(async move {
+                for (_, file) in pending_files {
+                    if file.size() > *MAX_FILE_SIZE_BYTES as f64 {
+                        upload_results.write().push(Err(ServerFnError::Request(
+                            "File exceeds the maximum allowed size".to_owned(),
+                        )));
+
+                        continue;
+                    }
+
+                    let variables = UploadFileMutationVariables {
+                        parent_id,
+                        file: Upload,
+                    };
+                    let mutation = UploadFileMutation::build(variables);
+
+                    let result = send_graphql_multipart_request(mutation, vec![("file", file)]).await;
+                    upload_results.write().push(result);
+                }
+            });
+        },
+        false,
+    );
 
     view! {
         <Modal
@@ -259,7 +264,7 @@ fn UploadFilesModal(
             <For each=move || pending_files.get() key=|(index, _)| *index let((index, file))>
                 <div class="card card-sm card-border">
                     <div class="card-body flex-row justify-between">
-                        <div class="font-bold">{file.name()}</div>
+                        <div class="font-bold truncate">{file.name()}</div>
 
                         {move || match upload_results.read().get(index as usize) {
                             Some(Ok(GraphQlResponse { data: Some(_), .. })) => EitherOf3::A(lucide::Check),

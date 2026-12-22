@@ -161,8 +161,12 @@
     @apply bg-base-200 rounded-box w-full mb-5;
 }
 
+@utility modal {
+    @apply overflow-y-auto p-safe-offset-6;
+}
+
 @utility modal-box {
-    @apply bg-[#23232b];
+    @apply bg-[#23232b] max-h-min overflow-y-visible;
 }
 
 @utility modal-close {
