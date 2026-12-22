@@ -118,7 +118,7 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                                     <BreadcrumbsItem href="#">{file_node_name.clone()}</BreadcrumbsItem>
                                 </Breadcrumbs>
 
-                                <FileNodeMenubar resource=file_node_resource />
+                                <FileNodeMenubar file_node=file_node.clone() />
 
                                 <FileNodeViewer
                                     file_node=file_node.clone()

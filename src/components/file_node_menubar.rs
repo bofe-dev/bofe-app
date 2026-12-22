@@ -1,5 +1,5 @@
 use cynic::{GraphQlResponse, MutationBuilder};
-use leptos::either::EitherOf3;
+use leptos::either::{Either, EitherOf3};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use web_sys::FileList;
@@ -7,132 +7,116 @@ use web_sys::FileList;
 use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, InputFileHidden, UserFileNodeMenuItems};
 use crate::constants::{MAX_FILE_SIZE_BYTES, VISIBILITY_LABELS};
 use crate::graphql::enums::FileNodeVisibility;
-use crate::graphql::fragments::{FileNodeFragment, FileNodePreviewFragment, UserFileNodeFragment};
+use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeFragment};
 use crate::graphql::mutations::{CreateFolderMutation, UploadFileMutation};
 use crate::graphql::scalars::Upload;
 use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutationVariables};
 use crate::graphql::{IdExt, send_graphql_multipart_request, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_toast_context};
 use crate::icons::lucide;
-use crate::utils::RequestResult;
 
 use super::{FileNodeVisibilityField, FormProvider, H2, Menubar, Modal, TextField};
 
 #[component]
-pub fn FileNodeMenubar(
-    #[prop(optional)] resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
-) -> impl IntoView {
+pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreviewFragment>) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
-    let file_node = Memo::new(move |_| {
-        resource
-            .and_then(|resource| resource.get())
-            .and_then(|result| result.ok())
-    });
-    let is_file = Memo::new(move |_| {
-        if let Some(file_node) = &*file_node.read() {
-            file_node.is_file
-        } else {
-            false
-        }
-    });
-
     let open_new_folder_modal = RwSignal::new(false);
     let (pending_file_list, set_pending_file_list) = signal(None);
+    let is_file = file_node.as_ref().is_some_and(|file_node| file_node.is_file);
+    let modal_parent = file_node.clone();
 
     view! {
         <Menubar>
-            {move || {
-                file_node
-                    .with(|file_node_opt| {
-                        file_node_opt
+            {file_node
+                .clone()
+                .map(|file_node| {
+                    view! {
+                        <li class="menu-title text-inherit" role="menuitem">
+                            <span
+                                class="tooltip tooltip-bottom"
+                                data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&file_node.visibility])
+                            >
+                                {match file_node.visibility {
+                                    FileNodeVisibility::Public => {
+                                        EitherOf3::A(view! { <lucide::Globe class="size-5" /> })
+                                    }
+                                    FileNodeVisibility::Users => {
+                                        EitherOf3::B(view! { <lucide::UsersRound class="size-5" /> })
+                                    }
+                                    FileNodeVisibility::Private => {
+                                        EitherOf3::C(view! { <lucide::UserRoundKey class="size-5" /> })
+                                    }
+                                }}
+                            </span>
+                        </li>
+
+                        {file_node
+                            .favorite
                             .as_ref()
-                            .map(|file_node| {
+                            .map(|_| {
                                 view! {
                                     <li class="menu-title text-inherit" role="menuitem">
-                                        <span
-                                            class="tooltip tooltip-bottom"
-                                            data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&file_node.visibility])
-                                        >
-                                            {match file_node.visibility {
-                                                FileNodeVisibility::Public => {
-                                                    EitherOf3::A(view! { <lucide::Globe class="size-5" /> })
-                                                }
-                                                FileNodeVisibility::Users => {
-                                                    EitherOf3::B(view! { <lucide::UsersRound class="size-5" /> })
-                                                }
-                                                FileNodeVisibility::Private => {
-                                                    EitherOf3::C(view! { <lucide::UserRoundKey class="size-5" /> })
-                                                }
-                                            }}
+                                        <span class="tooltip tooltip-bottom" data-tip="In favorites">
+                                            <lucide::StarCheck class="size-5" />
                                         </span>
                                     </li>
-
-                                    {file_node
-                                        .favorite
-                                        .as_ref()
-                                        .map(|_| {
-                                            view! {
-                                                <li class="menu-title text-inherit" role="menuitem">
-                                                    <span class="tooltip tooltip-bottom" data-tip="In favorites">
-                                                        <lucide::StarCheck class="size-5" />
-                                                    </span>
-                                                </li>
-                                            }
-                                        })}
                                 }
-                            })
-                    })
-            }} <Show when=move || !*is_file.read()>
-                <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                    <button
-                        role="button"
-                        disabled=move || file_manager_context.disable_actions()
-                        on:click=move |_| {
-                            open_new_folder_modal.set(true);
-                        }
-                    >
-                        <lucide::FolderPlus />
-
-                        <span class="max-sm:hidden">"New Folder"</span>
-                    </button>
-                </li>
-
-                <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                    <label role="button">
-                        <InputFileHidden
-                            disabled=move || file_manager_context.disable_actions()
-                            multiple=true
-                            on_select=move |file_list: FileList| {
-                                set_pending_file_list.set(Some(file_list));
-                            }
-                        />
-
-                        <lucide::Upload />
-
-                        <span class="max-sm:hidden">"Upload Files"</span>
-
-                    </label>
-                </li>
-            </Show>
-            {move || {
-                file_node
-                    .with(|f| {
-                        f.clone()
-                            .map(|file_node| {
-                                view! {
-                                    <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                                        <FileNodeDropdown file_node=file_node />
-                                    </li>
+                            })}
+                    }
+                })}
+            {if !is_file {
+                Either::Left(
+                    view! {
+                        <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                            <button
+                                role="button"
+                                disabled=move || file_manager_context.disable_actions()
+                                on:click=move |_| {
+                                    open_new_folder_modal.set(true);
                                 }
-                            })
-                    })
+                            >
+                                <lucide::FolderPlus />
+
+                                <span class="max-sm:hidden">"New Folder"</span>
+                            </button>
+                        </li>
+
+                        <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                            <label role="button">
+                                <InputFileHidden
+                                    disabled=move || file_manager_context.disable_actions()
+                                    multiple=true
+                                    on_select=move |file_list: FileList| {
+                                        set_pending_file_list.set(Some(file_list));
+                                    }
+                                />
+
+                                <lucide::Upload />
+
+                                <span class="max-sm:hidden">"Upload Files"</span>
+
+                            </label>
+                        </li>
+                    },
+                )
+            } else {
+                Either::Right(())
             }}
+            {file_node
+                .as_ref()
+                .map(|file_node| {
+                    view! {
+                        <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                            <FileNodeDropdown file_node=file_node.clone() />
+                        </li>
+                    }
+                })}
         </Menubar>
 
-        <NewFolderModal is_open=open_new_folder_modal parent_resource=resource />
+        <NewFolderModal is_open=open_new_folder_modal parent=modal_parent.clone() />
 
         <UploadFilesModal
-            parent_resource=resource
+            parent=modal_parent
             file_list=pending_file_list
             on_close=move |_| {
                 set_pending_file_list.set(None);
@@ -142,7 +126,7 @@ pub fn FileNodeMenubar(
 }
 
 #[component]
-fn FileNodeDropdown(file_node: FileNodeFragment) -> impl IntoView {
+fn FileNodeDropdown(file_node: FileNodePreviewFragment) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
 
     view! {
@@ -161,58 +145,56 @@ fn FileNodeDropdown(file_node: FileNodeFragment) -> impl IntoView {
 }
 
 #[component]
-fn NewFolderModal(
-    is_open: RwSignal<bool>,
-    parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
-) -> impl IntoView {
+fn NewFolderModal(is_open: RwSignal<bool>, parent: Option<FileNodePreviewFragment>) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
     let toast_context = use_toast_context();
-    let parent: Memo<Option<FileNodePreviewFragment>> = Memo::new(move |_| {
-        parent_resource
-            .and_then(|resource| resource.read().as_ref().and_then(|file_node| file_node.clone().ok()))
-            .map(|parent| parent.into())
-    });
+    let parent_id = parent.as_ref().map(|p| p.id.inner().to_owned());
 
     view! {
         <Modal is_open>
-            <H2>"New Folder"</H2>
+            {
+                let parent_id = parent_id.clone();
+                let parent = parent.clone();
 
-            <FormProvider on_action=move |form_context, params| {
-                async move {
-                    let variables = CreateFolderMutationVariables {
-                        params,
-                    };
-                    let mutation = CreateFolderMutation::build(variables);
-                    let result = send_graphql_request(mutation).await;
-                    match result {
-                        Ok(GraphQlResponse { data: Some(_), .. }) => {
-                            file_manager_context.refresh_file_nodes();
-                            toast_context.success("Folder created successfully");
-                            is_open.set(false);
+                view! {
+                    <H2>"New Folder"</H2>
+
+                    <FormProvider on_action=move |form_context, params| {
+                        async move {
+                            let variables = CreateFolderMutationVariables {
+                                params,
+                            };
+                            let mutation = CreateFolderMutation::build(variables);
+                            let result = send_graphql_request(mutation).await;
+                            match result {
+                                Ok(GraphQlResponse { data: Some(_), .. }) => {
+                                    file_manager_context.refresh_file_nodes();
+                                    toast_context.success("Folder created successfully");
+                                    is_open.set(false);
+                                }
+                                Ok(GraphQlResponse { errors: Some(errors), .. }) => {
+                                    form_context.register_graphql_errors(errors);
+                                }
+                                _ => form_context.set_error("Failed to create folder"),
+                            }
                         }
-                        Ok(GraphQlResponse { errors: Some(errors), .. }) => {
-                            form_context.register_graphql_errors(errors);
-                        }
-                        _ => form_context.set_error("Failed to create folder"),
-                    }
+                    }>
+                        {parent_id
+                            .as_ref()
+                            .map(|p_id| {
+                                view! { <input type="hidden" name="parent_id" value=p_id.clone() /> }
+                            })} <TextField id="name" label="Name" required=true />
+                        <FileNodeVisibilityField parent=parent />
+                    </FormProvider>
                 }
-            }>
-                {move || {
-                    parent
-                        .read()
-                        .as_ref()
-                        .map(|parent| {
-                            view! { <input type="hidden" name="parent_id" value=parent.id.inner().to_owned() /> }
-                        })
-                }} <TextField id="name" label="Name" required=true /> <FileNodeVisibilityField parent=parent />
-            </FormProvider>
+            }
         </Modal>
     }
 }
 
 #[component]
 fn UploadFilesModal(
-    parent_resource: Option<LocalResource<RequestResult<FileNodeFragment>>>,
+    parent: Option<FileNodePreviewFragment>,
     file_list: ReadSignal<Option<FileList>>,
     #[prop(into)] on_close: Callback<()>,
 ) -> impl IntoView {
@@ -238,15 +220,8 @@ fn UploadFilesModal(
 
         is_open.set(true);
 
+        let parent_id = parent.as_ref().map(|p| p.id.into_uuid());
         spawn_local(async move {
-            let parent_id = if let Some(resource) = parent_resource
-                && let Some(Ok(parent)) = &*resource.read_untracked()
-            {
-                Some(parent.id.into_uuid())
-            } else {
-                None
-            };
-
             for (_, file) in pending_files.get_untracked().into_iter() {
                 if file.size() > *MAX_FILE_SIZE_BYTES as f64 {
                     upload_results.write().push(Err(ServerFnError::Request(
