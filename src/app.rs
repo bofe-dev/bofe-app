@@ -8,7 +8,7 @@ use time::OffsetDateTime;
 
 use crate::components::{DeepLinkHandler, EmailConfirmationModal, ToastProvider};
 use crate::graphql::mutations::RefreshSessionMutation;
-use crate::hooks::{provide_loader_context, provide_user_context, use_graphql_action};
+use crate::hooks::{provide_loader_context, provide_user_context, use_color_mode, use_graphql_action};
 use crate::icons::BofeIcon;
 use crate::pages::*;
 use crate::web_storage::{get_session, set_session};
@@ -43,8 +43,9 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
     provide_loader_context();
 
-    let user_context = provide_user_context();
+    let _ = use_color_mode();
 
+    let user_context = provide_user_context();
     let refresh_session_action = use_graphql_action(RefreshSessionMutation::build);
     let refresh_session_action_value = refresh_session_action.value();
 
@@ -67,7 +68,7 @@ pub fn App() -> impl IntoView {
     });
 
     view! {
-        <Html attr:lang="en" attr:dir="ltr" attr:data-theme="dark" />
+        <Html attr:lang="en" attr:dir="ltr" />
 
         // sets the document title
         <Title formatter=|page_title: String| {
@@ -99,7 +100,9 @@ pub fn App() -> impl IntoView {
                         </ParentRoute>
 
                         <ParentRoute path=StaticSegment("settings") view=SettingsPage>
-                            <Route path=StaticSegment("") view=EditProfilePage />
+                            <Route path=StaticSegment("") view=SettingsGeneralPage />
+
+                            <Route path=StaticSegment("profile") view=EditProfilePage />
 
                             <Route path=StaticSegment("password") view=ChangePasswordPage />
 

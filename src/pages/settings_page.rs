@@ -15,8 +15,20 @@ pub fn SettingsPage() -> impl IntoView {
                 <li>
                     <A
                         attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
-                        attr:data-tip="Edit profile"
+                        attr:data-tip="General"
                         href="/settings"
+                    >
+                        <lucide::Settings2 class="my-1.5 size-5" />
+
+                        <span class="is-drawer-close:hidden">"General"</span>
+                    </A>
+                </li>
+
+                <li>
+                    <A
+                        attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                        attr:data-tip="Edit profile"
+                        href="/settings/profile"
                     >
                         <lucide::UserRound class="my-1.5 size-5" />
 
