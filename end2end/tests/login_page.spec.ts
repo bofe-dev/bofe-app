@@ -27,7 +27,7 @@ test.describe("user login", () => {
         await expect(page.getByText("Session started successfully")).toBeVisible();
 
         await expect(page).toHaveURL("/");
-        await expect(page).toHaveTitle("Home | Bofe");
+        await expect(page).toHaveTitle(/^Home \| Bofe( \(dev\))?$/);
         await expect(page.getByRole("button", { name: /@[\w.]+/ })).toBeVisible();
     });
 

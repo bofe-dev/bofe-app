@@ -26,6 +26,8 @@
     --radius-field: 0.5rem;
 }
 
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 @source inline("alert-{error,info,success,warning}");
 
 @utility breadcrumbs {
@@ -93,7 +95,7 @@
     @apply relative aspect-square;
 
     svg > * {
-        filter: drop-shadow(0px 0px 1px rgb(0, 0, 0.2));
+        @apply drop-shadow-[0px_0px_1px_rgb(88,88,88)] dark:drop-shadow-[0px_0px_1px_rgb(22,22,22)];
     }
 }
 
@@ -102,7 +104,7 @@
 }
 
 @utility file-node-item-icon {
-    @apply size-[90%] text-gray-400 hover:text-gray-200;
+    @apply size-[90%] text-gray-200 hover:text-gray-400 dark:text-gray-400 dark:hover:text-gray-200;
 }
 
 @utility file-node-item-thumbnail {

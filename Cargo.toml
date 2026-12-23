@@ -90,8 +90,11 @@ ssr = [
   "leptos_meta/ssr",
   "leptos_router/ssr",
   "leptos-use-clipboard/ssr",
+  "leptos-use-color-mode/axum",
+  "leptos-use-color-mode/ssr",
   "leptos-use-document-visibility/ssr",
   "leptos-use-interval-fn/ssr",
+  "leptos-use-signal-debounce-throttle/ssr",
   "leptos/ssr",
 ]
 tauri = ["dep:anyhow", "dep:js-sys", "csr"]
@@ -116,6 +119,7 @@ leptos_axum = { version = "0.8.10", optional = true }
 leptos_meta = "0.8.7"
 leptos_router = "0.8.17"
 leptos-use-clipboard = "0.20.0"
+leptos-use-color-mode = "0.20.1"
 leptos-use-document-visibility = "0.20.0"
 leptos-use-interval-fn = "0.20.1"
 leptos-use-signal-debounce-throttle = "0.20.0"

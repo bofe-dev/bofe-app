@@ -168,8 +168,13 @@ test("should keep a non-closable modal open when the browser back button is pres
 
     await expect(page.getByText("Are you sure you want to logout?")).toBeVisible();
 
+    const modalHistoryState = () => page.evaluate(() => window.history.state);
+    await expect.poll(modalHistoryState).toBe("modal_open");
+
     await page.goBack();
+    await expect.poll(modalHistoryState).toBe("modal_open");
     await page.goBack();
+    await expect.poll(modalHistoryState).toBe("modal_open");
 
     await expect(page.getByText("Are you sure you want to logout?")).toBeVisible();
     await expect(page).toHaveURL("/");

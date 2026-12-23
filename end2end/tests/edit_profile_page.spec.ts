@@ -16,12 +16,17 @@ test("should link to the edit profile page from settings", async ({ page }) => {
     await page.getByRole("link", { name: "Settings" }).click();
 
     await expect(page).toHaveURL("/settings");
+    await expect(page.locator("h1", { hasText: "General settings" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Edit profile" }).click();
+
+    await expect(page).toHaveURL("/settings/profile");
     await expect(page.locator("h1", { hasText: "Edit profile" })).toBeVisible();
 });
 
 test.describe("edit profile", () => {
     test("should require all profile fields", async ({ page }) => {
-        await page.goto("/settings");
+        await page.goto("/settings/profile");
         await waitForSplash(page);
 
         await page.locator("#full_name").fill("");
@@ -37,7 +42,7 @@ test.describe("edit profile", () => {
     });
 
     test("should update the profile with valid fields", async ({ page }) => {
-        await page.goto("/settings");
+        await page.goto("/settings/profile");
         await waitForSplash(page);
 
         await expect(page.locator("h1", { hasText: "Edit profile" })).toBeVisible();

@@ -1,8 +1,12 @@
+mod accesibility;
+mod account;
 mod file;
 mod star;
 
 use leptos::prelude::*;
 
+pub use accesibility::{Moon, Sun, SunMoon};
+pub use account::Settings2;
 pub use file::{File, FileImage, FileMusic, FilePlay, FileQuestionMark, FileText};
 pub use star::{Star, StarCheck, StarPlus, StarX};
 

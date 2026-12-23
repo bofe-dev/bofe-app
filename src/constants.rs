@@ -24,6 +24,8 @@ pub const HEADER_VALUE_APPLICATION_JSON: HeaderValue = HeaderValue::from_static(
 pub const KEY_REDIRECT_TO: &str = "_bofe_redirect_to";
 pub const KEY_SESSION: &str = "_bofe_session";
 
+pub const KEY_THEME: &str = "_bofe_theme";
+
 pub const RASTER_IMAGE_TYPES: &[BlobFileType; 8] = &[
     BlobFileType::ImageApng,
     BlobFileType::ImageAvif,
