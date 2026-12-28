@@ -70,14 +70,23 @@ async function mockFileManagerGraphQL(page: Page) {
         resolvers: () => ({
             QueryRoot: {
                 fileNode: (_root: unknown, args: { id: string }) => fileNodesById[args.id] ?? null,
-                fileNodes: (_root: unknown, args: { parentId?: string }) => {
+                fileNodesConnection: (_root: unknown, args: { parentId?: string }) => {
                     if (args.parentId == null) {
-                        return [folder];
+                        return {
+                            nodes: [folder],
+                            pageInfo: { hasNextPage: false, endCursor: null },
+                        };
                     }
                     if (args.parentId === folderId) {
-                        return [nestedFolder, file].filter((fileNode) => !trashedFileNodeIds.has(fileNode.id));
+                        return {
+                            nodes: [nestedFolder, file].filter((fileNode) => !trashedFileNodeIds.has(fileNode.id)),
+                            pageInfo: { hasNextPage: false, endCursor: null },
+                        };
                     }
-                    return [];
+                    return {
+                        nodes: [],
+                        pageInfo: { hasNextPage: false, endCursor: null },
+                    };
                 },
             },
             MutationRoot: {
