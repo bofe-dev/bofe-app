@@ -66,7 +66,10 @@ test("should add a favorite and refresh the file node", async ({ page }) => {
     await initGraphQLHandler(page, {
         resolvers: () => ({
             QueryRoot: {
-                fileNodes: () => [{ ...fileNode, favorite }],
+                fileNodesConnection: () => ({
+                    nodes: [{ ...fileNode, favorite }],
+                    pageInfo: { hasNextPage: false, endCursor: null },
+                }),
             },
             MutationRoot: {
                 createFavorite: (_root: unknown, args: { fileNodeId: string }) => {
@@ -97,7 +100,10 @@ test("should show an error when adding a favorite fails", async ({ page }) => {
     await initGraphQLHandler(page, {
         resolvers: () => ({
             QueryRoot: {
-                fileNodes: () => [fileNode],
+                fileNodesConnection: () => ({
+                    nodes: [fileNode],
+                    pageInfo: { hasNextPage: false, endCursor: null },
+                }),
             },
             MutationRoot: {
                 createFavorite: () => {

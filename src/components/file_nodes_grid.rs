@@ -8,13 +8,12 @@ use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::{BlobKind, FileNodeVisibility};
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::icons::lucide;
-use crate::utils::RequestResult;
 
 use super::{Dropdown, DropdownContent, FileNodeThumbnailViewer};
 
 #[component]
 pub fn FileNodesGrid<H, TH, M, MV>(
-    resource: LocalResource<RequestResult<Vec<FileNodePreviewFragment>>>,
+    #[prop(into)] file_nodes: Signal<Option<Vec<FileNodePreviewFragment>>>,
     #[prop(into)] disable_dropdowns: Signal<bool>,
     #[prop(optional)] disable_links: bool,
     href_fn: H,
@@ -26,52 +25,45 @@ where
     M: Fn(FileNodePreviewFragment) -> MV + Send + Sync + 'static,
     MV: IntoView + 'static,
 {
+    let href_fn = Arc::new(href_fn);
+    let menu_items_fn = Arc::new(menu_items_fn);
+
     view! {
-        {
-            let href_fn = Arc::new(href_fn);
-            let menu_items_fn = Arc::new(menu_items_fn);
-            move || {
-                if let Some(Ok(file_nodes)) = resource.get() {
-                    if file_nodes.is_empty() {
-                        EitherOf3::A(view! { <div class="file-nodes-grid-empty">"No items found"</div> })
-                    } else {
-                        let href_fn = href_fn.clone();
+        <Show when=move || file_nodes.with(|nodes| nodes.is_none())>
+            <div class="loading loading-spinner loading-lg block m-auto" />
+        </Show>
+
+        <Show when=move || file_nodes.with(|nodes| nodes.as_ref().is_some_and(|nodes| nodes.is_empty()))>
+            <div class="file-nodes-grid-empty">"No items found"</div>
+        </Show>
+
+        <div
+            class="file-nodes-grid"
+            class:hidden=move || { file_nodes.with(|nodes| nodes.as_ref().is_none_or(|nodes| nodes.is_empty())) }
+        >
+            <For
+                each=move || file_nodes.with(|nodes| nodes.clone().unwrap_or_default())
+                key=|file_node| file_node.id.clone().into_inner()
+                let(file_node)
+            >
+                <FileNodeItem
+                    file_node=file_node.clone()
+                    disable_dropdown=disable_dropdowns
+                    disable_link=disable_links
+                    href=href_fn(file_node.clone())
+                    menu_items={
                         let menu_items_fn = menu_items_fn.clone();
-                        let file_nodes = Arc::new(file_nodes);
-                        EitherOf3::B(
-                            view! {
-                                <div class="file-nodes-grid">
-                                    <For
-                                        each=move || file_nodes.to_vec()
-                                        key=|file_node| file_node.id.inner().to_owned()
-                                        children=move |file_node| {
-                                            let menu_items_fn = menu_items_fn.clone();
-                                            view! {
-                                                <FileNodeItem
-                                                    file_node=file_node.clone()
-                                                    disable_dropdown=disable_dropdowns
-                                                    disable_link=disable_links
-                                                    href=href_fn(file_node.clone())
-                                                    menu_items=move || menu_items_fn(file_node.clone())
-                                                />
-                                            }
-                                        }
-                                    />
-                                </div>
-                            },
-                        )
+                        move || menu_items_fn(file_node.clone())
                     }
-                } else {
-                    EitherOf3::C(())
-                }
-            }
-        }
+                />
+            </For>
+        </div>
     }
 }
 
 #[component]
 fn FileNodeItem<H>(
-    #[prop(into)] file_node: FileNodePreviewFragment,
+    file_node: FileNodePreviewFragment,
     #[prop(into)] disable_dropdown: Signal<bool>,
     disable_link: bool,
     href: H,

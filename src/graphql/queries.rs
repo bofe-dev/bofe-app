@@ -1,6 +1,7 @@
 use cynic::QueryFragment;
 
 use super::fragments::*;
+use super::objects::FileNodeObjectConnection;
 use super::schema;
 use super::variables::*;
 
@@ -43,10 +44,10 @@ pub struct FileNodeUrlQuery {
 }
 
 #[derive(QueryFragment)]
-#[cynic(graphql_type = "QueryRoot", variables = "FileNodesVariables")]
-pub struct FileNodesQuery {
-    #[arguments(parentId: $parent_id)]
-    pub file_nodes: Vec<FileNodePreviewFragment>,
+#[cynic(graphql_type = "QueryRoot", variables = "FileNodesConnectionVariables")]
+pub struct FileNodesConnectionQuery {
+    #[arguments(first: 12, after: $after, parentId: $parent_id)]
+    pub file_nodes_connection: FileNodeObjectConnection,
 }
 
 #[derive(QueryFragment)]

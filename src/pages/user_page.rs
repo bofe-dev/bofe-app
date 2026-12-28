@@ -75,8 +75,11 @@ fn UserByUsername(username: String) -> impl IntoView {
                                 </Breadcrumbs>
 
                                 <FileNodesGrid
+                                    file_nodes=move || {
+                                        user_file_nodes_resource
+                                            .with(|result| result.as_ref().and_then(|result| result.clone().ok()))
+                                    }
                                     disable_dropdowns=false
-                                    resource=user_file_nodes_resource
                                     href_fn={
                                         let username = user.username.clone();
                                         move |file_node| { format!("/u/{}/f/{}", username, file_node.id.inner()) }

@@ -49,7 +49,9 @@ pub fn FavoritesPage() -> impl IntoView {
         </Breadcrumbs>
 
         <FileNodesGrid
-            resource=file_nodes_resource
+            file_nodes=move || {
+                file_nodes_resource.with(|result| result.as_ref().and_then(|result| result.clone().ok()))
+            }
             disable_dropdowns=move || file_manager_context.disable_actions()
             href_fn=move |file_node| format!("/f/{}", file_node.id.inner())
             menu_items_fn=move |file_node| {

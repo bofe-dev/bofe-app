@@ -61,6 +61,9 @@ pub fn TrashPage() -> impl IntoView {
         </Menubar>
 
         <FileNodesGrid
+            file_nodes=move || {
+                file_nodes_resource.with(|result| result.as_ref().and_then(|result| result.clone().ok()))
+            }
             disable_dropdowns=move || file_manager_context.disable_actions()
             disable_links=true
             href_fn=move |_| "#"
@@ -96,7 +99,6 @@ pub fn TrashPage() -> impl IntoView {
                     </li>
                 }
             }
-            resource=file_nodes_resource
         />
 
         <EmptyTrashConfirmationModal
