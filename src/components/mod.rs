@@ -24,7 +24,6 @@ mod trash_confirmation_modal;
 use leptos::either::EitherOf4;
 use leptos::prelude::*;
 use leptos_meta::Title;
-use strum::IntoEnumIterator;
 use web_sys::FileList;
 
 use crate::constants::{COPYRIGHT, PRIVACY_URL, TERMS_URL};
@@ -141,14 +140,14 @@ pub fn H2(children: Children) -> impl IntoView {
 
 #[component]
 pub fn InputFileHidden(
-    #[prop(default = BlobFileType::iter().collect::<Vec<_>>(), into)] accepted_types: Vec<BlobFileType>,
+    #[prop(into, optional)] accepted_types: Option<Vec<BlobFileType>>,
     #[prop(into)] disabled: Signal<bool>,
     #[prop(default = false)] multiple: bool,
     #[prop(into)] on_select: Callback<FileList>,
 ) -> impl IntoView {
     view! {
         <input
-            accept=move || { accepted_types.iter().map(|t| t.to_string()).collect::<Vec<_>>().join(",") }
+            accept=accepted_types.map(|types| types.iter().map(|t| t.to_string()).collect::<Vec<_>>().join(","))
             class="hidden"
             type="file"
             disabled=disabled

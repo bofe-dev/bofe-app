@@ -116,7 +116,7 @@
 }
 
 @utility file-viewer-embed {
-    @apply m-auto mb-5 h-[calc(100dvh-6.5rem)] w-full;
+    @apply m-auto mb-5 h-[calc(100dvh-6.5rem)] w-full bg-zinc-800;
 }
 
 @utility file-viewer-media {
