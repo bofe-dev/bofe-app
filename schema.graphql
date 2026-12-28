@@ -359,6 +359,35 @@ type FileNodeObject {
 	updatedAt: DateTime
 }
 
+type FileNodeObjectConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [FileNodeObjectEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [FileNodeObject!]!
+}
+
+"""
+An edge in a connection.
+"""
+type FileNodeObjectEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: FileNodeObject!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
 enum FileNodeVisibility {
 	PRIVATE
 	USERS
@@ -442,6 +471,28 @@ type MutationRoot {
 	uploadFile(parentId: UUID, file: Upload!): FileNodeObject!
 }
 
+"""
+Information about pagination in a connection
+"""
+type PageInfo {
+	"""
+	When paginating backwards, are there more items?
+	"""
+	hasPreviousPage: Boolean!
+	"""
+	When paginating forwards, are there more items?
+	"""
+	hasNextPage: Boolean!
+	"""
+	When paginating backwards, the cursor to continue.
+	"""
+	startCursor: String
+	"""
+	When paginating forwards, the cursor to continue.
+	"""
+	endCursor: String
+}
+
 type PolarCheckoutSessionObject {
 	id: ID!
 	status: PolarCheckoutSessionStatus!
@@ -463,9 +514,11 @@ type QueryRoot {
 	labels: [LabelObject!]!
 	fileApplications(canCreate: Boolean, canUpdate: Boolean): [FileApplicationObject!]!
 	fileNodes(parentId: UUID): [FileNodeObject!]!
+	fileNodesConnection(after: String, first: Int, parentId: UUID): FileNodeObjectConnection!
 	fileNode(id: UUID!): FileNodeObject!
 	polarCheckoutSession(id: UUID!): PolarCheckoutSessionObject!
 	searchFileNodes(query: String!): [FileNodeObject!]!
+	searchFileNodesConnection(after: String, first: Int, query: String!): FileNodeObjectConnection!
 	trashedFileNodes: [FileNodeObject!]!
 	userByUsername(username: String!): UserObject!
 }
@@ -561,6 +614,7 @@ type UserObject {
 	languageCode: LanguageCode!
 	countryCode: CountryCode!
 	fileNodes(parentId: UUID, skipPrivate: Boolean! = false): [FileNodeObject!]!
+	fileNodesConnection(after: String, first: Int, parentId: UUID, skipPrivate: Boolean! = false): FileNodeObjectConnection!
 	fileNode(id: UUID!): FileNodeObject!
 	createdAt: DateTime!
 	updatedAt: DateTime

@@ -61,14 +61,14 @@ impl Applet {
 #[component]
 pub fn FileNodeThumbnailViewer(
     #[prop(optional)] class: &'static str,
-    #[prop(into)] file_node: FileNodePreviewFragment,
+    file_node: FileNodePreviewFragment,
 ) -> impl IntoView {
     view! { <ImageViewer class=class url=file_node.thumbnail_url /> }
 }
 
 #[component]
 pub fn ImageViewer(#[prop(optional)] class: &'static str, url: Option<Url>) -> impl IntoView {
-    let data_url: LocalResource<RequestResult<String>> = use_local_resource_with_loader(move || {
+    let data_url_resource: LocalResource<RequestResult<String>> = use_local_resource_with_loader(move || {
         let url = url.clone();
 
         async move {
@@ -87,12 +87,10 @@ pub fn ImageViewer(#[prop(optional)] class: &'static str, url: Option<Url>) -> i
         }
     });
 
-    view! {
-        {move || match data_url.get() {
-            Some(Ok(data_url)) => EitherOf3::A(view! { <img class=class src=data_url /> }),
-            Some(Err(_)) => EitherOf3::B(view! { <lucide::CircleX /> }),
-            _ => EitherOf3::C(view! { <div class="loading loading-spinner block m-auto" /> }),
-        }}
+    move || match data_url_resource.get() {
+        Some(Ok(data_url)) => EitherOf3::A(view! { <img class=class loading="lazy" src=data_url /> }),
+        Some(Err(_)) => EitherOf3::B(view! { <lucide::CircleX /> }),
+        _ => EitherOf3::C(view! { <div class="loading loading-spinner block m-auto" /> }),
     }
 }
 
@@ -116,88 +114,51 @@ where
         Ok(applets_index.list)
     });
 
-    view! {
-        {match file_node.blob_kind {
-            Some(BlobKind::Audio) => {
-                EitherOf6::C(
-                    view! {
-                        <audio
-                            class="file-viewer-media"
-                            src=file_node.url.unwrap().with_app_token().to_string()
-                            controls=true
-                        />
-                    },
-                )
-            }
-            Some(BlobKind::Image) => {
-                EitherOf6::B(view! { <ImageViewer class="file-viewer-media" url=Some(file_node.url.unwrap()) /> })
-            }
-            Some(BlobKind::Text) => {
-                EitherOf6::A(
-                    view! {
-                        <embed
-                            class="file-viewer-embed"
-                            src=file_node.url.unwrap().with_app_token().to_string()
-                            type=BlobFileType::TextPlain.to_string()
-                        />
-                    },
-                )
-            }
-            Some(BlobKind::Video) => {
-                EitherOf6::D(
-                    view! {
-                        <video
-                            class="file-viewer-media"
-                            src=file_node.url.unwrap().with_app_token().to_string()
-                            controls=true
-                        />
-                    },
-                )
-            }
-            Some(_) => {
-                let file_type = file_node.blob_file_type.unwrap();
-                let extension = file_node.extension.clone().unwrap_or_default();
-                let file_url = file_node.url.as_ref().map(|url| url.clone().with_app_token());
-                EitherOf6::E(
-                    view! {
-                        {move || {
-                            let resource = applets_list_resource.read();
-                            let Some(result) = resource.as_ref() else {
-                                return EitherOf3::A(view! { <div class="loading loading-spinner block m-auto" /> });
-                            };
-                            let applet_url = result
-                                .as_ref()
-                                .ok()
-                                .and_then(|applets| {
-                                    let file_url = file_url.as_ref()?;
-                                    Some(
-                                        applets
-                                            .iter()
-                                            .find(|applet| applet.supports_file(file_type, &extension))?
-                                            .url(file_url),
-                                    )
-                                });
-                            match applet_url {
-                                Some(applet_url) => {
-                                    EitherOf3::B(
-
-                                        view! { <iframe class="file-viewer-applet" src=applet_url.to_string() /> },
-                                    )
-                                }
-                                None => {
-                                    EitherOf3::C(
-                                        view! {
-                                            <div class="text-center my-6">"No applet found for this file type."</div>
-                                        },
-                                    )
-                                }
-                            }
-                        }}
-                    },
-                )
-            }
-            None => EitherOf6::F(folder_viewer_fn(file_node)),
-        }}
-
+    match file_node.blob_kind {
+        Some(BlobKind::Audio) => EitherOf6::C(
+            view! { <audio class="file-viewer-media" src=file_node.url.unwrap().with_app_token().to_string() controls=true /> },
+        ),
+        Some(BlobKind::Image) => {
+            EitherOf6::B(view! { <ImageViewer class="file-viewer-media" url=Some(file_node.url.unwrap()) /> })
+        }
+        Some(BlobKind::Text) => EitherOf6::A(view! {
+            <embed
+                class="file-viewer-embed"
+                src=file_node.url.unwrap().with_app_token().to_string()
+                type=BlobFileType::TextPlain.to_string()
+            />
+        }),
+        Some(BlobKind::Video) => EitherOf6::D(
+            view! { <video class="file-viewer-media" src=file_node.url.unwrap().with_app_token().to_string() controls=true /> },
+        ),
+        Some(_) => {
+            let file_type = file_node.blob_file_type.unwrap();
+            let extension = file_node.extension.clone().unwrap_or_default();
+            let file_url = file_node.url.as_ref().map(|url| url.clone().with_app_token());
+            EitherOf6::E(move || {
+                let resource = applets_list_resource.read();
+                let Some(result) = resource.as_ref() else {
+                    return EitherOf3::A(view! { <div class="loading loading-spinner block m-auto" /> });
+                };
+                let applet_url = result.as_ref().ok().and_then(|applets| {
+                    let file_url = file_url.as_ref()?;
+                    Some(
+                        applets
+                            .iter()
+                            .find(|applet| applet.supports_file(file_type, &extension))?
+                            .url(file_url),
+                    )
+                });
+                match applet_url {
+                    Some(applet_url) => {
+                        EitherOf3::B(view! { <iframe class="file-viewer-applet" src=applet_url.to_string() /> })
+                    }
+                    None => EitherOf3::C(
+                        view! { <div class="text-center my-6">"No applet found for this file type."</div> },
+                    ),
+                }
+            })
+        }
+        None => EitherOf6::F(folder_viewer_fn(file_node)),
     }
 }

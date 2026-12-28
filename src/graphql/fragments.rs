@@ -152,6 +152,23 @@ impl From<FileNodeParentFragment> for FileNodePreviewFragment {
     }
 }
 
+pub trait FileNodesIterExt {
+    fn extend_unique(&mut self, other: &Self);
+}
+
+impl FileNodesIterExt for Vec<FileNodePreviewFragment> {
+    fn extend_unique(&mut self, other: &Self) {
+        let current_ids = self.iter().map(|file_node| file_node.id.clone()).collect::<Vec<_>>();
+
+        self.extend(
+            other
+                .clone()
+                .into_iter()
+                .filter(|file_node| !current_ids.contains(&file_node.id)),
+        );
+    }
+}
+
 #[derive(QueryFragment)]
 #[cynic(graphql_type = "FileNodeObject")]
 pub struct FileNodeUrlFragment {

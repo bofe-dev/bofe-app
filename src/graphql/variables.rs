@@ -54,7 +54,8 @@ pub struct FileNodeVariables {
 }
 
 #[derive(QueryVariables)]
-pub struct FileNodesVariables {
+pub struct FileNodesConnectionVariables {
+    pub after: Option<String>,
     pub parent_id: Option<Uuid>,
 }
 

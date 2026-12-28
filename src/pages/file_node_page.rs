@@ -8,8 +8,9 @@ use uuid::Uuid;
 
 use crate::components::*;
 use crate::graphql::IdExt;
-use crate::graphql::queries::{FileNodeQuery, FileNodesQuery};
-use crate::graphql::variables::{FileNodeVariables, FileNodesVariables};
+use crate::graphql::objects::{FileNodeObjectConnection, FileNodeObjectConnectionExt};
+use crate::graphql::queries::{FileNodeQuery, FileNodesConnectionQuery};
+use crate::graphql::variables::{FileNodeVariables, FileNodesConnectionVariables};
 use crate::hooks::{use_file_manager_context, use_graphql_local_resource};
 use crate::utils::OrRequestError;
 
@@ -69,105 +70,106 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
         _ => file_manager_context.destination_is_valid.set(false),
     });
 
-    view! {
-        <Transition>
-            {move || {
-                match &*file_node_resource.read() {
-                    Some(Ok(file_node)) => {
-                        let file_node_name = file_node.name.clone();
-                        let file_node_parents = {
-                            if let Some(mut current_parent) = file_node.parent.clone() {
-                                let mut parents = vec![current_parent.clone()];
-                                while let Some(parent) = current_parent.parent {
-                                    parents.insert(0, *parent.clone());
-                                    current_parent = *parent;
-                                }
-                                parents
-                            } else {
-                                vec![]
-                            }
-                        };
-                        let title_text = {
-                            let mut title = "Home > ".to_owned();
-                            for parent in &file_node_parents {
-                                title += &format!("{} > ", parent.name);
-                            }
-                            if let Some(Ok(file_node)) = &*file_node_resource.read() {
-                                title += &file_node.name;
-                            }
-                            title
-                        };
-                        EitherOf3::A(
-                            view! {
-                                <Title text=title_text />
-
-                                <Breadcrumbs class="text-lg font-bold mb-2">
-                                    <BreadcrumbsItem href="/">"Home"</BreadcrumbsItem>
-
-                                    <For
-                                        each=move || file_node_parents.clone()
-                                        key=|parent| parent.id.inner().to_owned()
-                                        let(parent)
-                                    >
-                                        <BreadcrumbsItem href=format!(
-                                            "/f/{}",
-                                            parent.id.inner(),
-                                        )>{parent.name.clone()}</BreadcrumbsItem>
-                                    </For>
-
-                                    <BreadcrumbsItem href="#">{file_node_name.clone()}</BreadcrumbsItem>
-                                </Breadcrumbs>
-
-                                <FileNodeMenubar file_node=file_node.clone() />
-
-                                <FileNodeViewer
-                                    file_node=file_node.clone()
-                                    folder_viewer_fn=move |_file_node| {
-                                        view! { <FolderViewer parent_id=id /> }
-                                    }
-                                />
-                            },
-                        )
+    move || match &*file_node_resource.read() {
+        Some(Ok(file_node)) => {
+            let file_node_name = file_node.name.clone();
+            let file_node_parents = {
+                if let Some(mut current_parent) = file_node.parent.clone() {
+                    let mut parents = vec![current_parent.clone()];
+                    while let Some(parent) = current_parent.parent {
+                        parents.insert(0, *parent.clone());
+                        current_parent = *parent;
                     }
-                    Some(Err(_)) => EitherOf3::B(NotFound),
-                    _ => EitherOf3::C(()),
+                    parents
+                } else {
+                    vec![]
                 }
-            }}
-        </Transition>
+            };
+            let title_text = {
+                let mut title = "Home > ".to_owned();
+                for parent in &file_node_parents {
+                    title += &format!("{} > ", parent.name);
+                }
+                if let Some(Ok(file_node)) = &*file_node_resource.read() {
+                    title += &file_node.name;
+                }
+                title
+            };
+            EitherOf3::A(view! {
+                <Title text=title_text />
+
+                <Breadcrumbs class="text-lg font-bold mb-2">
+                    <BreadcrumbsItem href="/">"Home"</BreadcrumbsItem>
+
+                    <For each=move || file_node_parents.clone() key=|parent| parent.id.inner().to_owned() let(parent)>
+                        <BreadcrumbsItem href=format!(
+                            "/f/{}",
+                            parent.id.inner(),
+                        )>{parent.name.clone()}</BreadcrumbsItem>
+                    </For>
+
+                    <BreadcrumbsItem href="#">{file_node_name.clone()}</BreadcrumbsItem>
+                </Breadcrumbs>
+
+                <FileNodeMenubar file_node=file_node.clone() />
+
+                <FileNodeViewer
+                    file_node=file_node.clone()
+                    folder_viewer_fn=move |_file_node| {
+                        view! { <FolderViewer parent_id=id /> }
+                    }
+                />
+            })
+        }
+        Some(Err(_)) => EitherOf3::B(NotFound),
+        _ => EitherOf3::C(()),
     }
 }
 
 #[component]
 fn FolderViewer(parent_id: Uuid) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
+    let file_nodes_conn: RwSignal<Option<FileNodeObjectConnection>> = RwSignal::new(None);
     let file_nodes_resource = use_graphql_local_resource(
         move || {
-            FileNodesQuery::build(FileNodesVariables {
+            FileNodesConnectionQuery::build(FileNodesConnectionVariables {
+                after: file_nodes_conn.with(|conn| conn.as_ref().and_then(|conn| conn.page_info.end_cursor.clone())),
                 parent_id: Some(parent_id),
             })
         },
-        |response| response.data.map(|data| data.file_nodes).or_request_error(),
+        |response| Ok(response.data.or_request_error()?.file_nodes_connection),
+    );
+    let file_nodes = Memo::new(move |_| file_nodes_conn.with(|conn| conn.as_ref().map(|conn| conn.nodes.clone())));
+
+    Effect::watch(
+        move || file_nodes_resource.get(),
+        move |resource, _, _| {
+            if let Some(Ok(next_conn)) = resource {
+                file_nodes_conn.extend_unique(next_conn);
+            }
+        },
+        false,
     );
 
     file_manager_context.set_on_refresh_file_nodes(move || {
-        file_nodes_resource.refetch();
+        file_nodes_conn.set(None);
     });
 
     file_manager_context.set_on_trashed_file_node(move |file_node| {
         if file_node.id.into_uuid() != parent_id {
-            file_nodes_resource.refetch();
+            file_nodes_conn.set(None);
         }
     });
 
     file_manager_context.set_on_updated_file_node(move |file_node| {
         if file_node.id.into_uuid() != parent_id {
-            file_nodes_resource.refetch();
+            file_nodes_conn.set(None);
         }
     });
 
     view! {
         <FileNodesGrid
-            resource=file_nodes_resource
+            file_nodes=file_nodes
             disable_dropdowns=move || file_manager_context.disable_actions()
             href_fn=move |file_node| format!("/f/{}", file_node.id.inner())
             menu_items_fn=move |file_node| {
