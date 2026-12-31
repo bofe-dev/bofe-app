@@ -1,3 +1,5 @@
+pub mod applets;
+
 use std::sync::LazyLock;
 use std::time::Duration;
 

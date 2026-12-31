@@ -8,6 +8,13 @@ import { Page } from "@playwright/test";
 
 type GraphQLMockResolvers = (store: ReturnType<typeof createMockStore>) => Record<string, any>;
 
+type MultipartGraphQLOperation = {
+    query: string;
+    variables: Record<string, any>;
+};
+
+type MultipartGraphQLResolver = (operation: MultipartGraphQLOperation, body: string) => unknown | Promise<unknown>;
+
 const graphQLSchemaString = fs.readFileSync(path.join(__dirname, "../../schema.graphql"), "utf-8");
 const graphQLSchema = makeExecutableSchema({ typeDefs: graphQLSchemaString });
 const graphQLMocks = {
@@ -64,7 +71,28 @@ function createGraphQLMockSchema(overrides: GraphQLMockResolvers) {
     };
 }
 
-export async function initGraphQLHandler(page: Page, options: { resolvers?: GraphQLMockResolvers } = {}) {
+function parseMultipartGraphQLOperations(body: string): MultipartGraphQLOperation {
+    const header = 'name="operations"';
+    const headerIndex = body.indexOf(header);
+
+    if (headerIndex === -1) {
+        throw new Error("Multipart request is missing GraphQL operations");
+    }
+
+    const contentStart = body.indexOf("\r\n\r\n", headerIndex);
+    const contentEnd = contentStart === -1 ? -1 : body.indexOf("\r\n--", contentStart + 4);
+
+    if (contentStart === -1 || contentEnd === -1) {
+        throw new Error("Could not parse multipart GraphQL operations");
+    }
+
+    return JSON.parse(body.slice(contentStart + 4, contentEnd));
+}
+
+export async function initGraphQLHandler(
+    page: Page,
+    options: { resolvers?: GraphQLMockResolvers; multipart?: MultipartGraphQLResolver } = {},
+) {
     const { schema, store } = options.resolvers
         ? createGraphQLMockSchema(options.resolvers)
         : { schema: graphQLSchemaWithMocks, store: graphQLMockStore };
@@ -81,7 +109,16 @@ export async function initGraphQLHandler(page: Page, options: { resolvers?: Grap
         var result = null;
 
         if (contentType.includes("multipart/form-data")) {
-            result = { data: { uploadFile: { id: faker.string.uuid() } } };
+            const body = request.postDataBuffer()?.toString("utf8") ?? "";
+            const operation = parseMultipartGraphQLOperations(body);
+
+            if (options.multipart) {
+                result = await options.multipart(operation, body);
+            } else if (operation.query.includes("updateFileContent")) {
+                result = { data: { updateFileContent: { id: operation.variables.id } } };
+            } else {
+                result = { data: { uploadFile: { id: faker.string.uuid() } } };
+            }
         } else {
             const body = request.postDataJSON();
             const headerAuth = await request.headerValue("Authorization");

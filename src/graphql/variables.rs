@@ -105,6 +105,12 @@ pub struct UpdateFileNodeMutationVariables {
     pub params: UpdateFileNodeParams,
 }
 
+#[derive(QueryVariables)]
+pub struct UpdateFileNodeContentMutationVariables {
+    pub id: Uuid,
+    pub file: Upload,
+}
+
 #[derive(QueryVariables, Clone)]
 pub struct UpdateFileNodeParentMutationVariables {
     pub id: Uuid,

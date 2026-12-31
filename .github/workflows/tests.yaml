@@ -22,6 +22,7 @@ jobs:
             APP_ID: "4c7be20a-5679-4924-bd35-66607ba4f12f"
             APP_JWE_SECRET: "Z4BbaMq5mjQLtO/pbXKt+m166u/+dcg72JTV1V2qMzs="
             APP_JWT_SECRET: "LdX1+zjUwW7Zc74tlj+74lfrknJq6NspetcsHoxIb3c="
+            APPLETS_INDEX_URL: "http://localhost:9090/index.json"
         steps:
             - uses: actions/checkout@v7
             - uses: ./.github/actions/setup-leptos

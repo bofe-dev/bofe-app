@@ -108,7 +108,8 @@ pub enum BlobFileType {
     VideoXM4v,
 }
 
-#[derive(Enum, Clone, Copy, PartialEq)]
+#[derive(Enum, strum::Display, Clone, Copy, PartialEq)]
+#[strum(serialize_all = "lowercase")]
 pub enum BlobKind {
     Audio,
     Document,

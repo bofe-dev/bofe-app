@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use crate::components::*;
 use crate::graphql::IdExt;
+use crate::graphql::fragments::FileNodeIdFragment;
 use crate::graphql::objects::{FileNodeObjectConnection, FileNodeObjectConnectionExt};
 use crate::graphql::queries::{FileNodeQuery, FileNodesConnectionQuery};
 use crate::graphql::variables::{FileNodeVariables, FileNodesConnectionVariables};
@@ -36,6 +37,7 @@ pub fn FileNodePage() -> impl IntoView {
 #[component]
 fn FileNodeById(id: Uuid) -> impl IntoView {
     let navigate = use_navigate();
+    let navigate_for_saved_as = navigate.clone();
     let file_manager_context = use_file_manager_context();
     let file_node_resource = use_graphql_local_resource(
         move || FileNodeQuery::build(FileNodeVariables { id }),
@@ -115,6 +117,14 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
 
                 <FileNodeViewer
                     file_node=file_node.clone()
+                    read_only=false
+                    on_saved=move |_| file_node_resource.refetch()
+                    on_saved_as={
+                        let navigate = navigate_for_saved_as.clone();
+                        move |saved_file_node: FileNodeIdFragment| {
+                            navigate(&format!("/f/{}", saved_file_node.id.inner()), Default::default())
+                        }
+                    }
                     folder_viewer_fn=move |_file_node| {
                         view! { <FolderViewer parent_id=id /> }
                     }
