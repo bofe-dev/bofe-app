@@ -1,3 +1,4 @@
+mod applet_viewer;
 mod breadcrumbs;
 mod country_field;
 mod deep_link_handler;
@@ -31,6 +32,8 @@ use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::icons::{BofeIcon, lucide};
 use crate::{constants::VISIBILITY_LABELS, enums::AlertType};
+
+use applet_viewer::AppletViewer;
 
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsItem};
 pub use country_field::CountryField;

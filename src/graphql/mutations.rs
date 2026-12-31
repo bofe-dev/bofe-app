@@ -154,6 +154,14 @@ pub struct UpdateFileNodeMutation {
 }
 
 #[derive(QueryFragment)]
+#[cynic(graphql_type = "MutationRoot", variables = "UpdateFileNodeContentMutationVariables")]
+pub struct UpdateFileNodeContentMutation {
+    #[allow(dead_code)]
+    #[arguments(id: $id, file: $file)]
+    pub update_file_content: FileNodeIdFragment,
+}
+
+#[derive(QueryFragment)]
 #[cynic(graphql_type = "MutationRoot", variables = "UpdateFileNodeParentMutationVariables")]
 pub struct UpdateFileNodeParentMutation {
     #[allow(dead_code)]
