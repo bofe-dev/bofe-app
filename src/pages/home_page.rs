@@ -2,7 +2,7 @@ use cynic::QueryBuilder;
 use leptos::prelude::*;
 use leptos_meta::Title;
 
-use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodeMenuItems, FileNodeMenubar, FileNodesGrid};
+use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodeMenuItems, FileNodesGrid, FolderMenubar};
 use crate::graphql::objects::{FileNodeObjectConnection, FileNodeObjectConnectionExt};
 use crate::graphql::queries::FileNodesConnectionQuery;
 use crate::graphql::variables::FileNodesConnectionVariables;
@@ -58,7 +58,7 @@ pub fn HomePage() -> impl IntoView {
             <BreadcrumbsItem href="#">"Home"</BreadcrumbsItem>
         </Breadcrumbs>
 
-        <FileNodeMenubar />
+        <FolderMenubar />
 
         <FileNodesGrid
             file_nodes=file_nodes

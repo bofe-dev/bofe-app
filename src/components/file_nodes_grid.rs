@@ -4,8 +4,7 @@ use leptos::either::{EitherOf3, EitherOf5};
 use leptos::prelude::*;
 use leptos_router::components::{A, ToHref};
 
-use bofe_components::components::{Dropdown, DropdownContent};
-use bofe_components::icons;
+use bofe_components::{icons, Dropdown, DropdownContent};
 
 use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::{BlobKind, FileNodeVisibility};

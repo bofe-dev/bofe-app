@@ -105,17 +105,19 @@ fn UserFileNodeById(username: String, id: Uuid) -> impl IntoView {
                                     <BreadcrumbsItem href="#">{file_node_name.clone()}</BreadcrumbsItem>
                                 </Breadcrumbs>
 
-                                <UserFileNodeMenubar
-                                    user=user.clone()
-                                    on_update=move |_| {
-                                        user_file_node_resource.refetch();
-                                    }
-                                />
-
                                 <FileNodeViewer
                                     file_node=file_node.clone()
                                     folder_viewer_fn=move |_file_node| {
-                                        view! { <UserFolderViewer user=user.clone() parent_id=id /> }
+                                        view! {
+                                            <UserFolderMenubar
+                                                user=user.clone()
+                                                on_update=move |_| {
+                                                    user_file_node_resource.refetch();
+                                                }
+                                            />
+
+                                            <UserFolderViewer user=user.clone() parent_id=id />
+                                        }
                                     }
                                 />
 

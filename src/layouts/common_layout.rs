@@ -4,8 +4,7 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
-use bofe_components::components::{Dropdown, DropdownContent};
-use bofe_components::icons;
+use bofe_components::{Dropdown, DropdownContent, icons};
 
 use crate::components::ConfirmationModal;
 use crate::graphql::mutations::DeleteSessionMutation;

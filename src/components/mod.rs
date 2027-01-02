@@ -6,9 +6,9 @@ mod edit_file_node_modal;
 mod email_confirmation_modal;
 mod external_link;
 mod file_node_menu_items;
-mod file_node_menubar;
 mod file_node_viewer;
 mod file_nodes_grid;
+mod folder_menubar;
 mod form_field;
 mod form_provider;
 mod modal;
@@ -43,9 +43,9 @@ pub use edit_file_node_modal::EditFileNodeModal;
 pub use email_confirmation_modal::EmailConfirmationModal;
 pub use external_link::ExternalLink;
 pub use file_node_menu_items::{FileNodeMenuItems, UserFileNodeMenuItems};
-pub use file_node_menubar::{FileNodeMenubar, UserFileNodeMenubar};
 pub use file_node_viewer::{FileNodeThumbnailViewer, FileNodeViewer};
 pub use file_nodes_grid::FileNodesGrid;
+pub use folder_menubar::{FolderMenubar, UserFolderMenubar};
 pub use form_field::FormField;
 pub use form_provider::FormProvider;
 pub use modal::{ConfirmationModal, Modal};
@@ -164,15 +164,6 @@ pub fn InputFileHidden(
                 }
             }
         />
-    }
-}
-
-#[component]
-pub fn Menubar(#[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
-    view! {
-        <ul class=format!("menu menu-horizontal menubar {class}") role="menu">
-            {children()}
-        </ul>
     }
 }
 
