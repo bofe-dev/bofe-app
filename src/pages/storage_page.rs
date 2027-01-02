@@ -6,13 +6,14 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use web_sys::{Event, HtmlInputElement};
 
+use bofe_components::icons;
+
 use crate::components::{ConfirmationModal, H1, H2, Modal, StorageBar};
 use crate::graphql::fragments::CurrentUserFragment;
 use crate::graphql::mutations::*;
 use crate::graphql::scalars::Money;
 use crate::graphql::variables::*;
 use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context, use_user_context};
-use crate::icons::lucide;
 
 const HOURS_IN_MONTH: u64 = 725;
 
@@ -100,7 +101,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                             open_restore_modal.set(true);
                         }
                     >
-                        <lucide::Crown />
+                        <icons::Crown />
 
                         "Restore your subscription"
                     </button>
@@ -127,7 +128,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                                 open_update_modal.set(true);
                             }
                         >
-                            <lucide::Crown />
+                            <icons::Crown />
 
                             "Update your subscription"
                         </button>
@@ -140,7 +141,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                                 open_cancel_modal.set(true);
                             }
                         >
-                            <lucide::X />
+                            <icons::X />
 
                             "Cancel your subscription"
                         </button>
@@ -162,7 +163,7 @@ fn SubscriptionSection(user: CurrentUserFragment) -> impl IntoView {
                             open_upgrade_modal.set(true);
                         }
                     >
-                        <lucide::Crown />
+                        <icons::Crown />
 
                         "Upgrade your subscription"
                     </button>
@@ -291,7 +292,7 @@ fn UpgradeSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) 
                             });
                     }
                 >
-                    <lucide::ShoppingCart />
+                    <icons::ShoppingCart />
 
                     "Go to checkout"
                 </button>
@@ -403,7 +404,7 @@ fn UpdateSubscriptionModal(is_open: RwSignal<bool>, user: CurrentUserFragment) -
                             });
                     }
                 >
-                    <lucide::Crown />
+                    <icons::Crown />
 
                     "Update subscription"
                 </button>

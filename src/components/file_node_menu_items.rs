@@ -18,7 +18,6 @@ use crate::graphql::variables::{
 };
 use crate::graphql::{IdExt, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context};
-use crate::icons::lucide;
 use crate::utils::UrlExt;
 
 #[cfg(feature = "tauri")]
@@ -86,7 +85,7 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
                     }
                 }
             >
-                <lucide::SquarePen />
+                <icons::SquarePen />
 
                 "Edit"
             </button>
@@ -103,7 +102,7 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
                     }
                 }
             >
-                <lucide::FolderOutput />
+                <icons::FolderOutput />
 
                 "Move"
             </button>
@@ -117,7 +116,7 @@ pub fn FileNodeMenuItems(#[prop(into)] file_node: FileNodePreviewFragment) -> im
                     file_manager_context.trashing_file_node.set(Some(file_node.clone()));
                 }
             >
-                <lucide::Trash />
+                <icons::Trash />
 
                 "Move to trash"
             </button>
@@ -198,7 +197,7 @@ pub fn UserFileNodeMenuItems(
                         }
                     }
                 >
-                    <lucide::CopySlash />
+                    <icons::CopySlash />
 
                     "Copy link"
                 </button>
@@ -307,14 +306,16 @@ fn FavoriteButton(file_node: FileNodePreviewFragment, #[prop(into)] on_update: C
             {if file_node.favorite.is_some() {
                 Either::Left(
                     view! {
-                        <lucide::StarX />
+                        <icons::StarX />
+
                         "Remove from favorites"
                     },
                 )
             } else {
                 Either::Right(
                     view! {
-                        <lucide::StarPlus />
+                        <icons::StarPlus />
+
                         "Add to favorites"
                     },
                 )

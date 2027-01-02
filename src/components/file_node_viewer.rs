@@ -5,10 +5,11 @@ use leptos::prelude::*;
 use reqwest::header::CONTENT_TYPE;
 use url::Url;
 
+use bofe_components::icons;
+
 use crate::graphql::enums::BlobKind;
 use crate::graphql::fragments::{FileNodeFragment, FileNodeIdFragment, FileNodePreviewFragment};
 use crate::hooks::use_local_resource_with_loader;
-use crate::icons::lucide;
 use crate::utils::{OrRequestError, RequestResult, UrlExt, api_get_request_builder};
 
 use super::AppletViewer;
@@ -44,7 +45,7 @@ pub fn ImageViewer(#[prop(optional)] class: &'static str, url: Option<Url>) -> i
 
     move || match data_url_resource.get() {
         Some(Ok(data_url)) => EitherOf3::A(view! { <img class=class loading="lazy" src=data_url /> }),
-        Some(Err(_)) => EitherOf3::B(view! { <lucide::CircleX /> }),
+        Some(Err(_)) => EitherOf3::B(view! { <icons::CircleX /> }),
         _ => EitherOf3::C(view! { <div class="loading loading-spinner block m-auto" /> }),
     }
 }

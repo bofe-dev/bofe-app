@@ -5,9 +5,10 @@ use leptos::either::Either;
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
 
+use bofe_components::icons;
+
 use crate::enums::AlertType;
 use crate::hooks::{FormContext, FormContextField, use_action_with_loader};
-use crate::icons::lucide;
 
 use super::Alert;
 
@@ -104,7 +105,7 @@ where
                         } else {
                             Either::Right(
                                 view! {
-                                    <lucide::Send />
+                                    <icons::Send />
 
                                     "Submit"
                                 },

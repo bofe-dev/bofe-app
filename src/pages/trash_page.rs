@@ -2,6 +2,8 @@ use cynic::{GraphQlResponse, MutationBuilder, QueryBuilder};
 use leptos::prelude::*;
 use leptos_meta::Title;
 
+use bofe_components::icons;
+
 use crate::components::{Breadcrumbs, BreadcrumbsItem, ConfirmationModal, FileNodesGrid, Menubar};
 use crate::graphql::IdExt;
 use crate::graphql::fragments::FileNodePreviewFragment;
@@ -9,7 +11,6 @@ use crate::graphql::mutations::{DeleteFileNodeMutation, EmptyTrashMutation, Rest
 use crate::graphql::queries::TrashedFileNodesQuery;
 use crate::graphql::variables::FileNodeVariables;
 use crate::hooks::{use_file_manager_context, use_graphql_action, use_graphql_local_resource, use_toast_context};
-use crate::icons::lucide;
 use crate::utils::OrRequestError;
 
 #[component]
@@ -53,7 +54,7 @@ pub fn TrashPage() -> impl IntoView {
                         open_empty_trash_modal.set(true);
                     }
                 >
-                    <lucide::BrushCleaning />
+                    <icons::BrushCleaning />
 
                     <span class="max-sm:hidden">"Empty trash"</span>
                 </button>
@@ -79,7 +80,7 @@ pub fn TrashPage() -> impl IntoView {
                                 }
                             }
                         >
-                            <lucide::Undo />
+                            <icons::Undo />
 
                             "Restore"
                         </button>
@@ -92,7 +93,7 @@ pub fn TrashPage() -> impl IntoView {
                                 deleting_file_node.set(Some(file_node.clone()));
                             }
                         >
-                            <lucide::X />
+                            <icons::X />
 
                             "Delete"
                         </button>

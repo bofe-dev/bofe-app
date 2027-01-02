@@ -1,9 +1,10 @@
 use leptos::either::Either;
 use leptos::prelude::*;
 
+use bofe_components::icons;
+
 use crate::enums::InputType;
 use crate::hooks::use_form_context;
-use crate::icons::lucide;
 
 use super::FormField;
 
@@ -55,9 +56,9 @@ pub fn PasswordField(
                 >
                     {move || {
                         if input_type.read() == InputType::Password {
-                            Either::Left(view! { <lucide::EyeOff class="size-5" /> })
+                            Either::Left(view! { <icons::EyeOff class="size-5" /> })
                         } else {
-                            Either::Right(view! { <lucide::Eye class="size-5" /> })
+                            Either::Right(view! { <icons::Eye class="size-5" /> })
                         }
                     }}
                 </button>

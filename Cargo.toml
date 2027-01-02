@@ -106,7 +106,7 @@ crate-type = ["cdylib", "rlib"]
 anyhow = { version = "1.0.105", optional = true }
 axum = { version = "0.8.9", optional = true }
 base64 = "0.23.1"
-bofe-components = { git = "https://github.com/bofe-dev/bofe-components.git", rev = "caaa89c" }
+bofe-components = { git = "https://github.com/bofe-dev/bofe-components.git", rev = "7ad011c" }
 bytes = "1.12.1"
 bytesize = { version = "2.9.0", features = ["serde"] }
 codee = { version = "0.3.5", features = ["json_serde"] }

@@ -2,9 +2,10 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_use_color_mode::{ColorMode, UseColorModeReturn};
 
+use bofe_components::icons;
+
 use crate::components::{H1, H2};
 use crate::hooks::use_color_mode;
-use crate::icons::lucide;
 
 #[component]
 pub fn SettingsGeneralPage() -> impl IntoView {
@@ -23,7 +24,7 @@ pub fn SettingsGeneralPage() -> impl IntoView {
                 class:btn-active=move || store.get() == ColorMode::Light
                 on:click=move |_| { set_mode.set(ColorMode::Light) }
             >
-                <lucide::Sun />
+                <icons::Sun />
                 <span class="max-sm:hidden">"Light"</span>
             </button>
 
@@ -32,7 +33,7 @@ pub fn SettingsGeneralPage() -> impl IntoView {
                 class:btn-active=move || store.get() == ColorMode::Dark
                 on:click=move |_| { set_mode.set(ColorMode::Dark) }
             >
-                <lucide::Moon />
+                <icons::Moon />
                 <span class="max-sm:hidden">"Dark"</span>
             </button>
 
@@ -41,7 +42,7 @@ pub fn SettingsGeneralPage() -> impl IntoView {
                 class:btn-active=move || store.get() == ColorMode::Auto
                 on:click=move |_| { set_mode.set(ColorMode::Auto) }
             >
-                <lucide::SunMoon />
+                <icons::SunMoon />
                 <span class="max-sm:hidden">"System"</span>
             </button>
         </div>

@@ -26,10 +26,12 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use web_sys::FileList;
 
+use bofe_components::icons;
+
 use crate::constants::{COPYRIGHT, PRIVACY_URL, TERMS_URL};
 use crate::graphql::enums::BlobFileType;
 use crate::graphql::fragments::FileNodePreviewFragment;
-use crate::icons::{BofeIcon, lucide};
+use crate::icons::BofeIcon;
 use crate::{constants::VISIBILITY_LABELS, enums::AlertType};
 
 use applet_viewer::AppletViewer;
@@ -96,10 +98,10 @@ pub fn Alert(
     view! {
         <div class=format!("alert alert-{alert_type} {class}") role="alert">
             {match alert_type {
-                AlertType::Error => EitherOf4::A(lucide::CircleX),
-                AlertType::Info => EitherOf4::B(view! { <lucide::Info /> }),
-                AlertType::Success => EitherOf4::C(lucide::CircleCheck),
-                AlertType::Warning => EitherOf4::D(lucide::CircleAlert),
+                AlertType::Error => EitherOf4::A(icons::CircleX),
+                AlertType::Info => EitherOf4::B(view! { <icons::Info /> }),
+                AlertType::Success => EitherOf4::C(icons::CircleCheck),
+                AlertType::Warning => EitherOf4::D(icons::CircleExclamationPoint),
             }}
 
             <div class="w-full">{children()}</div>

@@ -10,7 +10,6 @@ use bofe_components::icons;
 use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::{BlobKind, FileNodeVisibility};
 use crate::graphql::fragments::FileNodePreviewFragment;
-use crate::icons::lucide;
 
 use super::FileNodeThumbnailViewer;
 
@@ -89,7 +88,7 @@ where
                 href=href
             >
                 {if file_node.is_folder {
-                    EitherOf3::A(view! { <lucide::Folder class="file-node-item-icon" is_filled=true /> })
+                    EitherOf3::A(view! { <icons::Folder class="file-node-item-icon" is_filled=true /> })
                 } else if file_node.thumbnail_url.is_some() {
                     EitherOf3::B(
                         view! {
@@ -97,7 +96,7 @@ where
                         },
                     )
                 } else {
-                    EitherOf3::C(view! { <lucide::FileQuestionMark class="file-node-item-icon" /> })
+                    EitherOf3::C(view! { <icons::FileQuestionMark class="file-node-item-icon" /> })
                 }}
 
                 <div class="flex w-full items-center gap-2">
@@ -108,13 +107,11 @@ where
                             view! {
                                 <div>
                                     {match blob_kind {
-                                        BlobKind::Audio => EitherOf5::C(view! { <lucide::FileMusic class="size-4" /> }),
-                                        BlobKind::Document => {
-                                            EitherOf5::A(view! { <lucide::FileText class="size-4" /> })
-                                        }
-                                        BlobKind::Image => EitherOf5::B(view! { <lucide::FileImage class="size-4" /> }),
-                                        BlobKind::Text => EitherOf5::D(view! { <lucide::File class="size-4" /> }),
-                                        BlobKind::Video => EitherOf5::E(view! { <lucide::FilePlay class="size-4" /> }),
+                                        BlobKind::Audio => EitherOf5::C(view! { <icons::FileMusic class="size-4" /> }),
+                                        BlobKind::Document => EitherOf5::A(view! { <icons::FileText class="size-4" /> }),
+                                        BlobKind::Image => EitherOf5::B(view! { <icons::FileImage class="size-4" /> }),
+                                        BlobKind::Text => EitherOf5::D(view! { <icons::File class="size-4" /> }),
+                                        BlobKind::Video => EitherOf5::E(view! { <icons::FilePlay class="size-4" /> }),
                                     }}
                                 </div>
                             }
@@ -135,14 +132,10 @@ where
 
             <div class="pointer-events-none absolute flex gap-2 top-2 left-2">
                 {match file_node_visibility {
-                    FileNodeVisibility::Public => EitherOf3::A(view! { <lucide::Globe class="size-5" /> }),
-                    FileNodeVisibility::Users => EitherOf3::B(view! { <lucide::UsersRound class="size-5" /> }),
-                    FileNodeVisibility::Private => EitherOf3::C(view! { <lucide::UserRoundKey class="size-5" /> }),
-                }}
-                {file_node_favorite
-                    .map(|_| {
-                        view! { <lucide::StarCheck class="size-5" /> }
-                    })}
+                    FileNodeVisibility::Public => EitherOf3::A(view! { <icons::Globe class="size-5" /> }),
+                    FileNodeVisibility::Users => EitherOf3::B(view! { <icons::UsersRound class="size-5" /> }),
+                    FileNodeVisibility::Private => EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> }),
+                }} {file_node_favorite.map(|_| view! { <icons::StarCheck class="size-5" /> })}
             </div>
 
             <div class="absolute top-1 right-1">
