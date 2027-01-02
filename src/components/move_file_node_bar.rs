@@ -2,12 +2,13 @@ use cynic::GraphQlResponse;
 use cynic::MutationBuilder;
 use leptos::prelude::*;
 
+use bofe_components::icons;
+
 use crate::graphql::IdExt;
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::graphql::mutations::UpdateFileNodeParentMutation;
 use crate::graphql::variables::UpdateFileNodeParentMutationVariables;
 use crate::hooks::{use_file_manager_context, use_graphql_action, use_toast_context};
-use crate::icons::lucide;
 
 #[component]
 pub fn MoveFileNodeBar() -> impl IntoView {
@@ -64,7 +65,7 @@ pub fn MoveFileNodeBar() -> impl IntoView {
                             view! {
                                 <div class="move-file-node-bar" role="alert">
                                     <div class="flex grow items-center gap-4 min-w-0">
-                                        <lucide::Folder />
+                                        <icons::Folder />
 
                                         <span class="flex-1 min-w-0 truncate">
                                             {move || {

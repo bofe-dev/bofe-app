@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use leptos_router::components::{A, Outlet};
 
+use bofe_components::icons;
+
 use crate::components::{AboutModal, EditFileNodeModal, MoveFileNodeBar, StorageBar, TrashConfirmationModal};
 use crate::hooks::FileManagerContext;
-use crate::icons::lucide;
 use crate::layouts::UserLayout;
 
 #[component]
@@ -19,7 +20,7 @@ pub fn FileManagerPage() -> impl IntoView {
             view! {
                 <li>
                     <A attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right" attr:data-tip="Home" href="/">
-                        <lucide::House class="my-1.5 size-5" />
+                        <icons::House class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Home"</span>
                     </A>
@@ -31,7 +32,7 @@ pub fn FileManagerPage() -> impl IntoView {
                         attr:data-tip="Favorites"
                         href="/favorites"
                     >
-                        <lucide::Star class="my-1.5 size-5" />
+                        <icons::Star class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Favorites"</span>
                     </A>
@@ -43,7 +44,7 @@ pub fn FileManagerPage() -> impl IntoView {
                         attr:data-tip="Search"
                         href="/search"
                     >
-                        <lucide::Search class="my-1.5 size-5" />
+                        <icons::Search class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Search"</span>
                     </A>
@@ -55,7 +56,7 @@ pub fn FileManagerPage() -> impl IntoView {
                         attr:data-tip="Trash"
                         href="/trash"
                     >
-                        <lucide::Trash class="my-1.5 size-5" />
+                        <icons::Trash class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Trash"</span>
                     </A>
@@ -63,7 +64,7 @@ pub fn FileManagerPage() -> impl IntoView {
 
                 <li class="mt-auto">
                     <A attr:class="is-drawer-close:tooltip is-drawer-close:tooltip-right" href="/storage">
-                        <lucide::Cloud class="my-1.5 size-5" />
+                        <icons::Cloud class="my-1.5 size-5" />
 
                         <div class="tooltip-content text-left">
                             <p class="mb-2">"Storage"</p>
@@ -81,7 +82,7 @@ pub fn FileManagerPage() -> impl IntoView {
                             open_about_modal.set(true);
                         }
                     >
-                        <lucide::Info class="my-1.5 size-5" />
+                        <icons::Info class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"About"</span>
                     </button>

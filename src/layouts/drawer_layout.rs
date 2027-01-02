@@ -1,7 +1,7 @@
 use leptos::either::Either;
 use leptos::prelude::*;
 
-use crate::icons::lucide;
+use bofe_components::icons;
 
 use super::CommonLayout;
 
@@ -26,9 +26,9 @@ pub fn DrawerLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> im
                             >
                                 {move || {
                                     if *open_drawer.read() {
-                                        Either::Left(view! { <lucide::PanelLeftClose class="size-8" /> })
+                                        Either::Left(view! { <icons::PanelLeftClose class="size-8" /> })
                                     } else {
-                                        Either::Right(view! { <lucide::PanelLeftOpen class="size-8" /> })
+                                        Either::Right(view! { <icons::PanelLeftOpen class="size-8" /> })
                                     }
                                 }}
                             </button>
@@ -52,9 +52,9 @@ pub fn DrawerLayout(#[prop(into)] drawer_side: ViewFn, children: Children) -> im
                     >
                         {move || {
                             if *open_drawer.read() {
-                                Either::Left(view! { <lucide::PanelLeftClose class="size-8" /> })
+                                Either::Left(view! { <icons::PanelLeftClose class="size-8" /> })
                             } else {
-                                Either::Right(view! { <lucide::PanelLeftOpen class="size-8" /> })
+                                Either::Right(view! { <icons::PanelLeftOpen class="size-8" /> })
                             }
                         }}
                     </button>

@@ -4,11 +4,12 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_use_signal_debounce_throttle::signal_debounced;
 
+use bofe_components::icons;
+
 use crate::components::{Breadcrumbs, BreadcrumbsItem, FileNodeMenuItems, FileNodesGrid, Menubar};
 use crate::graphql::queries::SearchFileNodesQuery;
 use crate::graphql::variables::SearchFileNodesVariables;
 use crate::hooks::{use_file_manager_context, use_graphql_local_resource};
-use crate::icons::lucide;
 use crate::utils::OrRequestError;
 
 #[component]
@@ -43,7 +44,7 @@ pub fn SearchPage() -> impl IntoView {
                         }
                     />
 
-                    <lucide::Search class="h-[1em] opacity-50" />
+                    <icons::Search class="h-[1em] opacity-50" />
                 </label>
             </li>
         </Menubar>

@@ -16,7 +16,6 @@ use crate::graphql::scalars::Upload;
 use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutationVariables};
 use crate::graphql::{IdExt, send_graphql_multipart_request, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_toast_context};
-use crate::icons::lucide;
 
 use super::{FileNodeVisibilityField, FormProvider, H2, Menubar, Modal, TextField};
 
@@ -41,13 +40,13 @@ pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreview
                             >
                                 {match file_node.visibility {
                                     FileNodeVisibility::Public => {
-                                        EitherOf3::A(view! { <lucide::Globe class="size-5" /> })
+                                        EitherOf3::A(view! { <icons::Globe class="size-5" /> })
                                     }
                                     FileNodeVisibility::Users => {
-                                        EitherOf3::B(view! { <lucide::UsersRound class="size-5" /> })
+                                        EitherOf3::B(view! { <icons::UsersRound class="size-5" /> })
                                     }
                                     FileNodeVisibility::Private => {
-                                        EitherOf3::C(view! { <lucide::UserRoundKey class="size-5" /> })
+                                        EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> })
                                     }
                                 }}
                             </span>
@@ -60,7 +59,7 @@ pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreview
                                 view! {
                                     <li class="menu-title text-inherit" role="menuitem">
                                         <span class="tooltip tooltip-bottom" data-tip="In favorites">
-                                            <lucide::StarCheck class="size-5" />
+                                            <icons::StarCheck class="size-5" />
                                         </span>
                                     </li>
                                 }
@@ -78,7 +77,7 @@ pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreview
                                     open_new_folder_modal.set(true);
                                 }
                             >
-                                <lucide::FolderPlus />
+                                <icons::FolderPlus />
 
                                 <span class="max-sm:hidden">"New Folder"</span>
                             </button>
@@ -94,7 +93,7 @@ pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreview
                                     }
                                 />
 
-                                <lucide::Upload />
+                                <icons::Upload />
 
                                 <span class="max-sm:hidden">"Upload Files"</span>
 
@@ -270,9 +269,9 @@ fn UploadFilesModal(
                         <div class="font-bold truncate">{file.name()}</div>
 
                         {move || match upload_results.read().get(index as usize) {
-                            Some(Ok(GraphQlResponse { data: Some(_), .. })) => EitherOf3::A(lucide::Check),
+                            Some(Ok(GraphQlResponse { data: Some(_), .. })) => EitherOf3::A(icons::Check),
                             Some(Ok(GraphQlResponse { errors: Some(_), .. })) | Some(Err(_)) => {
-                                EitherOf3::B(lucide::TriangleAlert)
+                                EitherOf3::B(icons::TriangleAlert)
                             }
                             _ => EitherOf3::C(view! { <div class="loading loading-spinner" /> }),
                         }}
@@ -312,9 +311,9 @@ pub fn UserFileNodeMenubar(user: UserFileNodeFragment, #[prop(into)] on_update: 
                     data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&user.file_node.visibility])
                 >
                     {match user.file_node.visibility {
-                        FileNodeVisibility::Public => EitherOf3::A(view! { <lucide::Globe class="size-5" /> }),
-                        FileNodeVisibility::Users => EitherOf3::B(view! { <lucide::UsersRound class="size-5" /> }),
-                        FileNodeVisibility::Private => EitherOf3::C(view! { <lucide::UserRoundKey class="size-5" /> }),
+                        FileNodeVisibility::Public => EitherOf3::A(view! { <icons::Globe class="size-5" /> }),
+                        FileNodeVisibility::Users => EitherOf3::B(view! { <icons::UsersRound class="size-5" /> }),
+                        FileNodeVisibility::Private => EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> }),
                     }}
                 </span>
             </li>
@@ -327,7 +326,7 @@ pub fn UserFileNodeMenubar(user: UserFileNodeFragment, #[prop(into)] on_update: 
                     view! {
                         <li class="menu-title text-inherit" role="menuitem">
                             <span class="tooltip tooltip-bottom" data-tip="In favorites">
-                                <lucide::StarCheck class="size-5" />
+                                <icons::StarCheck class="size-5" />
                             </span>
                         </li>
                     }

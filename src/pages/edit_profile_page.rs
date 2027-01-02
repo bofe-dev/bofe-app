@@ -5,6 +5,8 @@ use leptos_meta::Title;
 use strum::IntoEnumIterator;
 use web_sys::{File, FileList};
 
+use bofe_components::icons;
+
 use crate::components::{CountryField, FormProvider, H1, H2, InputFileHidden, SelectField, TextField};
 use crate::constants::{MAX_FILE_SIZE_BYTES, RASTER_IMAGE_TYPES};
 use crate::enums::InputType;
@@ -16,7 +18,6 @@ use crate::graphql::scalars::Upload;
 use crate::graphql::variables::*;
 use crate::graphql::{send_graphql_multipart_request, send_graphql_request};
 use crate::hooks::{use_action_with_loader, use_graphql_local_resource, use_toast_context, use_user_context};
-use crate::icons::lucide;
 use crate::utils::{OrRequestError, current_local_date};
 
 #[component]
@@ -203,7 +204,7 @@ pub fn EditAvatarImage(profile: UserProfileFragment, #[prop(into)] on_success: C
                                 upload_action.dispatch(file_list.get(0));
                             }
                         />
-                        <lucide::Upload />
+                        <icons::Upload />
 
                         "Upload image"
                     </label>
@@ -217,7 +218,7 @@ pub fn EditAvatarImage(profile: UserProfileFragment, #[prop(into)] on_success: C
                             upload_action.dispatch(None);
                         }
                     >
-                        <lucide::X />
+                        <icons::X />
                         "Remove"
                     </button>
                 </div>

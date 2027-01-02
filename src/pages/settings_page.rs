@@ -1,8 +1,9 @@
 use leptos::prelude::*;
 use leptos_router::components::{A, Outlet};
 
+use bofe_components::icons;
+
 use crate::components::AboutModal;
-use crate::icons::lucide;
 use crate::layouts::UserLayout;
 
 #[component]
@@ -18,7 +19,7 @@ pub fn SettingsPage() -> impl IntoView {
                         attr:data-tip="General"
                         href="/settings"
                     >
-                        <lucide::Settings2 class="my-1.5 size-5" />
+                        <icons::Settings2 class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"General"</span>
                     </A>
@@ -30,7 +31,7 @@ pub fn SettingsPage() -> impl IntoView {
                         attr:data-tip="Edit profile"
                         href="/settings/profile"
                     >
-                        <lucide::UserRound class="my-1.5 size-5" />
+                        <icons::UserRound class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Edit profile"</span>
                     </A>
@@ -42,7 +43,7 @@ pub fn SettingsPage() -> impl IntoView {
                         attr:data-tip="Change password"
                         href="/settings/password"
                     >
-                        <lucide::KeyRound class="my-1.5 size-5" />
+                        <icons::KeyRound class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Change password"</span>
                     </A>
@@ -54,7 +55,7 @@ pub fn SettingsPage() -> impl IntoView {
                         attr:data-tip="Change email"
                         href="/settings/email"
                     >
-                        <lucide::Mail class="my-1.5 size-5" />
+                        <icons::Mail class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"Change email"</span>
                     </A>
@@ -68,7 +69,7 @@ pub fn SettingsPage() -> impl IntoView {
                             open_about_modal.set(true);
                         }
                     >
-                        <lucide::Info class="my-1.5 size-5" />
+                        <icons::Info class="my-1.5 size-5" />
 
                         <span class="is-drawer-close:hidden">"About"</span>
                     </button>

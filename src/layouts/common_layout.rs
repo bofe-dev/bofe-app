@@ -5,11 +5,12 @@ use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
 use bofe_components::components::{Dropdown, DropdownContent};
+use bofe_components::icons;
 
 use crate::components::ConfirmationModal;
 use crate::graphql::mutations::DeleteSessionMutation;
 use crate::hooks::{use_graphql_action, use_loader_context, use_toast_context, use_user_context};
-use crate::icons::{BofeIcon, lucide};
+use crate::icons::BofeIcon;
 use crate::web_storage::clear_session;
 
 #[component]
@@ -74,7 +75,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                     <ul>
                                                         <li>
                                                             <A href=profile_href>
-                                                                <lucide::UserRound />
+                                                                <icons::UserRound />
 
                                                                 "Profile"
                                                             </A>
@@ -82,7 +83,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
 
                                                         <li>
                                                             <A href="/settings">
-                                                                <lucide::Settings />
+                                                                <icons::Settings />
 
                                                                 "Settings"
                                                             </A>
@@ -96,7 +97,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                                                     open_logout_dialog.set(true);
                                                                 }
                                                             >
-                                                                <lucide::LogOut />
+                                                                <icons::LogOut />
 
                                                                 "Logout"
                                                             </button>
@@ -122,14 +123,14 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
                                         <li class="sm:hidden">
                                             <Dropdown class="dropdown-end">
                                                 <DropdownTrigger>
-                                                    <lucide::LogIn />
+                                                    <icons::LogIn />
                                                 </DropdownTrigger>
 
                                                 <DropdownContent class="mt-6">
                                                     <ul>
                                                         <li>
                                                             <A href="/login">
-                                                                <lucide::LogIn />
+                                                                <icons::LogIn />
 
                                                                 "Login"
                                                             </A>
@@ -137,7 +138,7 @@ pub fn CommonLayout(#[prop(into, optional)] navbar_left_addon: ViewFn, children:
 
                                                         <li>
                                                             <A href="/register">
-                                                                <lucide::UserRoundPlus />
+                                                                <icons::UserRoundPlus />
 
                                                                 "Register"
                                                             </A>
@@ -192,7 +193,7 @@ fn DropdownTrigger(#[prop(optional)] class: &'static str, children: Children) ->
         <button class=format!("dropdown-trigger {class}") role="button">
             {children()}
 
-            <lucide::ChevronDown class="size-4" />
+            <icons::ChevronDown class="size-4" />
         </button>
     }
 }
