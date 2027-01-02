@@ -4,7 +4,10 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use web_sys::FileList;
 
-use crate::components::{Dropdown, DropdownContent, FileNodeMenuItems, InputFileHidden, UserFileNodeMenuItems};
+use bofe_components::components::{Dropdown, DropdownContent};
+use bofe_components::icons;
+
+use crate::components::{FileNodeMenuItems, InputFileHidden, UserFileNodeMenuItems};
 use crate::constants::{MAX_FILE_SIZE_BYTES, VISIBILITY_LABELS};
 use crate::graphql::enums::FileNodeVisibility;
 use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeFragment};
@@ -132,7 +135,7 @@ fn FileNodeDropdown(file_node: FileNodePreviewFragment) -> impl IntoView {
     view! {
         <Dropdown class="dropdown-end">
             <button class="btn btn-sm btn-outline btn-square" disabled=move || file_manager_context.disable_actions()>
-                <lucide::EllipsisVertical />
+                <icons::EllipsisVertical />
             </button>
 
             <DropdownContent class="mt-5">
@@ -342,7 +345,7 @@ fn UserFileNodeDropdown(user: UserFileNodeFragment, #[prop(into)] on_update: Cal
     view! {
         <Dropdown class="dropdown-end">
             <button class="btn btn-sm btn-outline btn-square">
-                <lucide::EllipsisVertical />
+                <icons::EllipsisVertical />
             </button>
 
             <DropdownContent class="mt-5">

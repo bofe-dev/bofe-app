@@ -1,32 +1,7 @@
-@import "tailwindcss";
+@import "bofe-components";
+@import "tailwindcss-safe-area";
 
 @source "./src/**/*.{rs,html,css}";
-
-@import "tailwindcss-safe-area";
-@plugin "daisyui";
-
-@plugin "daisyui/theme" {
-    name: "dark";
-    default: true;
-    prefersdark: true;
-    color-scheme: dark;
-
-    --color-base-100: #09090b;
-    --color-primary: #1997a2;
-    --radius-field: 0.5rem;
-}
-
-@plugin "daisyui/theme" {
-    name: "light";
-    default: false;
-    prefersdark: false;
-    color-scheme: light;
-
-    --color-primary: #1997a2;
-    --radius-field: 0.5rem;
-}
-
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @source inline("alert-{error,info,success,warning}");
 
@@ -55,28 +30,12 @@
     }
 }
 
-@utility btn {
-    @apply uppercase;
-}
-
 @utility btn-submit {
     @apply btn btn-block btn-primary;
 }
 
 @utility drawer-items {
     @apply flex min-h-full flex-col items-start bg-base-200 py-safe is-drawer-close:w-14 is-drawer-open:w-64;
-}
-
-@utility dropdown {
-    @apply p-0;
-}
-
-@utility dropdown-content {
-    @apply bg-base-200 rounded-box shadow w-max z-1 border-solid border border-accent;
-
-    ul {
-        @apply ms-0 ps-0 before:content-none;
-    }
 }
 
 @utility dropdown-trigger {
