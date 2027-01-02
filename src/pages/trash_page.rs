@@ -2,9 +2,9 @@ use cynic::{GraphQlResponse, MutationBuilder, QueryBuilder};
 use leptos::prelude::*;
 use leptos_meta::Title;
 
-use bofe_components::icons;
+use bofe_components::{Menubar, icons};
 
-use crate::components::{Breadcrumbs, BreadcrumbsItem, ConfirmationModal, FileNodesGrid, Menubar};
+use crate::components::{Breadcrumbs, BreadcrumbsItem, ConfirmationModal, FileNodesGrid};
 use crate::graphql::IdExt;
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::graphql::mutations::{DeleteFileNodeMutation, EmptyTrashMutation, RestoreFileNodeFromTrashMutation};

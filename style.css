@@ -118,10 +118,6 @@
     @apply mx-auto max-w-[calc(100%-24px)] p-3 w-300;
 }
 
-@utility menubar {
-    @apply bg-base-200 rounded-box w-full mb-5;
-}
-
 @utility modal {
     @apply overflow-y-auto p-safe-offset-6;
 }

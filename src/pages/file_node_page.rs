@@ -113,8 +113,6 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                     <BreadcrumbsItem href="#">{file_node_name.clone()}</BreadcrumbsItem>
                 </Breadcrumbs>
 
-                <FileNodeMenubar file_node=file_node.clone() />
-
                 <FileNodeViewer
                     file_node=file_node.clone()
                     read_only=false
@@ -125,8 +123,12 @@ fn FileNodeById(id: Uuid) -> impl IntoView {
                             navigate(&format!("/f/{}", saved_file_node.id.inner()), Default::default())
                         }
                     }
-                    folder_viewer_fn=move |_file_node| {
-                        view! { <FolderViewer parent_id=id /> }
+                    folder_viewer_fn=move |file_node| {
+                        view! {
+                            <FolderMenubar file_node=file_node.clone() />
+
+                            <FolderViewer parent_id=id />
+                        }
                     }
                 />
             })

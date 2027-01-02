@@ -1,11 +1,11 @@
+use bofe_components::enums::Direction;
 use cynic::{GraphQlResponse, MutationBuilder};
-use leptos::either::{Either, EitherOf3};
+use leptos::either::EitherOf3;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use web_sys::FileList;
 
-use bofe_components::components::{Dropdown, DropdownContent};
-use bofe_components::icons;
+use bofe_components::{Dropdown, DropdownContent, Menu, Menubar, icons};
 
 use crate::components::{FileNodeMenuItems, InputFileHidden, UserFileNodeMenuItems};
 use crate::constants::{MAX_FILE_SIZE_BYTES, VISIBILITY_LABELS};
@@ -17,102 +17,92 @@ use crate::graphql::variables::{CreateFolderMutationVariables, UploadFileMutatio
 use crate::graphql::{IdExt, send_graphql_multipart_request, send_graphql_request};
 use crate::hooks::{use_file_manager_context, use_toast_context};
 
-use super::{FileNodeVisibilityField, FormProvider, H2, Menubar, Modal, TextField};
+use super::{FileNodeVisibilityField, FormProvider, H2, Modal, TextField};
 
 #[component]
-pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreviewFragment>) -> impl IntoView {
+pub fn FolderMenubar(#[prop(into, optional)] file_node: Option<FileNodePreviewFragment>) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
     let open_new_folder_modal = RwSignal::new(false);
     let (pending_file_list, set_pending_file_list) = signal(None);
-    let is_file = file_node.as_ref().is_some_and(|file_node| file_node.is_file);
     let modal_parent = file_node.clone();
 
     view! {
         <Menubar>
-            {file_node
-                .clone()
-                .map(|file_node| {
-                    view! {
-                        <li class="menu-title text-inherit" role="menuitem">
-                            <span
-                                class="tooltip tooltip-bottom"
-                                data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&file_node.visibility])
-                            >
-                                {match file_node.visibility {
-                                    FileNodeVisibility::Public => {
-                                        EitherOf3::A(view! { <icons::Globe class="size-5" /> })
+            <Menu direction=Direction::Horizontal>
+                {file_node
+                    .as_ref()
+                    .map(|file_node| {
+                        view! {
+                            <li class="menu-title text-inherit" role="menuitem">
+                                <span
+                                    class="tooltip tooltip-bottom"
+                                    data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&file_node.visibility])
+                                >
+                                    {match file_node.visibility {
+                                        FileNodeVisibility::Public => {
+                                            EitherOf3::A(view! { <icons::Globe class="size-5" /> })
+                                        }
+                                        FileNodeVisibility::Users => {
+                                            EitherOf3::B(view! { <icons::UsersRound class="size-5" /> })
+                                        }
+                                        FileNodeVisibility::Private => {
+                                            EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> })
+                                        }
+                                    }}
+                                </span>
+                            </li>
+
+                            {file_node
+                                .favorite
+                                .as_ref()
+                                .map(|_| {
+                                    view! {
+                                        <li class="menu-title text-inherit" role="menuitem">
+                                            <span class="tooltip tooltip-bottom" data-tip="In favorites">
+                                                <icons::StarCheck class="size-5" />
+                                            </span>
+                                        </li>
                                     }
-                                    FileNodeVisibility::Users => {
-                                        EitherOf3::B(view! { <icons::UsersRound class="size-5" /> })
-                                    }
-                                    FileNodeVisibility::Private => {
-                                        EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> })
-                                    }
-                                }}
-                            </span>
-                        </li>
+                                })}
+                        }
+                    })} <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                    <button
+                        role="button"
+                        disabled=move || file_manager_context.disable_actions()
+                        on:click=move |_| {
+                            open_new_folder_modal.set(true);
+                        }
+                    >
+                        <icons::FolderPlus />
 
-                        {file_node
-                            .favorite
-                            .as_ref()
-                            .map(|_| {
-                                view! {
-                                    <li class="menu-title text-inherit" role="menuitem">
-                                        <span class="tooltip tooltip-bottom" data-tip="In favorites">
-                                            <icons::StarCheck class="size-5" />
-                                        </span>
-                                    </li>
-                                }
-                            })}
-                    }
-                })}
-            {if !is_file {
-                Either::Left(
-                    view! {
-                        <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                            <button
-                                role="button"
-                                disabled=move || file_manager_context.disable_actions()
-                                on:click=move |_| {
-                                    open_new_folder_modal.set(true);
-                                }
-                            >
-                                <icons::FolderPlus />
+                        <span class="max-sm:hidden">"New Folder"</span>
+                    </button>
+                </li> <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                    <label role="button">
+                        <InputFileHidden
+                            disabled=move || file_manager_context.disable_actions()
+                            multiple=true
+                            on_select=move |file_list: FileList| {
+                                set_pending_file_list.set(Some(file_list));
+                            }
+                        />
 
-                                <span class="max-sm:hidden">"New Folder"</span>
-                            </button>
-                        </li>
+                        <icons::Upload />
 
-                        <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                            <label role="button">
-                                <InputFileHidden
-                                    disabled=move || file_manager_context.disable_actions()
-                                    multiple=true
-                                    on_select=move |file_list: FileList| {
-                                        set_pending_file_list.set(Some(file_list));
-                                    }
-                                />
+                        <span class="max-sm:hidden">"Upload Files"</span>
 
-                                <icons::Upload />
-
-                                <span class="max-sm:hidden">"Upload Files"</span>
-
-                            </label>
-                        </li>
-                    },
-                )
-            } else {
-                Either::Right(())
-            }}
-            {file_node
-                .as_ref()
-                .map(|file_node| {
-                    view! {
-                        <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                            <FileNodeDropdown file_node=file_node.clone() />
-                        </li>
-                    }
-                })}
+                    </label>
+                </li>
+                {file_node
+                    .as_ref()
+                    .map(|file_node| {
+                        view! {
+                            <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                                <FolderDropdown file_node=file_node.clone() />
+                            </li>
+                        }
+                    })}
+            </Menu>
         </Menubar>
 
         <NewFolderModal is_open=open_new_folder_modal parent=modal_parent.clone() />
@@ -128,7 +118,7 @@ pub fn FileNodeMenubar(#[prop(into, optional)] file_node: Option<FileNodePreview
 }
 
 #[component]
-fn FileNodeDropdown(file_node: FileNodePreviewFragment) -> impl IntoView {
+fn FolderDropdown(file_node: FileNodePreviewFragment) -> impl IntoView {
     let file_manager_context = use_file_manager_context();
 
     view! {
@@ -298,49 +288,53 @@ fn UploadFilesModal(
 }
 
 #[component]
-pub fn UserFileNodeMenubar(user: UserFileNodeFragment, #[prop(into)] on_update: Callback<()>) -> impl IntoView {
+pub fn UserFolderMenubar(user: UserFileNodeFragment, #[prop(into)] on_update: Callback<()>) -> impl IntoView {
     view! {
         <Menubar>
-            <li
-                class="menu-title text-inherit"
-                role="menuitem"
-                data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&user.file_node.visibility])
-            >
-                <span
-                    class="tooltip tooltip-bottom"
+            <Menu direction=Direction::Horizontal>
+                <li
+                    class="menu-title text-inherit"
+                    role="menuitem"
                     data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&user.file_node.visibility])
                 >
-                    {match user.file_node.visibility {
-                        FileNodeVisibility::Public => EitherOf3::A(view! { <icons::Globe class="size-5" /> }),
-                        FileNodeVisibility::Users => EitherOf3::B(view! { <icons::UsersRound class="size-5" /> }),
-                        FileNodeVisibility::Private => EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> }),
-                    }}
-                </span>
-            </li>
+                    <span
+                        class="tooltip tooltip-bottom"
+                        data-tip=format!("Visibility: {}", VISIBILITY_LABELS[&user.file_node.visibility])
+                    >
+                        {match user.file_node.visibility {
+                            FileNodeVisibility::Public => EitherOf3::A(view! { <icons::Globe class="size-5" /> }),
+                            FileNodeVisibility::Users => EitherOf3::B(view! { <icons::UsersRound class="size-5" /> }),
+                            FileNodeVisibility::Private => {
+                                EitherOf3::C(view! { <icons::UserRoundKey class="size-5" /> })
+                            }
+                        }}
+                    </span>
+                </li>
 
-            {user
-                .file_node
-                .favorite
-                .as_ref()
-                .map(|_| {
-                    view! {
-                        <li class="menu-title text-inherit" role="menuitem">
-                            <span class="tooltip tooltip-bottom" data-tip="In favorites">
-                                <icons::StarCheck class="size-5" />
-                            </span>
-                        </li>
-                    }
-                })}
+                {user
+                    .file_node
+                    .favorite
+                    .as_ref()
+                    .map(|_| {
+                        view! {
+                            <li class="menu-title text-inherit" role="menuitem">
+                                <span class="tooltip tooltip-bottom" data-tip="In favorites">
+                                    <icons::StarCheck class="size-5" />
+                                </span>
+                            </li>
+                        }
+                    })}
 
-            <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
-                <UserFileNodeDropdown user=user on_update=on_update />
-            </li>
+                <li class="ml-auto [.ml-auto+&]:ml-0" role="menuitem">
+                    <UserFolderDropdown user=user on_update=on_update />
+                </li>
+            </Menu>
         </Menubar>
     }
 }
 
 #[component]
-fn UserFileNodeDropdown(user: UserFileNodeFragment, #[prop(into)] on_update: Callback<()>) -> impl IntoView {
+fn UserFolderDropdown(user: UserFileNodeFragment, #[prop(into)] on_update: Callback<()>) -> impl IntoView {
     view! {
         <Dropdown class="dropdown-end">
             <button class="btn btn-sm btn-outline btn-square">

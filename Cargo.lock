@@ -598,7 +598,7 @@ dependencies = [
 [[package]]
 name = "bofe-components"
 version = "0.0.0-alpha.0"
-source = "git+https://github.com/bofe-dev/bofe-components.git?rev=7ad011c#7ad011cd752ec3ab1986c552781492e7bf053e64"
+source = "git+https://github.com/bofe-dev/bofe-components.git?rev=e923e0c#e923e0c0436bf1c604f8b19902d5816ca89f26cc"
 dependencies = [
  "leptos",
  "strum",
