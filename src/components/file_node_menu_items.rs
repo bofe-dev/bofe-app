@@ -6,6 +6,8 @@ use leptos_use_clipboard::{UseClipboardReturn, use_clipboard};
 use url::Url;
 use web_sys::MouseEvent;
 
+use bofe_components::icons;
+
 use crate::constants::APP_BASE_URL;
 use crate::graphql::fragments::{FileNodePreviewFragment, UserFileNodeUrlFragment, UserFragment};
 use crate::graphql::mutations::{CreateFavoriteMutation, DeleteFavoriteMutation};
@@ -215,7 +217,7 @@ fn DownloadButton(#[prop(into)] on_click: Callback<MouseEvent>) -> impl IntoView
                 on_click.run(event);
             }
         >
-            <lucide::Download />
+            <icons::Download />
 
             "Download"
         </button>

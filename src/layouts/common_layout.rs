@@ -4,7 +4,9 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
-use crate::components::{ConfirmationModal, Dropdown, DropdownContent, DropdownTrigger};
+use bofe_components::components::{Dropdown, DropdownContent};
+
+use crate::components::ConfirmationModal;
 use crate::graphql::mutations::DeleteSessionMutation;
 use crate::hooks::{use_graphql_action, use_loader_context, use_toast_context, use_user_context};
 use crate::icons::{BofeIcon, lucide};
@@ -181,5 +183,16 @@ fn LogoutConfirmationModal(is_open: RwSignal<bool>) -> impl IntoView {
         >
             "Are you sure you want to logout?"
         </ConfirmationModal>
+    }
+}
+
+#[component]
+fn DropdownTrigger(#[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
+    view! {
+        <button class=format!("dropdown-trigger {class}") role="button">
+            {children()}
+
+            <lucide::ChevronDown class="size-4" />
+        </button>
     }
 }

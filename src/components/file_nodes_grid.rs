@@ -4,12 +4,15 @@ use leptos::either::{EitherOf3, EitherOf5};
 use leptos::prelude::*;
 use leptos_router::components::{A, ToHref};
 
+use bofe_components::components::{Dropdown, DropdownContent};
+use bofe_components::icons;
+
 use crate::constants::VISIBILITY_LABELS;
 use crate::graphql::enums::{BlobKind, FileNodeVisibility};
 use crate::graphql::fragments::FileNodePreviewFragment;
 use crate::icons::lucide;
 
-use super::{Dropdown, DropdownContent, FileNodeThumbnailViewer};
+use super::FileNodeThumbnailViewer;
 
 #[component]
 pub fn FileNodesGrid<H, TH, M, MV>(
@@ -145,7 +148,7 @@ where
             <div class="absolute top-1 right-1">
                 <Dropdown class="dropdown-end">
                     <button class="btn btn-sm btn-outline btn-square" disabled=disable_dropdown>
-                        <lucide::EllipsisVertical />
+                        <icons::EllipsisVertical />
                     </button>
 
                     <DropdownContent class="mt-3">

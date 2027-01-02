@@ -537,6 +537,7 @@ dependencies = [
  "anyhow",
  "axum",
  "base64 0.23.1",
+ "bofe-components",
  "bytes",
  "bytesize",
  "codee",
@@ -592,6 +593,15 @@ dependencies = [
  "tauri",
  "tauri-plugin",
  "thiserror 2.0.27",
+]
+
+[[package]]
+name = "bofe-components"
+version = "0.0.0-alpha.0"
+source = "git+https://github.com/bofe-dev/bofe-components.git?rev=caaa89c#caaa89c3dcf8144cb6da2bf39fbb6c44e9135bd0"
+dependencies = [
+ "leptos",
+ "strum",
 ]
 
 [[package]]
